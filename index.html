@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>위렌트 (WeRent) - 우리 동네 이웃 간 물품 대여</title>
+
+  <!-- PWA 홈 화면 설치 및 모바일 앱 메타태그 -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="위렌트" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
   <style>
     * { box-sizing: border-box; }
     body {
@@ -1700,6 +1710,20 @@
     window.handleBottomNav = function (tabName) {
       window.switchPageView(tabName);
     };
+
+    // PWA 서비스 워커 등록
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker
+          .register('./sw.js', { scope: './' })
+          .then(function (reg) {
+            console.log('[PWA] 서비스 워커 등록 완료:', reg.scope);
+          })
+          .catch(function (err) {
+            console.warn('[PWA] 서비스 워커 등록 실패:', err);
+          });
+      });
+    }
   </script>
 
   <script type="module">

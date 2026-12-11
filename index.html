@@ -2,21 +2,37 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <title>우리동네 취미 대여소 - 금지 품목 및 면책 고지</title>
+  <!-- 스마트폰 화면 너비에 맞춰 비율을 자동 조절하는 핵심 태그 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>우리동네 취미 대여소</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
     body {
-      font-family: 'Malgun Gothic', sans-serif;
+      font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #f4f6f8;
       margin: 0;
-      padding: 20px;
+      padding: 16px;
+      color: #111827;
     }
     .header {
       background-color: #2563eb;
       color: white;
-      padding: 24px;
+      padding: 20px 16px;
       border-radius: 12px;
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      margin: 0 0 8px 0;
+      font-size: 22px;
+    }
+    .header p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.4;
+      opacity: 0.95;
     }
     .container {
       max-width: 800px;
@@ -26,13 +42,13 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .filter-btn {
       background-color: white;
       color: #374151;
       border: 1px solid #d1d5db;
-      padding: 9px 16px;
+      padding: 8px 14px;
       border-radius: 999px;
       font-size: 14px;
       font-weight: bold;
@@ -49,10 +65,15 @@
     }
     .item-card {
       background-color: white;
-      padding: 20px;
+      padding: 18px;
       border-radius: 12px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
       margin-bottom: 16px;
+    }
+    .item-card h2 {
+      margin: 4px 0 8px 0;
+      font-size: 19px;
+      line-height: 1.3;
     }
     .badge {
       display: inline-block;
@@ -62,18 +83,24 @@
       font-weight: bold;
       padding: 4px 8px;
       border-radius: 6px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .price {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: bold;
       color: #111827;
-      margin: 8px 0;
+      margin: 6px 0;
     }
     .deposit {
       font-size: 13px;
       color: #6b7280;
       font-weight: normal;
+    }
+    .components-text {
+      font-size: 14px;
+      color: #374151;
+      margin: 8px 0 0 0;
+      line-height: 1.5;
     }
     .safety-box {
       background-color: #fffbeb;
@@ -94,9 +121,10 @@
       margin: 0 0 10px 0;
     }
     .checklist li {
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       font-size: 13px;
       color: #374151;
+      line-height: 1.4;
     }
     .checklist label {
       display: flex;
@@ -105,7 +133,10 @@
       cursor: pointer;
     }
     .checklist input[type="checkbox"] {
-      margin-top: 2px;
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
       cursor: pointer;
     }
     .deposit-note {
@@ -127,13 +158,14 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 12px;
     }
     .date-field {
       display: flex;
       align-items: center;
       gap: 6px;
+      font-size: 14px;
     }
     input[type="date"] {
       padding: 7px 10px;
@@ -164,12 +196,13 @@
       margin-bottom: 10px;
     }
     .apply-btn {
+      width: 100%;
       background-color: #2563eb;
       color: white;
       border: none;
-      padding: 10px 18px;
+      padding: 12px 18px;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: bold;
       cursor: pointer;
     }
@@ -181,13 +214,14 @@
       font-size: 13px;
       font-weight: bold;
       color: #059669;
+      line-height: 1.4;
     }
     .footer-notice {
       background-color: #ffffff;
       border: 1px solid #e5e7eb;
       border-radius: 12px;
-      padding: 20px;
-      margin-top: 24px;
+      padding: 18px;
+      margin-top: 20px;
       color: #4b5563;
       font-size: 13px;
       line-height: 1.6;
@@ -212,6 +246,20 @@
       color: #374151;
       font-size: 12px;
     }
+
+    /* 스마트폰 등 좁은 화면(600px 이하) 전용 추가 맞춤 스타일 */
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+      .date-field {
+        width: 100%;
+        justify-content: space-between;
+      }
+      input[type="date"] {
+        width: 62%;
+      }
+    }
   </style>
 </head>
 <body>
@@ -234,7 +282,7 @@
       <span class="badge">콘솔 게임기</span>
       <h2>닌텐도 스위치 OLED + 젤다의 전설</h2>
       <p class="price">1일 8,000원 <span class="deposit">(보증금 50,000원)</span></p>
-      <p>구성품: 본체, 조이콘 1세트, 독, 충전기, 전용 파우치</p>
+      <p class="components-text">구성품: 본체, 조이콘 1세트, 독, 충전기, 전용 파우치</p>
 
       <div class="safety-box">
         <div class="safety-title">🛡️ 거래 전후 상태 확인 체크리스트</div>
@@ -251,11 +299,11 @@
       <div class="rental-box">
         <div class="date-row">
           <div class="date-field">
-            <label for="start-1"><strong>대여 시작일:</strong></label>
+            <label for="start-1"><strong>대여 시작일</strong></label>
             <input type="date" id="start-1" oninput="updateRental(1)" onchange="updateRental(1)">
           </div>
           <div class="date-field">
-            <label for="end-1"><strong>반납일:</strong></label>
+            <label for="end-1"><strong>반납일</strong></label>
             <input type="date" id="end-1" oninput="updateRental(1)" onchange="updateRental(1)">
           </div>
           <span class="days-badge" id="days-badge-1">1일 대여</span>
@@ -272,7 +320,7 @@
       <span class="badge">캠핑·레저</span>
       <h2>원터치 3~4인용 팝업 텐트 세트</h2>
       <p class="price">1일 12,000원 <span class="deposit">(보증금 30,000원)</span></p>
-      <p>구성품: 텐트 본체, 방수포, 팩 8개, 전용 가방</p>
+      <p class="components-text">구성품: 텐트 본체, 방수포, 팩 8개, 전용 가방</p>
 
       <div class="safety-box">
         <div class="safety-title">🛡️ 거래 전후 상태 확인 체크리스트</div>
@@ -289,11 +337,11 @@
       <div class="rental-box">
         <div class="date-row">
           <div class="date-field">
-            <label for="start-2"><strong>대여 시작일:</strong></label>
+            <label for="start-2"><strong>대여 시작일</strong></label>
             <input type="date" id="start-2" oninput="updateRental(2)" onchange="updateRental(2)">
           </div>
           <div class="date-field">
-            <label for="end-2"><strong>반납일:</strong></label>
+            <label for="end-2"><strong>반납일</strong></label>
             <input type="date" id="end-2" oninput="updateRental(2)" onchange="updateRental(2)">
           </div>
           <span class="days-badge" id="days-badge-2">1일 대여</span>

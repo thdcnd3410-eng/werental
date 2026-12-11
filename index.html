@@ -35,7 +35,7 @@
       color: #4b5563;
     }
 
-    /* 상단 간편 상태바 (하단 탭 중심이라 최소한의 정보 + 빠른 등록 버튼만 배치) */
+    /* 상단 간편 상태바 */
     .top-status-bar {
       display: flex;
       flex-wrap: wrap;
@@ -60,8 +60,51 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .toggle-form-btn:hover {
-      background-color: #1d4ed8;
+    .toggle-form-btn:hover { background-color: #1d4ed8; }
+
+    /* 화면 전환 섹션 공통 */
+    .page-view {
+      display: none;
+      animation: pageFadeIn 0.18s ease;
+    }
+    .page-view.active {
+      display: block;
+    }
+    @keyframes pageFadeIn {
+      from { opacity: 0.4; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .page-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .page-top-bar h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #111827;
+    }
+    .back-home-btn {
+      background-color: #f3f4f6;
+      border: 1px solid #d1d5db;
+      color: #374151;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
     }
 
     /* 지역 + 카테고리 필터 패널 */
@@ -278,10 +321,7 @@
       object-fit: cover;
       display: block;
     }
-    .feed-body {
-      flex: 1;
-      min-width: 0;
-    }
+    .feed-body { flex: 1; min-width: 0; }
     .feed-meta-top {
       display: flex;
       flex-wrap: wrap;
@@ -298,18 +338,9 @@
       background-color: #eff6ff;
       color: #1d4ed8;
     }
-    .badge.custom {
-      background-color: #ecfdf5;
-      color: #047857;
-    }
-    .badge.rented {
-      background-color: #fef3c7;
-      color: #92400e;
-    }
-    .feed-region {
-      font-size: 12px;
-      color: #6b7280;
-    }
+    .badge.custom { background-color: #ecfdf5; color: #047857; }
+    .badge.rented { background-color: #fef3c7; color: #92400e; }
+    .feed-region { font-size: 12px; color: #6b7280; }
     .feed-title {
       margin: 0 0 5px 0;
       font-size: 16px;
@@ -330,7 +361,7 @@
       text-overflow: ellipsis;
     }
 
-    /* 모달 공통 */
+    /* 상세 모달(물품 상세/대여신청용) */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -354,9 +385,6 @@
       margin: 24px auto 84px auto;
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
     }
-    .modal-panel.narrow {
-      max-width: 480px;
-    }
     .modal-header {
       display: flex;
       justify-content: space-between;
@@ -365,11 +393,6 @@
       border-bottom: 1px solid #e5e7eb;
       padding-bottom: 10px;
       margin-bottom: 14px;
-    }
-    .modal-header h2 {
-      margin: 0;
-      font-size: 18px;
-      color: #111827;
     }
     .modal-close-btn {
       background-color: #f3f4f6;
@@ -494,7 +517,7 @@
       flex-shrink: 0;
     }
 
-    /* 지역별 카페게시판 + 대화방 */
+    /* 지역별 카페게시판 + 대화방 (전체 지원) */
     .comm-region-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -504,32 +527,6 @@
       border: 1px solid #86efac;
       padding: 10px 12px;
       border-radius: 10px;
-    }
-    .comm-mode-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .comm-mode-btn {
-      padding: 10px;
-      border-radius: 9px;
-      border: 1px solid #d1d5db;
-      background-color: #f9fafb;
-      font-size: 13px;
-      font-weight: bold;
-      color: #374151;
-      cursor: pointer;
-    }
-    .comm-mode-btn.active-board {
-      background-color: #03c75a;
-      color: #ffffff;
-      border-color: #03c75a;
-    }
-    .comm-mode-btn.active-chat {
-      background-color: #d97706;
-      color: #ffffff;
-      border-color: #d97706;
     }
     .cafe-sub-bar {
       display: flex;
@@ -620,14 +617,14 @@
     .cafe-cmt-count { color: #ef4444; font-weight: bold; font-size: 12px; margin-left: 4px; }
     .cafe-photo-icon { font-size: 12px; margin-left: 4px; }
     .col-author {
-      width: 105px;
+      width: 115px;
       text-align: center;
       color: #4b5563;
       font-size: 12px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 105px;
+      max-width: 115px;
     }
     .col-date { width: 82px; text-align: center; color: #6b7280; font-size: 12px; white-space: nowrap; }
     .col-views { width: 52px; text-align: center; color: #6b7280; font-size: 12px; white-space: nowrap; }
@@ -759,7 +756,7 @@
 
     /* 채팅방 */
     .chat-messages-box {
-      height: 300px;
+      height: 320px;
       overflow-y: auto;
       background-color: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -814,7 +811,7 @@
       flex-shrink: 0;
     }
 
-    /* 상세 모달 내부 */
+    /* 물품 상세 모달 내부 */
     .detail-photo-box {
       width: 100%;
       margin-bottom: 14px;
@@ -842,11 +839,7 @@
       line-height: 1.3;
       color: #111827;
     }
-    .owner-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .owner-actions { display: flex; align-items: center; gap: 6px; }
     .edit-btn {
       background: #fffbeb;
       border: 1px solid #fcd34d;
@@ -873,11 +866,7 @@
       color: #111827;
       margin: 10px 0 6px 0;
     }
-    .deposit {
-      font-size: 13px;
-      color: #6b7280;
-      font-weight: normal;
-    }
+    .deposit { font-size: 13px; color: #6b7280; font-weight: normal; }
     .desc-box {
       background-color: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -889,12 +878,7 @@
       line-height: 1.55;
       white-space: pre-line;
     }
-    .components-text {
-      font-size: 13px;
-      color: #1f2937;
-      margin: 10px 0 0 0;
-      line-height: 1.5;
-    }
+    .components-text { font-size: 13px; color: #1f2937; margin: 10px 0 0 0; line-height: 1.5; }
     .safety-box {
       background-color: #fffbeb;
       border: 1px solid #fde68a;
@@ -902,28 +886,10 @@
       padding: 12px 14px;
       margin-top: 12px;
     }
-    .checklist {
-      list-style: none;
-      padding: 0;
-      margin: 8px 0;
-    }
-    .checklist li {
-      margin-bottom: 6px;
-      font-size: 13px;
-      color: #374151;
-    }
-    .checklist label {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      cursor: pointer;
-    }
-    .checklist input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      margin-top: 2px;
-      flex-shrink: 0;
-    }
+    .checklist { list-style: none; padding: 0; margin: 8px 0; }
+    .checklist li { margin-bottom: 6px; font-size: 13px; color: #374151; }
+    .checklist label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+    .checklist input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; }
     .deposit-note {
       font-size: 12px;
       color: #78350f;
@@ -938,13 +904,7 @@
       padding: 14px;
       margin-top: 12px;
     }
-    .date-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
+    .date-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
     input[type="date"] {
       padding: 7px 10px;
       border-radius: 8px;
@@ -971,17 +931,8 @@
       font-weight: bold;
       cursor: pointer;
     }
-    .error-msg {
-      font-size: 12px;
-      color: #dc2626;
-      font-weight: bold;
-    }
-    .status-msg {
-      margin-top: 8px;
-      font-size: 13px;
-      font-weight: bold;
-      color: #059669;
-    }
+    .error-msg { font-size: 12px; color: #dc2626; font-weight: bold; }
+    .status-msg { margin-top: 8px; font-size: 13px; font-weight: bold; color: #059669; }
     .handover-box {
       margin-top: 12px;
       background-color: #f0fdf4;
@@ -989,13 +940,7 @@
       border-radius: 10px;
       padding: 14px;
     }
-    .handover-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
+    .handover-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .handover-status-pill {
       font-size: 12px;
       font-weight: bold;
@@ -1004,16 +949,8 @@
       background-color: #fef3c7;
       color: #92400e;
     }
-    .handover-status-pill.complete {
-      background-color: #16a34a;
-      color: #ffffff;
-    }
-    .handover-btn-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
+    .handover-status-pill.complete { background-color: #16a34a; color: #ffffff; }
+    .handover-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .handover-role-btn {
       padding: 10px;
       border-radius: 8px;
@@ -1024,10 +961,7 @@
       background-color: #ffffff;
       color: #15803d;
     }
-    .handover-role-btn.confirmed {
-      background-color: #16a34a;
-      color: #ffffff;
-    }
+    .handover-role-btn.confirmed { background-color: #16a34a; color: #ffffff; }
     .reset-handover-btn {
       margin-top: 8px;
       background: none;
@@ -1145,10 +1079,7 @@
       .handover-btn-grid {
         grid-template-columns: 1fr;
       }
-      .feed-thumb {
-        width: 88px;
-        height: 88px;
-      }
+      .feed-thumb { width: 88px; height: 88px; }
       .col-views { display: none; }
       .col-author { width: 78px; max-width: 78px; }
       .col-date { width: 66px; }
@@ -1159,7 +1090,7 @@
   <div class="container" id="top-home-anchor">
     <div class="header">
       <h1>🎮 우리동네 취미 대여소</h1>
-      <p>하단 탭으로 홈·커뮤니티·동네지도·채팅·내 정보를 전환하고, 이웃과 안전하게 취미 물품을 대여해 보세요!</p>
+      <p>하단 탭으로 홈·커뮤니티·동네지도·채팅·내 정보를 화면 전환으로 이용하세요!</p>
     </div>
 
     <!-- 상단 최소 상태 표시 + 물품 등록 버튼 -->
@@ -1168,270 +1099,122 @@
       <button type="button" class="toggle-form-btn" onclick="openCreateForm()">➕ 내 물건 빌려주기</button>
     </div>
 
-    <!-- 동네지도/지역 필터 + 카테고리 필터 -->
-    <div class="filter-panel" id="local-map-section">
-      <div class="region-filter-row">
-        <select id="filter-sido" onchange="onFilterSidoChange()">
-          <option value="all">📍 시/도 전체</option>
-        </select>
-        <select id="filter-sigungu" onchange="renderFeed()">
-          <option value="all">시/군/구 전체</option>
-        </select>
-        <input type="text" id="filter-dong" placeholder="동 단위 검색 (예: 평동, 수완동)" oninput="renderFeed()" />
-      </div>
-
-      <div class="filter-bar">
-        <button type="button" class="filter-btn active" data-filter="all" onclick="setCategoryFilter('all', this)">전체</button>
-        <button type="button" class="filter-btn" data-filter="console" onclick="setCategoryFilter('console', this)">콘솔 게임기</button>
-        <button type="button" class="filter-btn" data-filter="camping" onclick="setCategoryFilter('camping', this)">캠핑·레저</button>
-        <button type="button" class="filter-btn" data-filter="fishing" onclick="setCategoryFilter('fishing', this)">낚시용품</button>
-        <button type="button" class="filter-btn" data-filter="toy" onclick="setCategoryFilter('toy', this)">장난감</button>
-        <button type="button" class="filter-btn" data-filter="etc" onclick="setCategoryFilter('etc', this)">기타 취미</button>
-      </div>
-    </div>
-
-    <!-- 물품 등록 / 수정 / 구해요 제안 폼 -->
-    <section class="register-card" id="register-card">
-      <h2 id="form-heading">📦 대여 물품 등록하기</h2>
-      <p class="register-desc" id="form-subdesc">시/도 → 시/군/구 → 읍/면/동 단위와 물품 설명·구성품을 입력해 주세요.</p>
-      <div class="offer-banner" id="offer-banner" style="display:none;"></div>
-
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="reg-category">카테고리</label>
-          <select id="reg-category">
-            <option value="console">콘솔 게임기</option>
-            <option value="camping">캠핑·레저</option>
-            <option value="fishing">낚시용품</option>
-            <option value="toy">장난감</option>
-            <option value="etc">기타 취미</option>
+    <!-- 1) 홈 화면 뷰 -->
+    <section class="page-view active" id="view-home">
+      <div class="filter-panel" id="local-map-section">
+        <div class="region-filter-row">
+          <select id="filter-sido" onchange="onFilterSidoChange()">
+            <option value="all">📍 시/도 전체</option>
           </select>
+          <select id="filter-sigungu" onchange="renderFeed()">
+            <option value="all">시/군/구 전체</option>
+          </select>
+          <input type="text" id="filter-dong" placeholder="동 단위 검색 (예: 평동, 수완동)" oninput="renderFeed()" />
         </div>
 
-        <div class="form-group">
-          <label for="reg-owner">등록자(인계자) 닉네임</label>
-          <input type="text" id="reg-owner" placeholder="예: 평동 낚시꾼" />
-        </div>
-
-        <div class="form-group full">
-          <label>거래 희망 지역 (시/도 · 시/군/구 · 읍/면/동) *</label>
-          <div class="region-3step-grid">
-            <select id="reg-sido" onchange="onRegSidoChange()"></select>
-            <select id="reg-sigungu"></select>
-            <input type="text" id="reg-dong" placeholder="동 단위 입력 (예: 평동, 수완동)" />
-          </div>
-        </div>
-
-        <div class="form-group full">
-          <label for="reg-title">물품명 *</label>
-          <input type="text" id="reg-title" placeholder="예: 루어 낚싯대 + 스피닝 릴 세트" />
-        </div>
-
-        <div class="form-group">
-          <label for="reg-price">1일 대여료 (원) *</label>
-          <input type="number" id="reg-price" placeholder="예: 10000" min="0" step="1000" />
-        </div>
-
-        <div class="form-group">
-          <label for="reg-deposit">보증금 (원) *</label>
-          <input type="number" id="reg-deposit" placeholder="예: 30000" min="0" step="5000" />
-        </div>
-
-        <div class="form-group full">
-          <label for="reg-components">구성품 안내 *</label>
-          <input type="text" id="reg-components" placeholder="예: 낚싯대 1대, 스피닝 릴, 태클박스" />
-        </div>
-
-        <div class="form-group full">
-          <label for="reg-description">물품 상세 설명 *</label>
-          <textarea id="reg-description" placeholder="물품 상태, 사용 횟수, 거래 시 주의사항을 자세히 적어주세요."></textarea>
-        </div>
-
-        <div class="form-group full">
-          <label for="reg-photo">물품 사진 등록 (선택 · 자동 압축)</label>
-          <div class="photo-upload-box">
-            <input type="file" id="reg-photo" accept="image/*" onchange="handlePhotoSelect(event)" />
-            <div class="photo-preview-wrap" id="photo-preview-wrap">
-              <img id="photo-preview-img" src="" alt="미리보기" />
-              <button type="button" class="remove-photo-btn" onclick="clearSelectedPhoto()">사진 지우기</button>
-            </div>
-          </div>
+        <div class="filter-bar">
+          <button type="button" class="filter-btn active" data-filter="all" onclick="setCategoryFilter('all', this)">전체</button>
+          <button type="button" class="filter-btn" data-filter="console" onclick="setCategoryFilter('console', this)">콘솔 게임기</button>
+          <button type="button" class="filter-btn" data-filter="camping" onclick="setCategoryFilter('camping', this)">캠핑·레저</button>
+          <button type="button" class="filter-btn" data-filter="fishing" onclick="setCategoryFilter('fishing', this)">낚시용품</button>
+          <button type="button" class="filter-btn" data-filter="toy" onclick="setCategoryFilter('toy', this)">장난감</button>
+          <button type="button" class="filter-btn" data-filter="etc" onclick="setCategoryFilter('etc', this)">기타 취미</button>
         </div>
       </div>
 
-      <div class="error-msg" id="reg-error" style="margin-top:10px;"></div>
-      <div class="form-actions">
-        <button type="button" class="submit-item-btn" id="submit-item-btn" onclick="saveItemForm()">게시판에 등록하기</button>
-        <button type="button" class="cancel-item-btn" onclick="closeRegisterForm()">닫기</button>
-      </div>
-    </section>
+      <!-- 물품 등록 / 수정 / 구해요 제안 폼 -->
+      <section class="register-card" id="register-card">
+        <h2 id="form-heading">📦 대여 물품 등록하기</h2>
+        <p class="register-desc" id="form-subdesc">시/도 → 시/군/구 → 읍/면/동 단위와 물품 설명·구성품을 입력해 주세요.</p>
+        <div class="offer-banner" id="offer-banner" style="display:none;"></div>
 
-    <div class="feed-count-bar" id="feed-count-bar"></div>
-    <div id="item-feed" class="feed-list"></div>
-
-    <footer class="footer-notice">
-      <strong>🚫 대여 금지 품목 안내:</strong> 자동차·이륜차·전동킥보드·드론·무전기 등 면허/등록/인허가 대상 및 의료기기·의약품·화장품·식품·유아용 카시트/유모차 등 위생·안전 제한 품목은 제외됩니다.
-      <div>
-        <button type="button" class="policy-link-btn" onclick="openPrivacyModal()">🔒 개인정보처리방침 (최소수집 안내)</button>
-      </div>
-      <div class="disclaimer-box">
-        <strong>개인 간(P2P) 대여 중개 면책 고지:</strong> 본 서비스는 개인 소유 물품의 대여 정보 안내 및 중개 흐름을 제공하며, 거래 당사자 간 발생하는 분쟁·손해에 대한 일차적 책임은 거래 당사자에게 있습니다.
-      </div>
-    </footer>
-  </div>
-
-  <!-- 물품 상세 모달 -->
-  <div class="modal-backdrop" id="detail-modal" onclick="handleBackdropClick(event, 'detail-modal', closeDetailModal)">
-    <div class="modal-panel" id="detail-modal-panel"></div>
-  </div>
-
-  <!-- 로그인 / 회원가입 / 아이디·비밀번호 찾기 모달 -->
-  <div class="modal-backdrop" id="auth-modal" onclick="handleBackdropClick(event, 'auth-modal', closeAuthModal)">
-    <div class="modal-panel narrow" id="auth-modal-panel">
-      <div class="modal-header">
-        <h2 id="auth-modal-title">로그인 / 회원가입</h2>
-        <button type="button" class="modal-close-btn" onclick="closeAuthModal()">✕ 닫기</button>
-      </div>
-
-      <div class="auth-tabs" id="auth-main-tabs">
-        <button type="button" class="auth-tab-btn active" id="tab-login" onclick="switchAuthTab('login')">로그인</button>
-        <button type="button" class="auth-tab-btn" id="tab-signup" onclick="switchAuthTab('signup')">회원가입</button>
-      </div>
-
-      <div id="login-form-box">
-        <div class="form-grid" style="grid-template-columns:1fr;">
-          <div class="form-group">
-            <label for="login-userid">아이디 *</label>
-            <input type="text" id="login-userid" placeholder="가입한 아이디 입력" />
-          </div>
-          <div class="form-group">
-            <label for="login-password">비밀번호 *</label>
-            <input type="password" id="login-password" placeholder="비밀번호 입력" />
-          </div>
-        </div>
-        <div class="error-msg" id="login-error" style="margin-top:8px;"></div>
-        <button type="button" class="apply-btn" style="margin-top:10px;" onclick="handleLogin()">로그인하기</button>
-        <div class="find-account-links">
-          <button type="button" class="find-link-btn" onclick="switchAuthTab('find-id')">전화번호로 아이디 찾기</button>
-          <button type="button" class="find-link-btn" onclick="switchAuthTab('find-pw')">전화번호로 비밀번호 찾기</button>
-        </div>
-      </div>
-
-      <div id="signup-form-box" style="display:none;">
         <div class="form-grid">
           <div class="form-group">
-            <label for="signup-userid">아이디 (영문/숫자 4~20자) *</label>
-            <input type="text" id="signup-userid" placeholder="예: hobby01" />
+            <label for="reg-category">카테고리</label>
+            <select id="reg-category">
+              <option value="console">콘솔 게임기</option>
+              <option value="camping">캠핑·레저</option>
+              <option value="fishing">낚시용품</option>
+              <option value="toy">장난감</option>
+              <option value="etc">기타 취미</option>
+            </select>
           </div>
+
           <div class="form-group">
-            <label for="signup-password">비밀번호 (4자 이상) *</label>
-            <input type="password" id="signup-password" placeholder="비밀번호 입력" />
+            <label for="reg-owner">등록자(인계자) 닉네임</label>
+            <input type="text" id="reg-owner" placeholder="예: 평동 낚시꾼" />
           </div>
-          <div class="form-group">
-            <label for="signup-name">이름 *</label>
-            <input type="text" id="signup-name" placeholder="예: 홍길동" />
-          </div>
-          <div class="form-group">
-            <label for="signup-nickname">닉네임 *</label>
-            <input type="text" id="signup-nickname" placeholder="예: 평동 캠퍼" />
-          </div>
+
           <div class="form-group full">
-            <label for="signup-phone">전화번호 *</label>
-            <input type="tel" id="signup-phone" placeholder="예: 010-1234-5678" />
-          </div>
-          <div class="form-group full">
-            <label>기본 활동 지역 (시/도 · 시/군/구 · 동) *</label>
+            <label>거래 희망 지역 (시/도 · 시/군/구 · 읍/면/동) *</label>
             <div class="region-3step-grid">
-              <select id="signup-sido" onchange="onSignupSidoChange()"></select>
-              <select id="signup-sigungu"></select>
-              <input type="text" id="signup-dong" placeholder="동 단위 (예: 평동)" />
+              <select id="reg-sido" onchange="onRegSidoChange()"></select>
+              <select id="reg-sigungu"></select>
+              <input type="text" id="reg-dong" placeholder="동 단위 입력 (예: 평동, 수완동)" />
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label for="reg-title">물품명 *</label>
+            <input type="text" id="reg-title" placeholder="예: 루어 낚싯대 + 스피닝 릴 세트" />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-price">1일 대여료 (원) *</label>
+            <input type="number" id="reg-price" placeholder="예: 10000" min="0" step="1000" />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-deposit">보증금 (원) *</label>
+            <input type="number" id="reg-deposit" placeholder="예: 30000" min="0" step="5000" />
+          </div>
+
+          <div class="form-group full">
+            <label for="reg-components">구성품 안내 *</label>
+            <input type="text" id="reg-components" placeholder="예: 낚싯대 1대, 스피닝 릴, 태클박스" />
+          </div>
+
+          <div class="form-group full">
+            <label for="reg-description">물품 상세 설명 *</label>
+            <textarea id="reg-description" placeholder="물품 상태, 사용 횟수, 거래 시 주의사항을 자세히 적어주세요."></textarea>
+          </div>
+
+          <div class="form-group full">
+            <label for="reg-photo">물품 사진 등록 (선택 · 자동 압축)</label>
+            <div class="photo-upload-box">
+              <input type="file" id="reg-photo" accept="image/*" onchange="handlePhotoSelect(event)" />
+              <div class="photo-preview-wrap" id="photo-preview-wrap">
+                <img id="photo-preview-img" src="" alt="미리보기" />
+                <button type="button" class="remove-photo-btn" onclick="clearSelectedPhoto()">사진 지우기</button>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="privacy-box">
-          <strong>[개인정보보호법 안내 · 필수 동의]</strong><br />
-          • 수집 항목: 아이디, 비밀번호, 이름, 닉네임, 전화번호, 기본 활동 지역<br />
-          • 이용 목적: 회원 식별, 계정 찾기, 이웃 간 대여 중개 및 거래 연락·인수 확인 지원
+        <div class="error-msg" id="reg-error" style="margin-top:10px;"></div>
+        <div class="form-actions">
+          <button type="button" class="submit-item-btn" id="submit-item-btn" onclick="saveItemForm()">게시판에 등록하기</button>
+          <button type="button" class="cancel-item-btn" onclick="closeRegisterForm()">닫기</button>
         </div>
-        <label class="privacy-agree-row">
-          <input type="checkbox" id="signup-privacy-agree" />
-          <span>개인정보 수집 및 이용 목적을 확인하였으며 이에 동의합니다. (필수)</span>
-        </label>
+      </section>
 
-        <div class="error-msg" id="signup-error" style="margin-top:8px;"></div>
-        <button type="button" class="apply-btn" style="margin-top:10px; background-color:#10b981;" onclick="handleSignup()">간편 회원가입 완료</button>
-      </div>
+      <div class="feed-count-bar" id="feed-count-bar"></div>
+      <div id="item-feed" class="feed-list"></div>
+    </section>
 
-      <div id="find-id-box" style="display:none;">
-        <div class="form-grid" style="grid-template-columns:1fr;">
-          <div class="form-group">
-            <label for="find-id-name">이름 *</label>
-            <input type="text" id="find-id-name" placeholder="가입한 이름" />
-          </div>
-          <div class="form-group">
-            <label for="find-id-phone">전화번호 *</label>
-            <input type="tel" id="find-id-phone" placeholder="가입한 전화번호" />
-          </div>
+    <!-- 2) 커뮤니티(지역별 카페게시판) 화면 뷰 -->
+    <section class="page-view" id="view-community">
+      <div class="page-card">
+        <div class="page-top-bar">
+          <h2>📋 우리동네 카페 게시판</h2>
+          <button type="button" class="back-home-btn" onclick="switchPageView('home')">🏠 홈으로</button>
         </div>
-        <div class="error-msg" id="find-id-error" style="margin-top:8px;"></div>
-        <div class="find-result-box" id="find-id-result" style="display:none;"></div>
-        <button type="button" class="apply-btn" style="margin-top:10px;" onclick="handleFindId()">아이디 찾기</button>
-        <div class="find-account-links">
-          <button type="button" class="find-link-btn" onclick="switchAuthTab('login')">로그인으로</button>
-          <button type="button" class="find-link-btn" onclick="switchAuthTab('find-pw')">비밀번호 찾기</button>
+
+        <div class="comm-region-bar">
+          <select id="comm-sido" onchange="onCommSidoChange()"></select>
+          <select id="comm-sigungu" onchange="onCommRegionChanged()"></select>
         </div>
-      </div>
 
-      <div id="find-pw-box" style="display:none;">
-        <div class="form-grid" style="grid-template-columns:1fr;">
-          <div class="form-group">
-            <label for="find-pw-userid">아이디 *</label>
-            <input type="text" id="find-pw-userid" placeholder="가입한 아이디" />
-          </div>
-          <div class="form-group">
-            <label for="find-pw-name">이름 *</label>
-            <input type="text" id="find-pw-name" placeholder="가입한 이름" />
-          </div>
-          <div class="form-group">
-            <label for="find-pw-phone">전화번호 *</label>
-            <input type="tel" id="find-pw-phone" placeholder="가입한 전화번호" />
-          </div>
-          <div class="form-group">
-            <label for="find-pw-new">새 비밀번호 (4자 이상) *</label>
-            <input type="password" id="find-pw-new" placeholder="새 비밀번호 입력" />
-          </div>
-        </div>
-        <div class="error-msg" id="find-pw-error" style="margin-top:8px;"></div>
-        <div class="find-result-box" id="find-pw-result" style="display:none;"></div>
-        <button type="button" class="apply-btn" style="margin-top:10px; background-color:#059669;" onclick="handleResetPassword()">새 비밀번호 설정</button>
-        <div class="find-account-links">
-          <button type="button" class="find-link-btn" onclick="switchAuthTab('login')">로그인으로</button>
-          <button type="button" class="find-link-btn" onclick="switchAuthTab('find-id')">아이디 찾기</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 지역별 카페게시판 + 실시간 대화방 모달 -->
-  <div class="modal-backdrop" id="community-modal" onclick="handleBackdropClick(event, 'community-modal', closeCommunityModal)">
-    <div class="modal-panel" id="community-modal-panel">
-      <div class="modal-header">
-        <h2>🏘️ 우리동네 커뮤니티</h2>
-        <button type="button" class="modal-close-btn" onclick="closeCommunityModal()">✕ 닫기</button>
-      </div>
-
-      <div class="comm-region-bar">
-        <select id="comm-sido" onchange="onCommSidoChange()"></select>
-        <select id="comm-sigungu" onchange="onCommRegionChanged()"></select>
-      </div>
-
-      <div class="comm-mode-tabs">
-        <button type="button" class="comm-mode-btn active-board" id="mode-btn-board" onclick="switchCommunityMode('board')">📋 지역별 카페 게시판</button>
-        <button type="button" class="comm-mode-btn" id="mode-btn-chat" onclick="switchCommunityMode('chat')">💬 지역별 실시간 대화방</button>
-      </div>
-
-      <div id="comm-board-section">
         <div class="cafe-sub-bar" id="cafe-sub-bar">
           <div class="prefix-tabs">
             <button type="button" class="prefix-tab-btn active" onclick="setBoardPrefixFilter('all', this)">전체글</button>
@@ -1487,8 +1270,21 @@
 
         <div id="board-content-area"></div>
       </div>
+    </section>
 
-      <div id="comm-chat-section" style="display:none;">
+    <!-- 3) 채팅(지역별 실시간 대화방) 화면 뷰 -->
+    <section class="page-view" id="view-chat">
+      <div class="page-card">
+        <div class="page-top-bar">
+          <h2>💬 우리동네 실시간 대화방</h2>
+          <button type="button" class="back-home-btn" onclick="switchPageView('home')">🏠 홈으로</button>
+        </div>
+
+        <div class="comm-region-bar">
+          <select id="chat-sido" onchange="onChatSidoChange()"></select>
+          <select id="chat-sigungu" onchange="window.renderChatMessages()"></select>
+        </div>
+
         <div style="font-size:12px; color:#6b7280; margin-bottom:8px;" id="chat-room-subtitle"></div>
         <div class="chat-messages-box" id="chat-messages-box"></div>
         <div class="error-msg" id="chat-error" style="margin-bottom:6px;"></div>
@@ -1497,19 +1293,34 @@
           <button type="button" class="chat-send-btn" onclick="sendChatMessage()">전송</button>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- 4) 내 정보(로그인/회원가입/마이페이지) 화면 뷰 -->
+    <section class="page-view" id="view-mypage">
+      <div class="page-card" id="mypage-view-content"></div>
+    </section>
+
+    <footer class="footer-notice">
+      <strong>🚫 대여 금지 품목 안내:</strong> 자동차·이륜차·전동킥보드·드론·무전기 등 면허/등록/인허가 대상 및 의료기기·의약품·화장품·식품·유아용 카시트/유모차 등 위생·안전 제한 품목은 제외됩니다.
+      <div>
+        <button type="button" class="policy-link-btn" onclick="openPrivacyModal()">🔒 개인정보처리방침 (최소수집 안내)</button>
+      </div>
+      <div class="disclaimer-box">
+        <strong>개인 간(P2P) 대여 중개 면책 고지:</strong> 본 서비스는 개인 소유 물품의 대여 정보 안내 및 중개 흐름을 제공하며, 거래 당사자 간 발생하는 분쟁·손해에 대한 일차적 책임은 거래 당사자에게 있습니다.
+      </div>
+    </footer>
   </div>
 
-  <!-- 내 정보(마이페이지) 모달 -->
-  <div class="modal-backdrop" id="mypage-modal" onclick="handleBackdropClick(event, 'mypage-modal', closeMypageModal)">
-    <div class="modal-panel" id="mypage-modal-panel"></div>
+  <!-- 물품 상세 모달 -->
+  <div class="modal-backdrop" id="detail-modal" onclick="handleBackdropClick(event, 'detail-modal', closeDetailModal)">
+    <div class="modal-panel" id="detail-modal-panel"></div>
   </div>
 
   <!-- 개인정보처리방침 모달 -->
   <div class="modal-backdrop" id="privacy-modal" onclick="handleBackdropClick(event, 'privacy-modal', closePrivacyModal)">
-    <div class="modal-panel narrow">
+    <div class="modal-panel" style="max-width:480px;">
       <div class="modal-header">
-        <h2>🔒 개인정보처리방침 안내</h2>
+        <h2 style="margin:0; font-size:18px;">🔒 개인정보처리방침 안내</h2>
         <button type="button" class="modal-close-btn" onclick="closePrivacyModal()">✕ 닫기</button>
       </div>
       <div style="font-size:13px; color:#374151; line-height:1.6;">
@@ -1693,6 +1504,8 @@
     const SESSION_STORAGE_KEY = 'werental_logged_in_user_id';
     const POSTS_PER_PAGE = 10;
 
+    let currentView = 'home';
+    let currentAuthTab = 'login';
     let currentCategory = 'all';
     let items = [];
     let registeredUsers = [];
@@ -1705,7 +1518,6 @@
     let editingPostId = null;
     let offerTargetPost = null;
     let activeDetailItemId = null;
-    let currentCommunityMode = 'board';
     let currentBoardPrefix = 'all';
     let boardSearchKeyword = '';
     let currentBoardPage = 1;
@@ -1788,7 +1600,7 @@
       }
     ];
 
-    /* 하단 탭 상태 & 배지 제어 */
+    /* 화면 전환(페이지 전환) + 하단 탭 동기화 */
     function setActiveBottomTab(tabName) {
       document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.bottomTab === tabName);
@@ -1806,36 +1618,48 @@
       }
     }
 
-    window.handleBottomNav = function (tabName, btnEl) {
-      setActiveBottomTab(tabName);
+    window.switchPageView = function (viewName) {
+      currentView = viewName;
+      document.querySelectorAll('.page-view').forEach(sec => sec.classList.remove('active'));
+      const targetView = document.getElementById(`view-${viewName}`);
+      if (targetView) targetView.classList.add('active');
 
-      if (tabName === 'home') {
-        window.closeCommunityModal();
-        window.closeMypageModal();
-        window.closeAuthModal();
-        document.getElementById('top-home-anchor')?.scrollIntoView({ behavior: 'smooth' });
-      } else if (tabName === 'community') {
-        window.closeMypageModal();
-        window.closeAuthModal();
-        window.openCommunityModal('board');
-      } else if (tabName === 'map') {
-        window.closeCommunityModal();
-        window.closeMypageModal();
-        window.closeAuthModal();
-        document.getElementById('local-map-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } else if (tabName === 'chat') {
-        window.closeMypageModal();
-        window.closeAuthModal();
+      if (viewName === 'home') {
+        setActiveBottomTab('home');
+        window.renderFeed();
+      } else if (viewName === 'community') {
+        setActiveBottomTab('community');
+        activePostId = null;
+        editingPostId = null;
+        currentBoardPage = 1;
+        window.renderCommunityBoard();
+      } else if (viewName === 'chat') {
+        setActiveBottomTab('chat');
         unreadChatCount = 0;
         updateChatBadge(0);
-        window.openCommunityModal('chat');
+        window.renderChatMessages();
+      } else if (viewName === 'mypage') {
+        setActiveBottomTab('mypage');
+        window.renderMypageView();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.handleBottomNav = function (tabName) {
+      if (tabName === 'home') {
+        window.switchPageView('home');
+      } else if (tabName === 'community') {
+        window.switchPageView('community');
+      } else if (tabName === 'map') {
+        window.switchPageView('home');
+        setActiveBottomTab('map');
+        setTimeout(() => {
+          document.getElementById('local-map-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 80);
+      } else if (tabName === 'chat') {
+        window.switchPageView('chat');
       } else if (tabName === 'mypage') {
-        window.closeCommunityModal();
-        if (currentUser) {
-          window.openMypageModal();
-        } else {
-          window.openAuthModal('login');
-        }
+        window.switchPageView('mypage');
       }
     };
 
@@ -1845,8 +1669,18 @@
       }
     };
 
-    function populateSigunguSelect(selectEl, sido, selectedSigungu) {
+    function populateSigunguSelect(selectEl, sido, selectedSigungu, includeAllOption = false) {
       selectEl.innerHTML = '';
+      if (includeAllOption) {
+        const allOpt = document.createElement('option');
+        allOpt.value = 'all';
+        allOpt.textContent = sido === 'all' ? '시/군/구 전체' : `${sido} 전체`;
+        selectEl.appendChild(allOpt);
+      }
+      if (sido === 'all') {
+        selectEl.value = 'all';
+        return;
+      }
       const sigunguObj = KOREA_REGIONS[sido] || {};
       const list = Object.keys(sigunguObj);
       list.forEach(sg => {
@@ -1855,7 +1689,7 @@
         opt.textContent = sg;
         selectEl.appendChild(opt);
       });
-      if (selectedSigungu && list.includes(selectedSigungu)) {
+      if (selectedSigungu && (list.includes(selectedSigungu) || (includeAllOption && selectedSigungu === 'all'))) {
         selectEl.value = selectedSigungu;
       }
     }
@@ -1863,11 +1697,11 @@
     function initRegionDropdowns() {
       const filterSido = document.getElementById('filter-sido');
       const regSido = document.getElementById('reg-sido');
-      const signupSido = document.getElementById('signup-sido');
       const commSido = document.getElementById('comm-sido');
+      const chatSido = document.getElementById('chat-sido');
 
       Object.keys(KOREA_REGIONS).forEach(sido => {
-        [filterSido, regSido, signupSido, commSido].forEach(sel => {
+        [filterSido, regSido, commSido, chatSido].forEach(sel => {
           const opt = document.createElement('option');
           opt.value = sido;
           opt.textContent = sido;
@@ -1878,38 +1712,27 @@
       regSido.value = '광주광역시';
       window.onRegSidoChange('광산구');
 
-      signupSido.value = '광주광역시';
-      window.onSignupSidoChange('광산구');
+      /* 게시판 & 대화방 기본값을 '전체'로 두어 전체 항목 바로 확인 가능 */
+      commSido.value = 'all';
+      populateSigunguSelect(document.getElementById('comm-sigungu'), 'all', 'all', true);
 
-      commSido.value = '광주광역시';
-      window.onCommSidoChange('광산구');
+      chatSido.value = 'all';
+      populateSigunguSelect(document.getElementById('chat-sigungu'), 'all', 'all', true);
     }
 
     window.onFilterSidoChange = function () {
       const sido = document.getElementById('filter-sido').value;
-      const filterSigungu = document.getElementById('filter-sigungu');
-      filterSigungu.innerHTML = '<option value="all">시/군/구 전체</option>';
-      if (sido !== 'all' && KOREA_REGIONS[sido]) {
-        Object.keys(KOREA_REGIONS[sido]).forEach(sg => {
-          const opt = document.createElement('option');
-          opt.value = sg;
-          opt.textContent = sg;
-          filterSigungu.appendChild(opt);
-        });
-      }
+      populateSigunguSelect(document.getElementById('filter-sigungu'), sido, 'all', true);
       window.renderFeed();
     };
 
     window.onRegSidoChange = function (selectedSigungu) {
-      populateSigunguSelect(document.getElementById('reg-sigungu'), document.getElementById('reg-sido').value, selectedSigungu);
-    };
-
-    window.onSignupSidoChange = function (selectedSigungu) {
-      populateSigunguSelect(document.getElementById('signup-sigungu'), document.getElementById('signup-sido').value, selectedSigungu);
+      populateSigunguSelect(document.getElementById('reg-sigungu'), document.getElementById('reg-sido').value, selectedSigungu, false);
     };
 
     window.onCommSidoChange = function (selectedSigungu) {
-      populateSigunguSelect(document.getElementById('comm-sigungu'), document.getElementById('comm-sido').value, selectedSigungu);
+      const sido = document.getElementById('comm-sido').value;
+      populateSigunguSelect(document.getElementById('comm-sigungu'), sido, selectedSigungu || 'all', true);
       activePostId = null;
       editingPostId = null;
       currentBoardPage = 1;
@@ -1923,8 +1746,17 @@
       const sido = document.getElementById('comm-sido').value;
       const sigungu = document.getElementById('comm-sigungu').value;
       const readonlyInput = document.getElementById('post-region-readonly');
-      if (readonlyInput) readonlyInput.value = `${sido} ${sigungu}`;
+      if (readonlyInput) {
+        if (sido === 'all') readonlyInput.value = '전국 전체';
+        else if (sigungu === 'all') readonlyInput.value = `${sido} 전체`;
+        else readonlyInput.value = `${sido} ${sigungu}`;
+      }
       window.renderCommunityBoard();
+    };
+
+    window.onChatSidoChange = function (selectedSigungu) {
+      const sido = document.getElementById('chat-sido').value;
+      populateSigunguSelect(document.getElementById('chat-sigungu'), sido, selectedSigungu || 'all', true);
       window.renderChatMessages();
     };
 
@@ -1939,64 +1771,206 @@
       }
     }
 
-    /* 회원 인증 모달 */
-    window.openAuthModal = function (tabName) {
-      window.switchAuthTab(tabName || 'login');
-      document.getElementById('login-error').textContent = '';
-      document.getElementById('signup-error').textContent = '';
-      document.getElementById('find-id-error').textContent = '';
-      document.getElementById('find-pw-error').textContent = '';
-      document.getElementById('find-id-result').style.display = 'none';
-      document.getElementById('find-pw-result').style.display = 'none';
-      document.getElementById('auth-modal').classList.add('open');
-      setActiveBottomTab('mypage');
-    };
+    function normalizePhone(phone) { return (phone || '').replace(/[^0-9]/g, ''); }
+    function normalizeUserId(userId) { return (userId || '').trim().toLowerCase(); }
 
-    window.closeAuthModal = function () {
-      document.getElementById('auth-modal').classList.remove('open');
-      setActiveBottomTab('home');
-    };
+    /* 내 정보(로그인/회원가입/찾기/마이페이지) 화면 렌더링 */
+    window.renderMypageView = function () {
+      const container = document.getElementById('mypage-view-content');
+      if (!container) return;
 
-    window.switchAuthTab = function (tabName) {
-      const mainTabs = document.getElementById('auth-main-tabs');
-      const titleEl = document.getElementById('auth-modal-title');
-      const loginBox = document.getElementById('login-form-box');
-      const signupBox = document.getElementById('signup-form-box');
-      const findIdBox = document.getElementById('find-id-box');
-      const findPwBox = document.getElementById('find-pw-box');
+      if (currentUser) {
+        const sidoVal = KOREA_REGIONS[currentUser.sido] ? currentUser.sido : '광주광역시';
+        const sigunguList = Object.keys(KOREA_REGIONS[sidoVal] || {});
+        const sidoOptionsHtml = Object.keys(KOREA_REGIONS).map(s =>
+          `<option value="${s}" ${s === sidoVal ? 'selected' : ''}>${s}</option>`
+        ).join('');
+        const sigunguOptionsHtml = sigunguList.map(sg =>
+          `<option value="${sg}" ${sg === currentUser.sigungu ? 'selected' : ''}>${sg}</option>`
+        ).join('');
 
-      loginBox.style.display = 'none';
-      signupBox.style.display = 'none';
-      findIdBox.style.display = 'none';
-      findPwBox.style.display = 'none';
+        const myListedItems = items.filter(i => i.isCustom && i.ownerUserId === currentUser.id);
+        const myRentals = items.filter(i => i.handover && i.handover.receiverUserId === currentUser.id);
 
-      if (tabName === 'find-id') {
-        mainTabs.style.display = 'none';
-        titleEl.textContent = '전화번호로 아이디 찾기';
-        findIdBox.style.display = 'block';
+        const myListedHtml = myListedItems.length === 0
+          ? '<div style="font-size:13px; color:#6b7280;">아직 등록한 물품이 없습니다.</div>'
+          : myListedItems.map(item => `
+              <div class="my-item-row">
+                <div><strong>${item.title}</strong> · 1일 ${formatWon(item.dailyPrice)}</div>
+                <button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">보기</button>
+              </div>
+            `).join('');
+
+        const myRentalsHtml = myRentals.length === 0
+          ? '<div style="font-size:13px; color:#6b7280;">진행 중인 대여 내역이 없습니다.</div>'
+          : myRentals.map(item => `
+              <div class="my-item-row">
+                <div><strong>${item.title}</strong> (${item.handover.startStr} ~ ${item.handover.endStr})</div>
+                <button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">상세</button>
+              </div>
+            `).join('');
+
+        container.innerHTML = `
+          <div class="page-top-bar">
+            <h2>👤 내 정보 (${currentUser.nickname})</h2>
+            <button type="button" class="back-home-btn" onclick="switchPageView('home')">🏠 홈으로</button>
+          </div>
+          <div class="mypage-section">
+            <h3>회원 정보 수정 (아이디: <strong>${currentUser.userId}</strong>)</h3>
+            <div class="form-grid">
+              <div class="form-group"><label>이름 *</label><input type="text" id="mp-name" value="${currentUser.name}" /></div>
+              <div class="form-group"><label>닉네임 *</label><input type="text" id="mp-nickname" value="${currentUser.nickname}" /></div>
+              <div class="form-group full"><label>전화번호 *</label><input type="tel" id="mp-phone" value="${currentUser.phone}" /></div>
+              <div class="form-group full">
+                <label>기본 활동 지역 *</label>
+                <div class="region-3step-grid">
+                  <select id="mp-sido" onchange="onMypageSidoChange()">${sidoOptionsHtml}</select>
+                  <select id="mp-sigungu">${sigunguOptionsHtml}</select>
+                  <input type="text" id="mp-dong" value="${currentUser.dong || ''}" placeholder="동 단위 입력" />
+                </div>
+              </div>
+            </div>
+            <div class="error-msg" id="mp-error" style="margin-top:8px;"></div>
+            <div class="status-msg" id="mp-status"></div>
+            <button type="button" class="apply-btn" style="margin-top:8px; background-color:#059669;" onclick="saveMypageInfo()">내 정보 저장하기</button>
+          </div>
+          <div class="mypage-section">
+            <h3>📦 내가 등록한 물품 (${myListedItems.length}개)</h3>
+            ${myListedHtml}
+          </div>
+          <div class="mypage-section">
+            <h3>📥 내가 신청한 대여 내역 (${myRentals.length}건)</h3>
+            ${myRentalsHtml}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <button type="button" class="modal-close-btn" onclick="handleLogout()">로그아웃</button>
+            <button type="button" class="delete-btn" onclick="withdrawMember()">회원 탈퇴</button>
+          </div>
+        `;
         return;
       }
-      if (tabName === 'find-pw') {
-        mainTabs.style.display = 'none';
-        titleEl.textContent = '전화번호로 비밀번호 찾기';
-        findPwBox.style.display = 'block';
-        return;
-      }
-      mainTabs.style.display = 'grid';
-      titleEl.textContent = '로그인 / 회원가입';
-      const isSignup = tabName === 'signup';
-      document.getElementById('tab-login').classList.toggle('active', !isSignup);
-      document.getElementById('tab-signup').classList.toggle('active', isSignup);
-      loginBox.style.display = isSignup ? 'none' : 'block';
-      signupBox.style.display = isSignup ? 'block' : 'none';
+
+      const signupSidoOptions = Object.keys(KOREA_REGIONS).map(s =>
+        `<option value="${s}" ${s === '광주광역시' ? 'selected' : ''}>${s}</option>`
+      ).join('');
+      const defaultSigunguOptions = Object.keys(KOREA_REGIONS['광주광역시']).map(sg =>
+        `<option value="${sg}" ${sg === '광산구' ? 'selected' : ''}>${sg}</option>`
+      ).join('');
+
+      container.innerHTML = `
+        <div class="page-top-bar">
+          <h2 id="auth-view-title">로그인 / 회원가입</h2>
+          <button type="button" class="back-home-btn" onclick="switchPageView('home')">🏠 홈으로</button>
+        </div>
+
+        <div class="auth-tabs" id="auth-main-tabs">
+          <button type="button" class="auth-tab-btn ${currentAuthTab === 'login' ? 'active' : ''}" onclick="switchAuthViewTab('login')">로그인</button>
+          <button type="button" class="auth-tab-btn ${currentAuthTab === 'signup' ? 'active' : ''}" onclick="switchAuthViewTab('signup')">회원가입</button>
+        </div>
+
+        <div id="login-form-box" style="display:${currentAuthTab === 'login' ? 'block' : 'none'};">
+          <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="form-group">
+              <label for="login-userid">아이디 *</label>
+              <input type="text" id="login-userid" placeholder="가입한 아이디 입력" />
+            </div>
+            <div class="form-group">
+              <label for="login-password">비밀번호 *</label>
+              <input type="password" id="login-password" placeholder="비밀번호 입력" />
+            </div>
+          </div>
+          <div class="error-msg" id="login-error" style="margin-top:8px;"></div>
+          <button type="button" class="apply-btn" style="margin-top:10px;" onclick="handleLogin()">로그인하기</button>
+          <div class="find-account-links">
+            <button type="button" class="find-link-btn" onclick="switchAuthViewTab('find-id')">전화번호로 아이디 찾기</button>
+            <button type="button" class="find-link-btn" onclick="switchAuthViewTab('find-pw')">전화번호로 비밀번호 찾기</button>
+          </div>
+        </div>
+
+        <div id="signup-form-box" style="display:${currentAuthTab === 'signup' ? 'block' : 'none'};">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="signup-userid">아이디 (영문/숫자 4~20자) *</label>
+              <input type="text" id="signup-userid" placeholder="예: hobby01" />
+            </div>
+            <div class="form-group">
+              <label for="signup-password">비밀번호 (4자 이상) *</label>
+              <input type="password" id="signup-password" placeholder="비밀번호 입력" />
+            </div>
+            <div class="form-group">
+              <label for="signup-name">이름 *</label>
+              <input type="text" id="signup-name" placeholder="예: 홍길동" />
+            </div>
+            <div class="form-group">
+              <label for="signup-nickname">닉네임 *</label>
+              <input type="text" id="signup-nickname" placeholder="예: 평동 캠퍼" />
+            </div>
+            <div class="form-group full">
+              <label for="signup-phone">전화번호 *</label>
+              <input type="tel" id="signup-phone" placeholder="예: 010-1234-5678" />
+            </div>
+            <div class="form-group full">
+              <label>기본 활동 지역 (시/도 · 시/군/구 · 동) *</label>
+              <div class="region-3step-grid">
+                <select id="signup-sido" onchange="onSignupSidoChange()">${signupSidoOptions}</select>
+                <select id="signup-sigungu">${defaultSigunguOptions}</select>
+                <input type="text" id="signup-dong" placeholder="동 단위 (예: 평동)" />
+              </div>
+            </div>
+          </div>
+          <div class="privacy-box">
+            <strong>[개인정보보호법 안내 · 필수 동의]</strong><br />
+            • 수집 항목: 아이디, 비밀번호, 이름, 닉네임, 전화번호, 기본 활동 지역<br />
+            • 이용 목적: 회원 식별, 계정 찾기, 이웃 간 대여 중개 및 거래 연락·인수 확인 지원
+          </div>
+          <label class="privacy-agree-row">
+            <input type="checkbox" id="signup-privacy-agree" />
+            <span>개인정보 수집 및 이용 목적을 확인하였으며 이에 동의합니다. (필수)</span>
+          </label>
+          <div class="error-msg" id="signup-error" style="margin-top:8px;"></div>
+          <button type="button" class="apply-btn" style="margin-top:10px; background-color:#10b981;" onclick="handleSignup()">간편 회원가입 완료</button>
+        </div>
+
+        <div id="find-id-box" style="display:${currentAuthTab === 'find-id' ? 'block' : 'none'};">
+          <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="form-group"><label for="find-id-name">이름 *</label><input type="text" id="find-id-name" placeholder="가입한 이름" /></div>
+            <div class="form-group"><label for="find-id-phone">전화번호 *</label><input type="tel" id="find-id-phone" placeholder="가입한 전화번호" /></div>
+          </div>
+          <div class="error-msg" id="find-id-error" style="margin-top:8px;"></div>
+          <div class="find-result-box" id="find-id-result" style="display:none;"></div>
+          <button type="button" class="apply-btn" style="margin-top:10px;" onclick="handleFindId()">아이디 찾기</button>
+          <div class="find-account-links">
+            <button type="button" class="find-link-btn" onclick="switchAuthViewTab('login')">로그인으로</button>
+            <button type="button" class="find-link-btn" onclick="switchAuthViewTab('find-pw')">비밀번호 찾기</button>
+          </div>
+        </div>
+
+        <div id="find-pw-box" style="display:${currentAuthTab === 'find-pw' ? 'block' : 'none'};">
+          <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="form-group"><label for="find-pw-userid">아이디 *</label><input type="text" id="find-pw-userid" placeholder="가입한 아이디" /></div>
+            <div class="form-group"><label for="find-pw-name">이름 *</label><input type="text" id="find-pw-name" placeholder="가입한 이름" /></div>
+            <div class="form-group"><label for="find-pw-phone">전화번호 *</label><input type="tel" id="find-pw-phone" placeholder="가입한 전화번호" /></div>
+            <div class="form-group"><label for="find-pw-new">새 비밀번호 (4자 이상) *</label><input type="password" id="find-pw-new" placeholder="새 비밀번호 입력" /></div>
+          </div>
+          <div class="error-msg" id="find-pw-error" style="margin-top:8px;"></div>
+          <div class="find-result-box" id="find-pw-result" style="display:none;"></div>
+          <button type="button" class="apply-btn" style="margin-top:10px; background-color:#059669;" onclick="handleResetPassword()">새 비밀번호 설정</button>
+          <div class="find-account-links">
+            <button type="button" class="find-link-btn" onclick="switchAuthViewTab('login')">로그인으로</button>
+            <button type="button" class="find-link-btn" onclick="switchAuthViewTab('find-id')">아이디 찾기</button>
+          </div>
+        </div>
+      `;
     };
 
-    function normalizePhone(phone) {
-      return (phone || '').replace(/[^0-9]/g, '');
-    }
-    function normalizeUserId(userId) {
-      return (userId || '').trim().toLowerCase();
-    }
+    window.switchAuthViewTab = function (tabName) {
+      currentAuthTab = tabName;
+      window.renderMypageView();
+    };
+
+    window.onSignupSidoChange = function (selectedSigungu) {
+      populateSigunguSelect(document.getElementById('signup-sigungu'), document.getElementById('signup-sido').value, selectedSigungu, false);
+    };
 
     window.handleSignup = async function () {
       const userId = normalizeUserId(document.getElementById('signup-userid').value);
@@ -2045,7 +2019,7 @@
         currentUser = { id: docRef.id, userId, password, name, nickname, phone: phoneRaw, sido, sigungu, dong };
         localStorage.setItem(SESSION_STORAGE_KEY, docRef.id);
         renderAuthBar();
-        window.closeAuthModal();
+        window.renderMypageView();
       } catch (err) {
         errorEl.textContent = '회원가입 중 오류가 발생했습니다.';
         console.error(err);
@@ -2065,7 +2039,7 @@
       currentUser = found;
       localStorage.setItem(SESSION_STORAGE_KEY, found.id);
       renderAuthBar();
-      window.closeAuthModal();
+      window.renderMypageView();
     };
 
     window.handleFindId = function () {
@@ -2082,7 +2056,6 @@
       }
       resultEl.style.display = 'block';
       resultEl.innerHTML = `가입된 아이디: <strong>${matched.userId}</strong>`;
-      document.getElementById('login-userid').value = matched.userId;
     };
 
     window.handleResetPassword = async function () {
@@ -2111,7 +2084,7 @@
       try {
         await updateDoc(doc(db, 'rental_users', matched.id), { password: newPassword, updatedAt: serverTimestamp() });
         resultEl.style.display = 'block';
-        resultEl.innerHTML = '새 비밀번호가 변경되었습니다. 로그인해 주세요.';
+        resultEl.innerHTML = '새 비밀번호가 변경되었습니다. 로그인 탭에서 로그인해 주세요.';
       } catch (err) {
         errorEl.textContent = '비밀번호 변경 중 오류가 발생했습니다.';
         console.error(err);
@@ -2120,92 +2093,14 @@
 
     window.handleLogout = function () {
       currentUser = null;
+      currentAuthTab = 'login';
       localStorage.removeItem(SESSION_STORAGE_KEY);
       renderAuthBar();
-      window.closeMypageModal();
-    };
-
-    /* 마이페이지 */
-    window.openMypageModal = function () {
-      if (!currentUser) {
-        window.openAuthModal('login');
-        return;
-      }
-      const panel = document.getElementById('mypage-modal-panel');
-      const sidoVal = KOREA_REGIONS[currentUser.sido] ? currentUser.sido : '광주광역시';
-      const sigunguList = Object.keys(KOREA_REGIONS[sidoVal] || {});
-
-      const sidoOptionsHtml = Object.keys(KOREA_REGIONS).map(s =>
-        `<option value="${s}" ${s === sidoVal ? 'selected' : ''}>${s}</option>`
-      ).join('');
-      const sigunguOptionsHtml = sigunguList.map(sg =>
-        `<option value="${sg}" ${sg === currentUser.sigungu ? 'selected' : ''}>${sg}</option>`
-      ).join('');
-
-      const myListedItems = items.filter(i => i.isCustom && i.ownerUserId === currentUser.id);
-      const myRentals = items.filter(i => i.handover && i.handover.receiverUserId === currentUser.id);
-
-      const myListedHtml = myListedItems.length === 0
-        ? '<div style="font-size:13px; color:#6b7280;">아직 등록한 물품이 없습니다.</div>'
-        : myListedItems.map(item => `
-            <div class="my-item-row">
-              <div><strong>${item.title}</strong> · 1일 ${formatWon(item.dailyPrice)}</div>
-              <button type="button" class="link-open-btn" onclick="closeMypageModal(); openDetailModal('${item.id}')">보기</button>
-            </div>
-          `).join('');
-
-      const myRentalsHtml = myRentals.length === 0
-        ? '<div style="font-size:13px; color:#6b7280;">진행 중인 대여 내역이 없습니다.</div>'
-        : myRentals.map(item => `
-            <div class="my-item-row">
-              <div><strong>${item.title}</strong> (${item.handover.startStr} ~ ${item.handover.endStr})</div>
-              <button type="button" class="link-open-btn" onclick="closeMypageModal(); openDetailModal('${item.id}')">상세</button>
-            </div>
-          `).join('');
-
-      panel.innerHTML = `
-        <div class="modal-header">
-          <h2>👤 내 정보 (${currentUser.nickname})</h2>
-          <button type="button" class="modal-close-btn" onclick="closeMypageModal()">✕ 닫기</button>
-        </div>
-        <div class="mypage-section">
-          <h3>회원 정보 수정 (아이디: <strong>${currentUser.userId}</strong>)</h3>
-          <div class="form-grid">
-            <div class="form-group"><label>이름 *</label><input type="text" id="mp-name" value="${currentUser.name}" /></div>
-            <div class="form-group"><label>닉네임 *</label><input type="text" id="mp-nickname" value="${currentUser.nickname}" /></div>
-            <div class="form-group full"><label>전화번호 *</label><input type="tel" id="mp-phone" value="${currentUser.phone}" /></div>
-            <div class="form-group full">
-              <label>기본 활동 지역 *</label>
-              <div class="region-3step-grid">
-                <select id="mp-sido" onchange="onMypageSidoChange()">${sidoOptionsHtml}</select>
-                <select id="mp-sigungu">${sigunguOptionsHtml}</select>
-                <input type="text" id="mp-dong" value="${currentUser.dong || ''}" placeholder="동 단위 입력" />
-              </div>
-            </div>
-          </div>
-          <div class="error-msg" id="mp-error" style="margin-top:8px;"></div>
-          <div class="status-msg" id="mp-status"></div>
-          <button type="button" class="apply-btn" style="margin-top:8px; background-color:#059669;" onclick="saveMypageInfo()">내 정보 저장하기</button>
-        </div>
-        <div class="mypage-section">
-          <h3>📦 내가 등록한 물품 (${myListedItems.length}개)</h3>
-          ${myListedHtml}
-        </div>
-        <div class="mypage-section">
-          <h3>📥 내가 신청한 대여 내역 (${myRentals.length}건)</h3>
-          ${myRentalsHtml}
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <button type="button" class="modal-close-btn" onclick="handleLogout()">로그아웃</button>
-          <button type="button" class="delete-btn" onclick="withdrawMember()">회원 탈퇴</button>
-        </div>
-      `;
-      document.getElementById('mypage-modal').classList.add('open');
-      setActiveBottomTab('mypage');
+      window.renderMypageView();
     };
 
     window.onMypageSidoChange = function () {
-      populateSigunguSelect(document.getElementById('mp-sigungu'), document.getElementById('mp-sido').value);
+      populateSigunguSelect(document.getElementById('mp-sigungu'), document.getElementById('mp-sido').value, null, false);
     };
 
     window.saveMypageInfo = async function () {
@@ -2230,7 +2125,6 @@
         statusEl.textContent = '내 정보가 저장되었습니다.';
       } catch (err) {
         errorEl.textContent = '저장 중 오류가 발생했습니다.';
-        console.error(err);
       }
     };
 
@@ -2244,62 +2138,10 @@
       }
     };
 
-    window.closeMypageModal = function () {
-      document.getElementById('mypage-modal').classList.remove('open');
-      setActiveBottomTab('home');
-    };
+    window.openPrivacyModal = function () { document.getElementById('privacy-modal').classList.add('open'); };
+    window.closePrivacyModal = function () { document.getElementById('privacy-modal').classList.remove('open'); };
 
-    window.openPrivacyModal = function () {
-      document.getElementById('privacy-modal').classList.add('open');
-    };
-    window.closePrivacyModal = function () {
-      document.getElementById('privacy-modal').classList.remove('open');
-    };
-
-    /* 지역별 카페게시판 + 실시간 대화방 */
-    window.openCommunityModal = function (mode) {
-      const commSido = document.getElementById('comm-sido');
-      const filterSido = document.getElementById('filter-sido').value;
-      const filterSigungu = document.getElementById('filter-sigungu').value;
-
-      let targetSido = '광주광역시';
-      let targetSigungu = '광산구';
-      if (currentUser && KOREA_REGIONS[currentUser.sido]) {
-        targetSido = currentUser.sido;
-        targetSigungu = currentUser.sigungu;
-      } else if (filterSido !== 'all' && KOREA_REGIONS[filterSido]) {
-        targetSido = filterSido;
-        targetSigungu = filterSigungu !== 'all' ? filterSigungu : Object.keys(KOREA_REGIONS[filterSido])[0];
-      }
-
-      commSido.value = targetSido;
-      window.onCommSidoChange(targetSigungu);
-      document.getElementById('community-modal').classList.add('open');
-      window.switchCommunityMode(mode || 'board');
-    };
-
-    window.closeCommunityModal = function () {
-      document.getElementById('community-modal').classList.remove('open');
-      setActiveBottomTab('home');
-    };
-
-    window.switchCommunityMode = function (mode) {
-      currentCommunityMode = mode === 'chat' ? 'chat' : 'board';
-      const isBoard = currentCommunityMode === 'board';
-      document.getElementById('mode-btn-board').className = 'comm-mode-btn' + (isBoard ? ' active-board' : '');
-      document.getElementById('mode-btn-chat').className = 'comm-mode-btn' + (!isBoard ? ' active-chat' : '');
-      document.getElementById('comm-board-section').style.display = isBoard ? 'block' : 'none';
-      document.getElementById('comm-chat-section').style.display = isBoard ? 'none' : 'block';
-      setActiveBottomTab(isBoard ? 'community' : 'chat');
-      if (!isBoard) {
-        unreadChatCount = 0;
-        updateChatBadge(0);
-        window.renderChatMessages();
-      } else {
-        window.renderCommunityBoard();
-      }
-    };
-
+    /* 커뮤니티(지역별 카페게시판 + 전체 지원) */
     window.setBoardPrefixFilter = function (prefix, btnEl) {
       currentBoardPrefix = prefix;
       activePostId = null;
@@ -2357,7 +2199,7 @@
         document.getElementById('post-content-input').value = '';
         window.clearPostPhoto();
         document.getElementById('board-write-error').textContent = '';
-        document.getElementById('post-region-readonly').value = `${document.getElementById('comm-sido').value} ${document.getElementById('comm-sigungu').value}`;
+        window.onCommRegionChanged();
       } else {
         editingPostId = null;
         window.clearPostPhoto();
@@ -2373,7 +2215,7 @@
       document.getElementById('board-write-heading').textContent = '✏️ 게시글 수정';
       document.getElementById('board-submit-btn').textContent = '수정 내용 저장';
       document.getElementById('post-prefix-select').value = post.prefix || '자유수다';
-      document.getElementById('post-region-readonly').value = `${post.sido} ${post.sigungu}`;
+      document.getElementById('post-region-readonly').value = [post.sido, post.sigungu].filter(v => v && v !== 'all').join(' ') || '전국 전체';
       document.getElementById('post-title-input').value = post.title || '';
       document.getElementById('post-content-input').value = post.content || '';
       if (post.photoData) {
@@ -2406,9 +2248,17 @@
           window.renderCommunityBoard();
           return;
         }
+
+        const selectedSido = document.getElementById('comm-sido').value;
+        const selectedSigungu = document.getElementById('comm-sigungu').value;
+        const postSido = selectedSido !== 'all' ? selectedSido : (currentUser?.sido || '광주광역시');
+        const postSigungu = (selectedSido !== 'all' && selectedSigungu !== 'all')
+          ? selectedSigungu
+          : (selectedSido === 'all' ? (currentUser?.sigungu || '광산구') : '전체');
+
         await addDoc(postsCollection, {
-          sido: document.getElementById('comm-sido').value,
-          sigungu: document.getElementById('comm-sigungu').value,
+          sido: postSido,
+          sigungu: postSigungu,
           dong: currentUser ? (currentUser.dong || '') : '',
           prefix,
           authorNickname: currentUser ? currentUser.nickname : '이웃 손님',
@@ -2463,7 +2313,7 @@
     window.proposeRentalFromWantPost = function (postId) {
       const post = communityPosts.find(p => p.id === postId);
       if (!post) return;
-      window.closeCommunityModal();
+      window.switchPageView('home');
       editingDocId = null;
       offerTargetPost = post;
       const card = document.getElementById('register-card');
@@ -2526,6 +2376,12 @@
       return 'prefix-pill';
     }
 
+    function getRegionLabel(sido, sigungu) {
+      if (sido === 'all') return '전국 전체';
+      if (sigungu === 'all') return `${sido} 전체`;
+      return `${sido} ${sigungu}`;
+    }
+
     window.renderCommunityBoard = function () {
       const area = document.getElementById('board-content-area');
       const subBar = document.getElementById('cafe-sub-bar');
@@ -2533,7 +2389,13 @@
 
       const sido = document.getElementById('comm-sido').value;
       const sigungu = document.getElementById('comm-sigungu').value;
-      const regionPosts = communityPosts.filter(p => p.sido === sido && p.sigungu === sigungu);
+      const regionLabel = getRegionLabel(sido, sigungu);
+
+      const regionPosts = communityPosts.filter(p => {
+        const matchSido = sido === 'all' || p.sido === sido;
+        const matchSigungu = sigungu === 'all' || p.sigungu === sigungu;
+        return matchSido && matchSigungu;
+      });
 
       if (activePostId) {
         const post = regionPosts.find(p => p.id === activePostId);
@@ -2579,7 +2441,7 @@
               <div class="board-detail-header">
                 <div style="margin-bottom:6px;">
                   <span class="${getPrefixPillClass(prefixLabel)}">${prefixLabel}</span>
-                  <span style="font-size:12px; color:#059669; font-weight:bold; margin-left:6px;">📍 ${post.sido} ${post.sigungu}</span>
+                  <span style="font-size:12px; color:#059669; font-weight:bold; margin-left:6px;">📍 ${[post.sido, post.sigungu].filter(Boolean).join(' ')}</span>
                 </div>
                 <h3 style="margin:0 0 6px 0; font-size:18px;">${post.title}</h3>
                 <div style="font-size:12px; color:#6b7280; display:flex; justify-content:space-between;">
@@ -2622,14 +2484,15 @@
       const pagedPosts = filteredPosts.slice(startIdx, startIdx + POSTS_PER_PAGE);
 
       const rowsHtml = pagedPosts.length === 0
-        ? `<tr><td colspan="5" style="text-align:center; padding:28px 12px; color:#6b7280;"><strong>${sido} ${sigungu}</strong> 게시판에 글이 없습니다. 우측 상단 <strong>[✏️ 글쓰기]</strong>로 첫 글을 남겨보세요!</td></tr>`
+        ? `<tr><td colspan="5" style="text-align:center; padding:28px 12px; color:#6b7280;"><strong>${regionLabel}</strong> 게시판에 글이 없습니다. <strong>[✏️ 글쓰기]</strong>로 첫 글을 남겨보세요!</td></tr>`
         : pagedPosts.map(post => {
             const pPrefix = post.prefix || '자유수다';
             const cmtCount = (post.comments || []).length;
+            const locTag = sido === 'all' ? `<span style="font-size:11px; color:#6b7280; margin-right:4px;">[${post.sido || ''} ${post.sigungu || ''}]</span>` : '';
             return `
               <tr onclick="openBoardPostDetail('${post.id}')">
                 <td class="col-prefix"><span class="${getPrefixPillClass(pPrefix)}">${pPrefix}</span></td>
-                <td>${post.title}${cmtCount > 0 ? `<span class="cafe-cmt-count">[${cmtCount}]</span>` : ''}${post.photoData ? `<span class="cafe-photo-icon">📷</span>` : ''}</td>
+                <td>${locTag}${post.title}${cmtCount > 0 ? `<span class="cafe-cmt-count">[${cmtCount}]</span>` : ''}${post.photoData ? `<span class="cafe-photo-icon">📷</span>` : ''}</td>
                 <td class="col-author">${post.authorNickname}</td>
                 <td class="col-date">${post.timeLabel || ''}</td>
                 <td class="col-views">${post.views || 0}</td>
@@ -2649,7 +2512,7 @@
 
       area.innerHTML = `
         <div style="font-size:12px; color:#4b5563; margin-bottom:6px; display:flex; justify-content:space-between;">
-          <span>📍 <strong>${sido} ${sigungu}</strong> 카페 게시판 · 전체 <strong>${filteredPosts.length}</strong>건</span>
+          <span>📍 <strong>${regionLabel}</strong> 카페 게시판 · 전체 <strong>${filteredPosts.length}</strong>건</span>
           ${filteredPosts.length > POSTS_PER_PAGE ? `<span><strong>${currentBoardPage}</strong> / ${totalPages} 페이지</span>` : ''}
         </div>
         <div class="cafe-table-wrap">
@@ -2674,17 +2537,24 @@
       `;
     };
 
+    /* 채팅방(전체 지원) */
     window.renderChatMessages = function () {
       const box = document.getElementById('chat-messages-box');
       const subEl = document.getElementById('chat-room-subtitle');
       if (!box) return;
-      const sido = document.getElementById('comm-sido').value;
-      const sigungu = document.getElementById('comm-sigungu').value;
-      if (subEl) subEl.textContent = `📍 ${sido} ${sigungu} 실시간 대화방 · 같은 지역 이웃들과 대화하세요.`;
+      const sido = document.getElementById('chat-sido').value;
+      const sigungu = document.getElementById('chat-sigungu').value;
+      const regionLabel = getRegionLabel(sido, sigungu);
+      if (subEl) subEl.textContent = `📍 ${regionLabel} 실시간 대화방 · 이웃들과 자유롭게 대화하세요.`;
 
-      const regionMsgs = chatMessages.filter(m => m.sido === sido && m.sigungu === sigungu);
+      const regionMsgs = chatMessages.filter(m => {
+        const matchSido = sido === 'all' || m.sido === sido;
+        const matchSigungu = sigungu === 'all' || m.sigungu === sigungu;
+        return matchSido && matchSigungu;
+      });
+
       if (regionMsgs.length === 0) {
-        box.innerHTML = `<div style="text-align:center; color:#6b7280; font-size:13px; margin:auto 0;"><strong>${sido} ${sigungu}</strong> 대화방의 첫 메시지를 남겨보세요!</div>`;
+        box.innerHTML = `<div style="text-align:center; color:#6b7280; font-size:13px; margin:auto 0;"><strong>${regionLabel}</strong> 대화방의 첫 메시지를 남겨보세요!</div>`;
         return;
       }
       box.innerHTML = '';
@@ -2692,9 +2562,10 @@
         const isMine = currentUser && msg.authorUserId === currentUser.id;
         const bubble = document.createElement('div');
         bubble.className = 'chat-bubble' + (isMine ? ' mine' : '');
+        const locTxt = sido === 'all' && msg.sido ? ` [${msg.sido} ${msg.sigungu || ''}]` : '';
         bubble.innerHTML = `
           <div class="chat-bubble-top">
-            <strong>${msg.authorNickname}${msg.dong ? ' · ' + msg.dong : ''}</strong>
+            <strong>${msg.authorNickname}${msg.dong ? ' · ' + msg.dong : ''}${locTxt}</strong>
             <div>
               <span style="font-size:11px; color:#6b7280;">${msg.timeLabel || ''}</span>
               ${isMine ? `<button type="button" class="chat-del-btn" onclick="deleteChatMessage('${msg.id}')">삭제</button>` : ''}
@@ -2717,10 +2588,18 @@
       }
       errorEl.textContent = '';
       inputEl.value = '';
+
+      const selectedSido = document.getElementById('chat-sido').value;
+      const selectedSigungu = document.getElementById('chat-sigungu').value;
+      const chatSido = selectedSido !== 'all' ? selectedSido : (currentUser?.sido || '광주광역시');
+      const chatSigungu = (selectedSido !== 'all' && selectedSigungu !== 'all')
+        ? selectedSigungu
+        : (selectedSido === 'all' ? (currentUser?.sigungu || '광산구') : '전체');
+
       try {
         await addDoc(chatCollection, {
-          sido: document.getElementById('comm-sido').value,
-          sigungu: document.getElementById('comm-sigungu').value,
+          sido: chatSido,
+          sigungu: chatSigungu,
           dong: currentUser ? (currentUser.dong || '') : '',
           authorNickname: currentUser ? currentUser.nickname : '이웃 손님',
           authorUserId: currentUser ? currentUser.id : '',
@@ -2814,6 +2693,7 @@
     };
 
     window.openCreateForm = function () {
+      window.switchPageView('home');
       editingDocId = null;
       offerTargetPost = null;
       const card = document.getElementById('register-card');
@@ -2845,6 +2725,7 @@
       const target = items.find(i => i.id === docId);
       if (!target) return;
       window.closeDetailModal();
+      window.switchPageView('home');
       editingDocId = docId;
       offerTargetPost = null;
       const card = document.getElementById('register-card');
@@ -3134,16 +3015,11 @@
       errEl.textContent = '';
       const total = days * Number(item.dailyPrice || 0) + Number(item.deposit || 0);
       const handoverData = {
-        startStr,
-        endStr,
-        days,
-        total,
+        startStr, endStr, days, total,
         giverName: item.owner || '기본 등록 물품',
         receiverName: currentUser ? currentUser.nickname : '이웃 신청자',
         receiverUserId: currentUser ? currentUser.id : '',
-        giverConfirmed: false,
-        receiverConfirmed: false,
-        updatedAt: formatNowTime()
+        giverConfirmed: false, receiverConfirmed: false, updatedAt: formatNowTime()
       };
 
       if (item.isCustom) {
@@ -3189,7 +3065,8 @@
     onSnapshot(query(itemsCollection, orderBy('createdAt', 'desc')), snapshot => {
       const customItems = snapshot.docs.map(d => ({ id: d.id, ...d.data(), isCustom: true }));
       items = [...customItems, ...defaultItems];
-      window.renderFeed();
+      if (currentView === 'home') window.renderFeed();
+      if (currentView === 'mypage' && currentUser) window.renderMypageView();
       if (activeDetailItemId) {
         const stillExists = items.some(i => i.id === activeDetailItemId);
         if (stillExists) window.openDetailModal(activeDetailItemId);
@@ -3205,21 +3082,21 @@
         if (found) currentUser = found;
       }
       renderAuthBar();
+      if (currentView === 'mypage') window.renderMypageView();
     });
 
     onSnapshot(query(postsCollection, orderBy('createdAt', 'desc')), snapshot => {
       communityPosts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      window.renderCommunityBoard();
+      if (currentView === 'community') window.renderCommunityBoard();
     });
 
     let isFirstChatSnapshot = true;
     onSnapshot(query(chatCollection, orderBy('createdAt', 'asc')), snapshot => {
       const prevLen = chatMessages.length;
       chatMessages = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      window.renderChatMessages();
+      if (currentView === 'chat') window.renderChatMessages();
 
-      const modalOpen = document.getElementById('community-modal')?.classList.contains('open');
-      if (!isFirstChatSnapshot && chatMessages.length > prevLen && (!modalOpen || currentCommunityMode !== 'chat')) {
+      if (!isFirstChatSnapshot && chatMessages.length > prevLen && currentView !== 'chat') {
         unreadChatCount += (chatMessages.length - prevLen);
         updateChatBadge(unreadChatCount);
       }

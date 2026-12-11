@@ -768,7 +768,68 @@
       background-color: #ffffff;
     }
 
-    /* 채팅방 */
+    /* 채팅방 & 1:1 거래 채팅 */
+    .chat-mode-switch {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .chat-mode-btn {
+      flex: 1;
+      padding: 7px 8px;
+      border: 1px solid #cbd5e1;
+      background-color: #f8fafc;
+      color: #334155;
+      border-radius: 8px;
+      font-size: 12px !important;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chat-mode-btn.active {
+      background-color: #ea580c;
+      color: #ffffff;
+      border-color: #ea580c;
+    }
+    .direct-chat-btn {
+      background-color: #fff7ed;
+      color: #c2410c;
+      border: 1px solid #fdba74;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px !important;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .direct-chat-btn:hover {
+      background-color: #ffedd5;
+    }
+    .direct-item-summary {
+      background-color: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #7c2d12;
+    }
+    .dm-thread-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background-color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .dm-thread-card:hover {
+      border-color: #fb923c;
+      background-color: #fffaf5;
+    }
+
     .chat-info-banner {
       background-color: #eff6ff;
       border: 1px solid #bfdbfe;
@@ -1579,26 +1640,35 @@
       </div>
     </section>
 
-    <!-- 4) 채팅 화면 뷰 -->
+    <!-- 4) 채팅 화면 뷰 (동네 대화방 + 1:1 거래 대화 목록) -->
     <section class="page-view" id="view-chat">
       <div class="page-card">
         <div class="page-top-bar">
-          <h2>💬 위렌트 실시간 대화방</h2>
+          <h2>💬 위렌트 채팅</h2>
           <button type="button" class="back-home-btn" onclick="switchPageView('home')">🏠 홈으로</button>
         </div>
 
-        <div class="comm-region-bar">
-          <select id="chat-sido" onchange="onChatSidoChange()"></select>
-          <select id="chat-sigungu" onchange="window.renderChatMessages()"></select>
+        <div class="chat-mode-switch">
+          <button type="button" class="chat-mode-btn active" id="chat-mode-public-btn" onclick="switchChatMode('public')">🏘️ 동네 대화방</button>
+          <button type="button" class="chat-mode-btn" id="chat-mode-direct-btn" onclick="switchChatMode('direct')">🤝 1:1 거래 대화</button>
         </div>
 
-        <div class="chat-info-banner" id="chat-room-subtitle"></div>
-        <div class="chat-messages-box" id="chat-messages-box"></div>
-        <div class="error-msg" id="chat-error" style="margin-bottom:6px;"></div>
-        <div class="chat-input-row">
-          <input type="text" id="chat-input" placeholder="메시지 입력..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
-          <button type="button" class="chat-send-btn" onclick="sendChatMessage()">전송</button>
+        <div id="public-chat-panel">
+          <div class="comm-region-bar">
+            <select id="chat-sido" onchange="onChatSidoChange()"></select>
+            <select id="chat-sigungu" onchange="window.renderChatMessages()"></select>
+          </div>
+
+          <div class="chat-info-banner" id="chat-room-subtitle"></div>
+          <div class="chat-messages-box" id="chat-messages-box"></div>
+          <div class="error-msg" id="chat-error" style="margin-bottom:6px;"></div>
+          <div class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="동네 대화방 메시지 입력..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
+            <button type="button" class="chat-send-btn" onclick="sendChatMessage()">전송</button>
+          </div>
         </div>
+
+        <div id="direct-chat-panel" style="display:none;"></div>
       </div>
     </section>
 
@@ -1615,6 +1685,23 @@
         <strong>위렌트(WeRent) 개인 간(P2P) 대여 중개 면책 고지:</strong> 위렌트는 개인 소유 물품의 대여 정보 안내 및 중개 흐름을 제공하며, 거래 당사자 간 발생하는 분쟁·손해에 대한 일차적 책임은 거래 당사자에게 있습니다.
       </div>
     </footer>
+  </div>
+
+  <!-- 거래 전 1:1 채팅 모달 -->
+  <div class="modal-backdrop" id="direct-chat-modal" onclick="handleBackdropClick(event, 'direct-chat-modal', closeDirectChatModal)">
+    <div class="modal-panel" style="max-width:520px;">
+      <div class="modal-header">
+        <h2 id="direct-chat-modal-title" style="margin:0; font-size:16px; color:#9a3412;">🤝 1:1 거래 대화</h2>
+        <button type="button" class="modal-close-btn" onclick="closeDirectChatModal()">✕ 닫기</button>
+      </div>
+      <div class="direct-item-summary" id="direct-chat-item-summary"></div>
+      <div class="chat-messages-box" id="direct-chat-messages-box"></div>
+      <div class="error-msg" id="direct-chat-error" style="margin-bottom:6px;"></div>
+      <div class="chat-input-row">
+        <input type="text" id="direct-chat-input" placeholder="직거래 장소·대여 가능 시간·상태를 물어보세요..." onkeydown="if(event.key==='Enter') sendDirectChatMessage()" />
+        <button type="button" class="chat-send-btn" style="background-color:#ea580c;" onclick="sendDirectChatMessage()">전송</button>
+      </div>
+    </div>
   </div>
 
   <!-- 물품 상세 모달 -->
@@ -1722,7 +1809,8 @@
         window.renderExploreHub();
       } else if (viewName === 'chat') {
         if (typeof window.clearUnreadChatBadge === 'function') window.clearUnreadChatBadge();
-        if (typeof window.renderChatMessages === 'function') window.renderChatMessages();
+        if (typeof window.renderChatView === 'function') window.renderChatView();
+        else if (typeof window.renderChatMessages === 'function') window.renderChatMessages();
       } else if (viewName === 'mypage' && typeof window.renderMypageView === 'function') {
         window.renderMypageView();
       }
@@ -1765,6 +1853,7 @@
     const usersCollection = collection(db, 'rental_users');
     const postsCollection = collection(db, 'community_posts');
     const chatCollection = collection(db, 'chat_messages');
+    const directChatsCollection = collection(db, 'direct_chats');
     const reportsCollection = collection(db, 'item_reports');
 
     const KOREA_REGIONS = {
@@ -1889,11 +1978,14 @@
 
     let currentAuthTab = 'login';
     let currentExploreHub = 'requests';
+    let currentChatMode = 'public';
     let currentCategory = 'all';
     let items = [];
     let registeredUsers = [];
     let communityPosts = [];
     let chatMessages = [];
+    let directChatMessages = [];
+    let activeDirectItemId = null;
     let itemReports = loadLocalReports();
     let currentUser = null;
     let wishlistIds = loadWishlistIds();
@@ -2104,7 +2196,7 @@
       if (includeAllOption) {
         const allOpt = document.createElement('option');
         allOpt.value = 'all';
-        allOpt.textContent = sido === 'all' ? '시/군/구 전체' : `${sido} 전체`;
+        allOpt.textContent = sido === 'all' ? '전체' : `${sido} 전체`;
         selectEl.appendChild(allOpt);
       }
       if (sido === 'all') {
@@ -2129,6 +2221,11 @@
       const regSido = document.getElementById('reg-sido');
       const commSido = document.getElementById('comm-sido');
       const chatSido = document.getElementById('chat-sido');
+
+      const allCommOpt = document.createElement('option');
+      allCommOpt.value = 'all';
+      allCommOpt.textContent = '전체(전국)';
+      commSido.appendChild(allCommOpt);
 
       Object.keys(KOREA_REGIONS).forEach(sido => {
         [filterSido, regSido, commSido, chatSido].forEach(sel => {
@@ -2176,7 +2273,7 @@
       const sigungu = document.getElementById('comm-sigungu').value;
       const readonlyInput = document.getElementById('post-region-readonly');
       if (readonlyInput) {
-        if (sido === 'all') readonlyInput.value = '전국 전체';
+        if (sido === 'all') readonlyInput.value = '전체(전국)';
         else if (sigungu === 'all') readonlyInput.value = `${sido} 전체`;
         else readonlyInput.value = `${sido} ${sigungu}`;
       }
@@ -2187,6 +2284,161 @@
       const sido = document.getElementById('chat-sido').value;
       populateSigunguSelect(document.getElementById('chat-sigungu'), sido, selectedSigungu || 'all', true);
       window.renderChatMessages();
+    };
+
+    /* 1:1 거래 채팅 기능 */
+    function getSenderLabel() {
+      return currentUser ? currentUser.nickname : '이웃 손님';
+    }
+
+    function getSenderId() {
+      return currentUser ? currentUser.id : '';
+    }
+
+    window.openDirectChatModal = function (itemId) {
+      const item = items.find(i => i.id === itemId);
+      if (!item) return;
+      activeDirectItemId = itemId;
+      window.closeDetailModal();
+
+      const loc = [item.sido, item.sigungu, item.dong].filter(Boolean).join(' ');
+      document.getElementById('direct-chat-modal-title').textContent = `🤝 ${item.owner || '이웃'}님과 1:1 거래 대화`;
+      document.getElementById('direct-chat-item-summary').innerHTML = `
+        <strong>📦 ${item.title}</strong> · 📍 ${loc}<br />
+        1일 <strong>${formatWon(item.dailyPrice)}</strong> · 보증금 <strong>${formatWon(item.deposit)}</strong>
+      `;
+      document.getElementById('direct-chat-error').textContent = '';
+      document.getElementById('direct-chat-input').value = '';
+      document.getElementById('direct-chat-modal').classList.add('open');
+      renderDirectChatModalMessages();
+    };
+
+    window.closeDirectChatModal = function () {
+      activeDirectItemId = null;
+      document.getElementById('direct-chat-modal').classList.remove('open');
+    };
+
+    function renderDirectChatModalMessages() {
+      const box = document.getElementById('direct-chat-messages-box');
+      if (!box || !activeDirectItemId) return;
+      const msgs = directChatMessages.filter(m => m.itemId === activeDirectItemId);
+      if (msgs.length === 0) {
+        box.innerHTML = `<div style="text-align:center; color:#6b7280; font-size:12px; margin:auto 0;">아직 1:1 메시지가 없습니다. 거래 희망 시간이나 직거래 위치를 먼저 물어보세요!</div>`;
+        return;
+      }
+      box.innerHTML = '';
+      msgs.forEach(m => {
+        const isMine = (getSenderId() && m.senderId === getSenderId()) || (!getSenderId() && m.senderNickname === getSenderLabel());
+        const bubble = document.createElement('div');
+        bubble.className = 'chat-bubble' + (isMine ? ' mine' : '');
+        bubble.innerHTML = `
+          <div class="chat-bubble-top">
+            <strong>${m.senderNickname || '이웃'}</strong>
+            <div>
+              <span style="font-size:10px; color:#64748b;">${m.timeLabel || ''}</span>
+              ${isMine ? `<button type="button" class="chat-del-btn" onclick="deleteDirectChatMessage('${m.id}')">삭제</button>` : ''}
+            </div>
+          </div>
+          <div>${m.text}</div>
+        `;
+        box.appendChild(bubble);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.sendDirectChatMessage = async function () {
+      if (!activeDirectItemId) return;
+      const item = items.find(i => i.id === activeDirectItemId);
+      const inputEl = document.getElementById('direct-chat-input');
+      const errEl = document.getElementById('direct-chat-error');
+      const text = (inputEl?.value || '').trim();
+      if (!text) {
+        if (errEl) errEl.textContent = '메시지를 입력해 주세요.';
+        return;
+      }
+      if (errEl) errEl.textContent = '';
+      inputEl.value = '';
+
+      try {
+        await addDoc(directChatsCollection, {
+          itemId: activeDirectItemId,
+          itemTitle: item ? item.title : '',
+          itemOwner: item ? (item.owner || '') : '',
+          senderNickname: getSenderLabel(),
+          senderId: getSenderId(),
+          text,
+          timeLabel: formatNowTime(),
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        if (errEl) errEl.textContent = '전송 중 오류가 발생했습니다.';
+      }
+    };
+
+    window.deleteDirectChatMessage = async function (msgId) {
+      try {
+        await deleteDoc(doc(db, 'direct_chats', msgId));
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    window.switchChatMode = function (mode) {
+      currentChatMode = mode;
+      document.getElementById('chat-mode-public-btn')?.classList.toggle('active', mode === 'public');
+      document.getElementById('chat-mode-direct-btn')?.classList.toggle('active', mode === 'direct');
+      document.getElementById('public-chat-panel').style.display = mode === 'public' ? 'block' : 'none';
+      document.getElementById('direct-chat-panel').style.display = mode === 'direct' ? 'block' : 'none';
+      window.renderChatView();
+    };
+
+    window.renderChatView = function () {
+      if (currentChatMode === 'public') {
+        window.renderChatMessages();
+        return;
+      }
+      const panel = document.getElementById('direct-chat-panel');
+      if (!panel) return;
+
+      const grouped = new Map();
+      directChatMessages.forEach(msg => {
+        if (!msg.itemId) return;
+        const prev = grouped.get(msg.itemId);
+        if (!prev) {
+          grouped.set(msg.itemId, { itemId: msg.itemId, lastMsg: msg, count: 1 });
+        } else {
+          prev.lastMsg = msg;
+          prev.count += 1;
+        }
+      });
+
+      const list = Array.from(grouped.values());
+      if (list.length === 0) {
+        panel.innerHTML = `
+          <div style="text-align:center; padding:24px; color:#6b7280; font-size:12px;">
+            아직 진행 중인 <strong>1:1 거래 대화</strong>가 없습니다.<br />
+            홈에서 물품을 선택한 뒤 <strong>[💬 1:1 거래 문의]</strong>로 대화를 시작해 보세요.
+          </div>
+        `;
+        return;
+      }
+
+      panel.innerHTML = list.map(entry => {
+        const foundItem = items.find(i => i.id === entry.itemId);
+        const title = foundItem ? foundItem.title : (entry.lastMsg.itemTitle || '거래 물품');
+        const owner = foundItem ? (foundItem.owner || '이웃') : (entry.lastMsg.itemOwner || '이웃');
+        return `
+          <div class="dm-thread-card" onclick="openDirectChatModal('${entry.itemId}')">
+            <div>
+              <div style="font-size:13px; font-weight:700; color:#111827;">📦 ${title}</div>
+              <div style="font-size:11px; color:#6b7280; margin-top:2px;">
+                등록자: ${owner} · 최근: <strong>${entry.lastMsg.senderNickname || '이웃'}</strong>: ${entry.lastMsg.text}
+              </div>
+            </div>
+            <span class="badge pending">대화 ${entry.count}개</span>
+          </div>
+        `;
+      }).join('');
     };
 
     function renderAuthBar() {
@@ -2893,7 +3145,7 @@
       document.getElementById('board-write-heading').textContent = '✏️ 게시글 수정';
       document.getElementById('board-submit-btn').textContent = '수정 내용 저장';
       document.getElementById('post-prefix-select').value = post.prefix || '자유수다';
-      document.getElementById('post-region-readonly').value = [post.sido, post.sigungu].filter(v => v && v !== 'all').join(' ') || '전국 전체';
+      document.getElementById('post-region-readonly').value = [post.sido, post.sigungu].filter(v => v && v !== 'all').join(' ') || '전체(전국)';
       document.getElementById('post-title-input').value = post.title || '';
       document.getElementById('post-content-input').value = post.content || '';
       if (post.photoData) {
@@ -3055,7 +3307,7 @@
     }
 
     function getRegionLabel(sido, sigungu) {
-      if (sido === 'all') return '전국 전체';
+      if (sido === 'all') return '전체(전국)';
       if (sigungu === 'all') return `${sido} 전체`;
       return `${sido} ${sigungu}`;
     }
@@ -3599,6 +3851,7 @@
       const loc = [item.sido, item.sigungu, item.dong].filter(Boolean).join(' ');
       const isWished = wishlistIds.includes(item.id);
       const completedCnt = getCompletedTradeCountForOwner(item.owner);
+      const dmCount = directChatMessages.filter(m => m.itemId === item.id).length;
 
       const ownerActionsHtml = item.isCustom
         ? `<div class="owner-actions">
@@ -3648,6 +3901,7 @@
             <span class="badge ${st.badgeClass}">${st.label}</span>
           </div>
           <div class="modal-header-actions">
+            <button type="button" class="direct-chat-btn" onclick="openDirectChatModal('${item.id}')">💬 1:1 거래 문의${dmCount > 0 ? ` (${dmCount})` : ''}</button>
             <button type="button" class="wish-btn ${isWished ? 'active' : ''}" onclick="toggleWishlistItem(event, '${item.id}'); openDetailModal('${item.id}');">${isWished ? '♥ 찜함' : '♡ 찜'}</button>
             <button type="button" class="report-btn" onclick="openReportModal('${item.id}')">🚨 신고</button>
             <button type="button" class="modal-close-btn" onclick="closeDetailModal()">✕ 닫기</button>
@@ -3833,6 +4087,7 @@
       if (window.__pendingViewName === 'home') window.renderFeed();
       if (window.__pendingViewName === 'explore') window.renderExploreHub();
       if (window.__pendingViewName === 'mypage') window.renderMypageView();
+      if (window.__pendingViewName === 'chat' && currentChatMode === 'direct') window.renderChatView();
       if (activeDetailItemId) {
         const stillExists = items.some(i => i.id === activeDetailItemId);
         if (stillExists) window.openDetailModal(activeDetailItemId);
@@ -3873,13 +4128,20 @@
     onSnapshot(query(chatCollection, orderBy('createdAt', 'asc')), snapshot => {
       const prevLen = chatMessages.length;
       chatMessages = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (window.__pendingViewName === 'chat') window.renderChatMessages();
+      if (window.__pendingViewName === 'chat' && currentChatMode === 'public') window.renderChatMessages();
 
       if (!isFirstChatSnapshot && chatMessages.length > prevLen && window.__pendingViewName !== 'chat') {
         unreadChatCount += (chatMessages.length - prevLen);
         updateChatBadge(unreadChatCount);
       }
       isFirstChatSnapshot = false;
+    });
+
+    onSnapshot(query(directChatsCollection, orderBy('createdAt', 'asc')), snapshot => {
+      directChatMessages = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (activeDirectItemId) renderDirectChatModalMessages();
+      if (window.__pendingViewName === 'chat' && currentChatMode === 'direct') window.renderChatView();
+      if (activeDetailItemId) window.openDetailModal(activeDetailItemId);
     });
 
     initRegionDropdowns();

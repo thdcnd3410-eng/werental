@@ -8,21 +8,24 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 14px 14px 108px 14px;
+      padding: 14px 14px 112px 14px;
       font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", sans-serif;
-      background-color: #f3f4f6;
+      background-color: #eef3f9;
       color: #111827;
     }
     .container {
       max-width: 780px;
       margin: 0 auto;
     }
+
+    /* 상단 연한 파랑 타이틀 + 대여금지품목 배너 */
     .header {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 14px;
+      background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
       padding: 18px;
       margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.06);
     }
     .header-top {
       display: flex;
@@ -34,7 +37,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, #2563eb, #059669);
+      background: linear-gradient(135deg, #2563eb, #0284c7);
       color: #ffffff;
       font-size: 12px;
       font-weight: 800;
@@ -45,12 +48,26 @@
     .header h1 {
       margin: 0;
       font-size: 22px;
-      color: #111827;
+      color: #0f172a;
     }
     .header p {
       margin: 0;
       font-size: 13px;
-      color: #4b5563;
+      color: #334155;
+    }
+    .prohibited-under-title {
+      margin-top: 12px;
+      background-color: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #78350f;
+    }
+    .prohibited-under-title strong {
+      color: #92400e;
     }
 
     /* 상단 간편 상태바 */
@@ -60,12 +77,13 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
       border-radius: 12px;
       padding: 10px 14px;
       margin-bottom: 12px;
       font-size: 13px;
+      color: #1e293b;
     }
     .toggle-form-btn {
       background-color: #2563eb;
@@ -77,6 +95,7 @@
       font-weight: bold;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
     }
     .toggle-form-btn:hover { background-color: #1d4ed8; }
 
@@ -89,8 +108,8 @@
     }
 
     .page-card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
       border-radius: 14px;
       padding: 16px;
       margin-bottom: 12px;
@@ -100,31 +119,32 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid #dbeafe;
       padding-bottom: 10px;
       margin-bottom: 14px;
     }
     .page-top-bar h2 {
       margin: 0;
       font-size: 18px;
-      color: #111827;
+      color: #0f172a;
     }
     .back-home-btn {
-      background-color: #f3f4f6;
-      border: 1px solid #d1d5db;
-      color: #374151;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
       border-radius: 8px;
       padding: 6px 12px;
       font-size: 12px;
       font-weight: bold;
       cursor: pointer;
     }
+    .back-home-btn:hover { background-color: #dbeafe; }
 
     /* 지역 + 카테고리 필터 패널 */
     .filter-panel {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
       padding: 14px;
       margin-bottom: 12px;
     }
@@ -154,6 +174,13 @@
       color: #111827;
       font-family: inherit;
     }
+    select:focus,
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+    }
     textarea {
       min-height: 86px;
       resize: vertical;
@@ -164,27 +191,32 @@
       gap: 6px;
     }
     .filter-btn {
-      border: 1px solid #d1d5db;
-      background-color: #f9fafb;
-      color: #374151;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #334155;
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: bold;
       cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .filter-btn:hover {
+      background-color: #eff6ff;
+      border-color: #93c5fd;
     }
     .filter-btn.active {
-      background-color: #111827;
+      background-color: #2563eb;
       color: #ffffff;
-      border-color: #111827;
+      border-color: #2563eb;
     }
 
     /* 물품 등록 / 수정 / 구해요 제안 폼 */
     .register-card {
       display: none;
-      background-color: #f8fafc;
+      background-color: #eff6ff;
       border: 1px solid #93c5fd;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 16px;
       margin-bottom: 14px;
     }
@@ -200,12 +232,12 @@
     .register-card h2 {
       margin: 0 0 4px 0;
       font-size: 17px;
-      color: #111827;
+      color: #0f172a;
     }
     .register-desc {
       margin: 0 0 12px 0;
       font-size: 12px;
-      color: #4b5563;
+      color: #475569;
     }
     .offer-banner {
       background-color: #dbeafe;
@@ -229,14 +261,14 @@
     .form-group label {
       font-size: 12px;
       font-weight: bold;
-      color: #374151;
+      color: #334155;
     }
     .form-group.full {
       grid-column: 1 / -1;
     }
     .photo-upload-box {
       background-color: #ffffff;
-      border: 1px dashed #cbd5e1;
+      border: 1px dashed #93c5fd;
       border-radius: 8px;
       padding: 10px;
     }
@@ -248,7 +280,7 @@
       max-width: 180px;
       max-height: 140px;
       border-radius: 8px;
-      border: 1px solid #e5e7eb;
+      border: 1px solid #e2e8f0;
       display: block;
     }
     .remove-photo-btn {
@@ -280,8 +312,8 @@
     }
     .submit-item-btn:hover { background-color: #1d4ed8; }
     .cancel-item-btn {
-      background-color: #e5e7eb;
-      color: #374151;
+      background-color: #e2e8f0;
+      color: #334155;
       border: none;
       padding: 11px 14px;
       border-radius: 8px;
@@ -293,7 +325,8 @@
     /* 피드 목록 */
     .feed-count-bar {
       font-size: 12px;
-      color: #4b5563;
+      color: #334155;
+      font-weight: 600;
       margin-bottom: 8px;
       padding: 0 2px;
     }
@@ -303,25 +336,27 @@
       gap: 10px;
     }
     .feed-card {
-      background-color: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
       padding: 12px;
       display: flex;
       gap: 12px;
       cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
     }
     .feed-card:hover {
+      background-color: #eff6ff;
+      border-color: #93c5fd;
       transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.08);
     }
     .feed-thumb {
       width: 104px;
       height: 104px;
       border-radius: 10px;
       overflow: hidden;
-      background-color: #f1f5f9;
+      background: linear-gradient(135deg, #dbeafe, #e0f2fe);
       flex-shrink: 0;
       display: flex;
       align-items: center;
@@ -348,27 +383,28 @@
       font-weight: bold;
       padding: 2px 8px;
       border-radius: 999px;
-      background-color: #eff6ff;
-      color: #1d4ed8;
+      background-color: #dbeafe;
+      color: #1e40af;
     }
-    .badge.custom { background-color: #ecfdf5; color: #047857; }
+    .badge.custom { background-color: #d1fae5; color: #065f46; }
     .badge.rented { background-color: #fef3c7; color: #92400e; }
-    .feed-region { font-size: 12px; color: #6b7280; }
+    .feed-region { font-size: 12px; color: #475569; }
     .feed-title {
       margin: 0 0 5px 0;
       font-size: 16px;
-      color: #111827;
+      color: #0f172a;
       font-weight: 700;
     }
     .feed-price-row {
       font-size: 14px;
       font-weight: bold;
-      color: #111827;
+      color: #1d4ed8;
       margin-bottom: 4px;
     }
+    .deposit { font-size: 13px; color: #475569; font-weight: normal; }
     .feed-sub-info {
       font-size: 12px;
-      color: #6b7280;
+      color: #64748b;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -384,23 +420,23 @@
     .hub-tab-btn {
       padding: 10px 8px;
       border-radius: 9px;
-      border: 1px solid #d1d5db;
-      background-color: #f9fafb;
-      color: #374151;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #334155;
       font-size: 13px;
       font-weight: bold;
       cursor: pointer;
     }
     .hub-tab-btn.active {
-      background-color: #111827;
+      background-color: #2563eb;
       color: #ffffff;
-      border-color: #111827;
+      border-color: #2563eb;
     }
     .hub-list-card {
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
       padding: 12px;
-      background-color: #f9fafb;
+      background-color: #ffffff;
       margin-bottom: 10px;
     }
     .hub-list-card:last-child { margin-bottom: 0; }
@@ -423,8 +459,8 @@
     .modal-panel {
       width: 100%;
       max-width: 680px;
-      background-color: #ffffff;
-      border-radius: 14px;
+      background-color: #f8fafc;
+      border-radius: 16px;
       padding: 18px;
       margin: 24px auto 84px auto;
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
@@ -434,14 +470,14 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid #dbeafe;
       padding-bottom: 10px;
       margin-bottom: 14px;
     }
     .modal-close-btn {
-      background-color: #f3f4f6;
-      border: 1px solid #d1d5db;
-      color: #374151;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
       border-radius: 8px;
       padding: 6px 10px;
       font-size: 12px;
@@ -459,16 +495,17 @@
     .auth-tab-btn {
       padding: 9px;
       border-radius: 8px;
-      border: 1px solid #d1d5db;
-      background-color: #f9fafb;
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #334155;
       font-size: 13px;
       font-weight: bold;
       cursor: pointer;
     }
     .auth-tab-btn.active {
-      background-color: #111827;
+      background-color: #2563eb;
       color: #ffffff;
-      border-color: #111827;
+      border-color: #2563eb;
     }
     .find-account-links {
       display: flex;
@@ -476,7 +513,7 @@
       gap: 8px;
       margin-top: 12px;
       padding-top: 10px;
-      border-top: 1px dashed #e5e7eb;
+      border-top: 1px dashed #cbd5e1;
     }
     .find-link-btn {
       background: none;
@@ -499,12 +536,12 @@
       line-height: 1.5;
     }
     .privacy-box {
-      background-color: #f8fafc;
-      border: 1px solid #cbd5e1;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
       border-radius: 8px;
       padding: 10px 12px;
       font-size: 12px;
-      color: #334155;
+      color: #1e3a8a;
       line-height: 1.5;
       margin-top: 10px;
     }
@@ -515,7 +552,7 @@
       margin-top: 8px;
       font-size: 12px;
       font-weight: bold;
-      color: #111827;
+      color: #0f172a;
       cursor: pointer;
     }
     .privacy-agree-row input {
@@ -525,20 +562,20 @@
 
     /* 마이페이지 */
     .mypage-section {
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
       padding: 14px;
       margin-bottom: 12px;
-      background-color: #f9fafb;
+      background-color: #ffffff;
     }
     .mypage-section h3 {
       margin: 0 0 10px 0;
       font-size: 15px;
-      color: #111827;
+      color: #0f172a;
     }
     .my-item-row {
-      background-color: #ffffff;
-      border: 1px solid #e5e7eb;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 10px 12px;
       margin-bottom: 8px;
@@ -550,8 +587,8 @@
     }
     .my-item-row:last-child { margin-bottom: 0; }
     .link-open-btn {
-      background-color: #eff6ff;
-      color: #1d4ed8;
+      background-color: #dbeafe;
+      color: #1e40af;
       border: 1px solid #93c5fd;
       padding: 5px 10px;
       border-radius: 6px;
@@ -567,8 +604,8 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-bottom: 12px;
-      background-color: #f0fdf4;
-      border: 1px solid #86efac;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
       padding: 10px 12px;
       border-radius: 10px;
     }
@@ -586,9 +623,9 @@
       gap: 5px;
     }
     .prefix-tab-btn {
-      background-color: #f3f4f6;
-      color: #374151;
-      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
       padding: 5px 10px;
       border-radius: 6px;
       font-size: 12px;
@@ -596,12 +633,12 @@
       cursor: pointer;
     }
     .prefix-tab-btn.active {
-      background-color: #111827;
+      background-color: #2563eb;
       color: #ffffff;
-      border-color: #111827;
+      border-color: #2563eb;
     }
     .board-write-btn {
-      background-color: #03c75a;
+      background-color: #0284c7;
       color: #ffffff;
       border: none;
       padding: 7px 14px;
@@ -610,10 +647,11 @@
       font-weight: bold;
       cursor: pointer;
     }
+    .board-write-btn:hover { background-color: #0369a1; }
     .board-write-box {
       display: none;
-      background-color: #f8fafc;
-      border: 1px solid #86efac;
+      background-color: #eff6ff;
+      border: 1px solid #93c5fd;
       border-radius: 10px;
       padding: 14px;
       margin-bottom: 14px;
@@ -621,9 +659,11 @@
     .board-write-box.open { display: block; }
 
     .cafe-table-wrap {
-      border-top: 2px solid #111827;
-      border-bottom: 1px solid #d1d5db;
+      border-top: 2px solid #2563eb;
+      border-bottom: 1px solid #cbd5e1;
       background-color: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
     }
     .cafe-table {
       width: 100%;
@@ -631,11 +671,11 @@
       font-size: 13px;
     }
     .cafe-table thead th {
-      background-color: #f9fafb;
-      color: #374151;
+      background-color: #eff6ff;
+      color: #1e3a8a;
       font-weight: bold;
       padding: 9px 8px;
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid #bfdbfe;
       text-align: center;
       white-space: nowrap;
     }
@@ -643,7 +683,7 @@
       border-bottom: 1px solid #f1f5f9;
       cursor: pointer;
     }
-    .cafe-table tbody tr:hover { background-color: #f0fdf4; }
+    .cafe-table tbody tr:hover { background-color: #eff6ff; }
     .cafe-table td { padding: 10px 8px; vertical-align: middle; }
     .col-prefix { width: 74px; text-align: center; white-space: nowrap; }
     .prefix-pill {
@@ -652,26 +692,26 @@
       font-weight: bold;
       padding: 2px 7px;
       border-radius: 4px;
-      background-color: #f3f4f6;
-      color: #4b5563;
+      background-color: #e2e8f0;
+      color: #334155;
     }
-    .prefix-pill.want { background-color: #fef2f2; color: #dc2626; }
-    .prefix-pill.review { background-color: #eff6ff; color: #2563eb; }
-    .prefix-pill.news { background-color: #ecfdf5; color: #059669; }
-    .cafe-cmt-count { color: #ef4444; font-weight: bold; font-size: 12px; margin-left: 4px; }
+    .prefix-pill.want { background-color: #fee2e2; color: #b91c1c; }
+    .prefix-pill.review { background-color: #dbeafe; color: #1d4ed8; }
+    .prefix-pill.news { background-color: #d1fae5; color: #047857; }
+    .cafe-cmt-count { color: #2563eb; font-weight: bold; font-size: 12px; margin-left: 4px; }
     .cafe-photo-icon { font-size: 12px; margin-left: 4px; }
     .col-author {
       width: 115px;
       text-align: center;
-      color: #4b5563;
+      color: #475569;
       font-size: 12px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 115px;
     }
-    .col-date { width: 82px; text-align: center; color: #6b7280; font-size: 12px; white-space: nowrap; }
-    .col-views { width: 52px; text-align: center; color: #6b7280; font-size: 12px; white-space: nowrap; }
+    .col-date { width: 82px; text-align: center; color: #64748b; font-size: 12px; white-space: nowrap; }
+    .col-views { width: 52px; text-align: center; color: #64748b; font-size: 12px; white-space: nowrap; }
 
     /* 검색창 위 페이지네이션 바 (10개 초과 시 노출) */
     .cafe-pagination {
@@ -687,17 +727,17 @@
       height: 32px;
       padding: 0 8px;
       border-radius: 6px;
-      border: 1px solid #d1d5db;
+      border: 1px solid #cbd5e1;
       background-color: #ffffff;
-      color: #374151;
+      color: #334155;
       font-size: 12px;
       font-weight: bold;
       cursor: pointer;
     }
     .page-btn.active {
-      background-color: #03c75a;
+      background-color: #2563eb;
       color: #ffffff;
-      border-color: #03c75a;
+      border-color: #2563eb;
     }
     .page-btn:disabled { opacity: 0.45; cursor: default; }
 
@@ -709,7 +749,7 @@
     }
     .cafe-search-bar input { width: 240px; max-width: 70%; }
     .cafe-search-bar button {
-      background-color: #374151;
+      background-color: #2563eb;
       color: #ffffff;
       border: none;
       padding: 0 14px;
@@ -721,12 +761,12 @@
 
     .board-detail-view {
       background-color: #ffffff;
-      border: 1px solid #e5e7eb;
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 16px;
     }
     .board-detail-header {
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid #e2e8f0;
       padding-bottom: 10px;
       margin-bottom: 12px;
     }
@@ -734,14 +774,14 @@
       padding: 8px 2px 16px 2px;
       font-size: 14px;
       line-height: 1.65;
-      color: #1f2937;
+      color: #1e293b;
       white-space: pre-line;
     }
     .board-detail-photo {
       margin-bottom: 14px;
       border-radius: 8px;
       overflow: hidden;
-      border: 1px solid #e5e7eb;
+      border: 1px solid #e2e8f0;
     }
     .board-detail-photo img {
       max-width: 100%;
@@ -771,8 +811,8 @@
       cursor: pointer;
     }
     .comment-box-wrap {
-      background-color: #f9fafb;
-      border-top: 1px solid #e5e7eb;
+      background-color: #f8fafc;
+      border-top: 1px solid #e2e8f0;
       padding: 12px;
       border-radius: 8px;
     }
@@ -784,7 +824,7 @@
     }
     .comment-item {
       background-color: #ffffff;
-      border: 1px solid #e5e7eb;
+      border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 8px 10px;
       font-size: 13px;
@@ -794,7 +834,7 @@
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
-      color: #4b5563;
+      color: #475569;
       margin-bottom: 3px;
     }
 
@@ -802,8 +842,8 @@
     .chat-messages-box {
       height: 320px;
       overflow-y: auto;
-      background-color: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
       border-radius: 10px;
       padding: 12px;
       display: flex;
@@ -813,14 +853,14 @@
     }
     .chat-bubble {
       background-color: #ffffff;
-      border: 1px solid #e5e7eb;
+      border: 1px solid #dbeafe;
       border-radius: 10px;
       padding: 9px 12px;
       font-size: 13px;
       line-height: 1.45;
     }
     .chat-bubble.mine {
-      background-color: #eff6ff;
+      background-color: #dbeafe;
       border-color: #93c5fd;
     }
     .chat-bubble-top {
@@ -844,7 +884,7 @@
       gap: 8px;
     }
     .chat-send-btn {
-      background-color: #d97706;
+      background-color: #2563eb;
       color: #ffffff;
       border: none;
       padding: 0 16px;
@@ -854,6 +894,7 @@
       cursor: pointer;
       flex-shrink: 0;
     }
+    .chat-send-btn:hover { background-color: #1d4ed8; }
 
     /* 물품 상세 모달 내부 */
     .detail-photo-box {
@@ -861,8 +902,8 @@
       margin-bottom: 14px;
       border-radius: 10px;
       overflow: hidden;
-      background-color: #f1f5f9;
-      border: 1px solid #e2e8f0;
+      background-color: #dbeafe;
+      border: 1px solid #bfdbfe;
     }
     .detail-photo-box img {
       width: 100%;
@@ -881,7 +922,7 @@
       margin: 0;
       font-size: 20px;
       line-height: 1.3;
-      color: #111827;
+      color: #0f172a;
     }
     .owner-actions { display: flex; align-items: center; gap: 6px; }
     .edit-btn {
@@ -907,13 +948,12 @@
     .price {
       font-size: 17px;
       font-weight: bold;
-      color: #111827;
+      color: #1d4ed8;
       margin: 10px 0 6px 0;
     }
-    .deposit { font-size: 13px; color: #6b7280; font-weight: normal; }
     .desc-box {
-      background-color: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 12px;
       margin-top: 10px;
@@ -922,7 +962,7 @@
       line-height: 1.55;
       white-space: pre-line;
     }
-    .components-text { font-size: 13px; color: #1f2937; margin: 10px 0 0 0; line-height: 1.5; }
+    .components-text { font-size: 13px; color: #1e293b; margin: 10px 0 0 0; line-height: 1.5; }
     .safety-box {
       background-color: #fffbeb;
       border: 1px solid #fde68a;
@@ -942,8 +982,8 @@
       border-radius: 8px;
     }
     .rental-box {
-      background-color: #f9fafb;
-      border: 1px solid #e5e7eb;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
       border-radius: 10px;
       padding: 14px;
       margin-top: 12px;
@@ -952,13 +992,13 @@
     input[type="date"] {
       padding: 7px 10px;
       border-radius: 8px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #93c5fd;
       font-size: 13px;
       background-color: #ffffff;
     }
     .days-badge {
-      background-color: #eff6ff;
-      color: #1d4ed8;
+      background-color: #dbeafe;
+      color: #1e40af;
       font-weight: bold;
       font-size: 12px;
       padding: 5px 10px;
@@ -975,11 +1015,12 @@
       font-weight: bold;
       cursor: pointer;
     }
+    .apply-btn:hover { background-color: #1d4ed8; }
     .error-msg { font-size: 12px; color: #dc2626; font-weight: bold; }
     .status-msg { margin-top: 8px; font-size: 13px; font-weight: bold; color: #059669; }
     .handover-box {
       margin-top: 12px;
-      background-color: #f0fdf4;
+      background-color: #ecfdf5;
       border: 1px solid #86efac;
       border-radius: 10px;
       padding: 14px;
@@ -1010,7 +1051,7 @@
       margin-top: 8px;
       background: none;
       border: none;
-      color: #6b7280;
+      color: #64748b;
       font-size: 11px;
       text-decoration: underline;
       cursor: pointer;
@@ -1019,19 +1060,19 @@
 
     /* 푸터 */
     .footer-notice {
-      background-color: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
       padding: 16px;
       margin-top: 16px;
-      color: #4b5563;
+      color: #475569;
       font-size: 13px;
       line-height: 1.6;
     }
     .policy-link-btn {
-      background: #f3f4f6;
-      border: 1px solid #d1d5db;
-      color: #1f2937;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
       padding: 5px 10px;
       border-radius: 6px;
       font-size: 12px;
@@ -1040,12 +1081,12 @@
       margin: 8px 0;
     }
     .disclaimer-box {
-      background-color: #f3f4f6;
-      border-left: 4px solid #6b7280;
+      background-color: #e2e8f0;
+      border-left: 4px solid #3b82f6;
       padding: 10px 12px;
       border-radius: 6px;
       font-size: 12px;
-      color: #374151;
+      color: #334155;
     }
 
     /* 하단 플로팅 캡슐 내비게이션 */
@@ -1065,11 +1106,11 @@
       align-items: center;
       padding: 6px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(239, 246, 255, 0.92);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      border: 1px solid #bfdbfe;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.16);
     }
     .bottom-nav-btn {
       position: relative;
@@ -1083,7 +1124,7 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      color: #4b5563;
+      color: #475569;
       font-size: 11px;
       font-weight: 600;
       transition: all 0.15s ease;
@@ -1091,10 +1132,10 @@
       touch-action: manipulation;
     }
     .bottom-nav-btn.active {
-      background: #ffffff;
-      color: #111827;
+      background: #2563eb;
+      color: #ffffff;
       font-weight: 700;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
     }
     .bottom-nav-icon {
       position: relative;
@@ -1141,6 +1182,9 @@
         <h1>위렌트 · 우리동네 취미 대여소</h1>
       </div>
       <p>이웃과 취미 물건을 가볍게 빌리고 빌려주는 위렌트(WeRent)입니다.</p>
+      <div class="prohibited-under-title">
+        <strong>🚫 대여 금지 품목 안내:</strong> 자동차·이륜차·전동킥보드·드론·무전기 등 면허/등록/인허가 대상 및 의료기기·의약품·화장품·식품·유아용 카시트/유모차 등 위생·안전 제한 품목은 거래가 불가합니다.
+      </div>
     </div>
 
     <!-- 상단 최소 상태 표시 + 물품 등록 버튼 -->
@@ -1277,7 +1321,7 @@
         </div>
 
         <div class="board-write-box" id="board-write-box">
-          <div id="board-write-heading" style="font-size:14px; font-weight:bold; color:#065f46; margin-bottom:10px;">✏️ 새 게시글 작성</div>
+          <div id="board-write-heading" style="font-size:14px; font-weight:bold; color:#1e3a8a; margin-bottom:10px;">✏️ 새 게시글 작성</div>
           <div class="form-grid">
             <div class="form-group">
               <label for="post-prefix-select">말머리 선택 *</label>
@@ -1290,7 +1334,7 @@
             </div>
             <div class="form-group">
               <label>작성 지역</label>
-              <input type="text" id="post-region-readonly" readonly style="background:#f1f5f9; color:#475569; font-weight:bold;" />
+              <input type="text" id="post-region-readonly" readonly style="background:#e2e8f0; color:#334155; font-weight:bold;" />
             </div>
             <div class="form-group full">
               <label for="post-title-input">게시글 제목 *</label>
@@ -1353,7 +1397,7 @@
           <select id="chat-sigungu" onchange="window.renderChatMessages()"></select>
         </div>
 
-        <div style="font-size:12px; color:#6b7280; margin-bottom:8px;" id="chat-room-subtitle"></div>
+        <div style="font-size:12px; color:#475569; margin-bottom:8px;" id="chat-room-subtitle"></div>
         <div class="chat-messages-box" id="chat-messages-box"></div>
         <div class="error-msg" id="chat-error" style="margin-bottom:6px;"></div>
         <div class="chat-input-row">
@@ -1369,7 +1413,6 @@
     </section>
 
     <footer class="footer-notice">
-      <strong>🚫 대여 금지 품목 안내:</strong> 자동차·이륜차·전동킥보드·드론·무전기 등 면허/등록/인허가 대상 및 의료기기·의약품·화장품·식품·유아용 카시트/유모차 등 위생·안전 제한 품목은 제외됩니다.
       <div>
         <button type="button" class="policy-link-btn" onclick="openPrivacyModal()">🔒 개인정보처리방침 (최소수집 안내)</button>
       </div>
@@ -2593,7 +2636,7 @@
               <div class="board-detail-header">
                 <div style="margin-bottom:6px;">
                   <span class="${getPrefixPillClass(prefixLabel)}">${prefixLabel}</span>
-                  <span style="font-size:12px; color:#059669; font-weight:bold; margin-left:6px;">📍 ${[post.sido, post.sigungu].filter(Boolean).join(' ')}</span>
+                  <span style="font-size:12px; color:#2563eb; font-weight:bold; margin-left:6px;">📍 ${[post.sido, post.sigungu].filter(Boolean).join(' ')}</span>
                 </div>
                 <h3 style="margin:0 0 6px 0; font-size:18px;">${post.title}</h3>
                 <div style="font-size:12px; color:#6b7280; display:flex; justify-content:space-between;">
@@ -2605,7 +2648,7 @@
               <div class="board-detail-content">${post.content}</div>
               ${wantOfferBoxHtml}
               <div class="comment-box-wrap">
-                <div style="font-size:13px; font-weight:bold; margin-bottom:8px;">댓글 <span style="color:#ef4444;">${comments.length}</span></div>
+                <div style="font-size:13px; font-weight:bold; margin-bottom:8px;">댓글 <span style="color:#2563eb;">${comments.length}</span></div>
                 <div class="comment-list">${commentsHtml}</div>
                 <div class="error-msg" id="comment-error" style="margin-bottom:6px;"></div>
                 <div class="chat-input-row">
@@ -2640,7 +2683,7 @@
         : pagedPosts.map(post => {
             const pPrefix = post.prefix || '자유수다';
             const cmtCount = (post.comments || []).length;
-            const locTag = sido === 'all' ? `<span style="font-size:11px; color:#6b7280; margin-right:4px;">[${post.sido || ''} ${post.sigungu || ''}]</span>` : '';
+            const locTag = sido === 'all' ? `<span style="font-size:11px; color:#64748b; margin-right:4px;">[${post.sido || ''} ${post.sigungu || ''}]</span>` : '';
             return `
               <tr onclick="openBoardPostDetail('${post.id}')">
                 <td class="col-prefix"><span class="${getPrefixPillClass(pPrefix)}">${pPrefix}</span></td>
@@ -2663,7 +2706,7 @@
       }
 
       area.innerHTML = `
-        <div style="font-size:12px; color:#4b5563; margin-bottom:6px; display:flex; justify-content:space-between;">
+        <div style="font-size:12px; color:#475569; margin-bottom:6px; display:flex; justify-content:space-between;">
           <span>📍 <strong>${regionLabel}</strong> 카페 게시판 · 전체 <strong>${filteredPosts.length}</strong>건</span>
           ${filteredPosts.length > POSTS_PER_PAGE ? `<span><strong>${currentBoardPage}</strong> / ${totalPages} 페이지</span>` : ''}
         </div>
@@ -2706,7 +2749,7 @@
       });
 
       if (regionMsgs.length === 0) {
-        box.innerHTML = `<div style="text-align:center; color:#6b7280; font-size:13px; margin:auto 0;"><strong>${regionLabel}</strong> 대화방의 첫 메시지를 남겨보세요!</div>`;
+        box.innerHTML = `<div style="text-align:center; color:#475569; font-size:13px; margin:auto 0;"><strong>${regionLabel}</strong> 대화방의 첫 메시지를 남겨보세요!</div>`;
         return;
       }
       box.innerHTML = '';
@@ -2719,7 +2762,7 @@
           <div class="chat-bubble-top">
             <strong>${msg.authorNickname}${msg.dong ? ' · ' + msg.dong : ''}${locTxt}</strong>
             <div>
-              <span style="font-size:11px; color:#6b7280;">${msg.timeLabel || ''}</span>
+              <span style="font-size:11px; color:#64748b;">${msg.timeLabel || ''}</span>
               ${isMine ? `<button type="button" class="chat-del-btn" onclick="deleteChatMessage('${msg.id}')">삭제</button>` : ''}
             </div>
           </div>

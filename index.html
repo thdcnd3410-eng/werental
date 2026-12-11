@@ -25,7 +25,7 @@
       padding: 20px 16px;
       border-radius: 12px;
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
     .header h1 {
       margin: 0 0 8px 0;
@@ -36,6 +36,55 @@
       font-size: 14px;
       line-height: 1.4;
       opacity: 0.95;
+    }
+
+    /* 상단 간단 회원 바 */
+    .auth-bar {
+      background-color: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .auth-status {
+      font-size: 13px;
+      color: #374151;
+    }
+    .auth-btn-group {
+      display: flex;
+      gap: 6px;
+    }
+    .auth-btn {
+      background-color: #f3f4f6;
+      color: #1f2937;
+      border: 1px solid #d1d5db;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .auth-btn:hover {
+      background-color: #e5e7eb;
+    }
+    .auth-btn.primary {
+      background-color: #2563eb;
+      color: white;
+      border-color: #2563eb;
+    }
+    .auth-btn.primary:hover {
+      background-color: #1d4ed8;
+    }
+    .auth-btn.mypage {
+      background-color: #ecfdf5;
+      color: #047857;
+      border-color: #6ee7b7;
     }
 
     /* 상단 3단계 지역 필터 + 카테고리 필터 + 등록 버튼 */
@@ -384,7 +433,7 @@
       border-color: #15803d;
     }
 
-    /* 상세 보기 모달 */
+    /* 모달 공통 */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -409,6 +458,9 @@
       box-shadow: 0 12px 32px rgba(0,0,0,0.22);
       position: relative;
     }
+    .modal-panel.narrow {
+      max-width: 480px;
+    }
     .modal-header {
       display: flex;
       justify-content: space-between;
@@ -417,6 +469,11 @@
       padding-bottom: 12px;
       border-bottom: 1px solid #e5e7eb;
       margin-bottom: 14px;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #111827;
     }
     .modal-header-left {
       display: flex;
@@ -456,6 +513,94 @@
     .modal-close-btn:hover {
       background-color: #e5e7eb;
     }
+
+    /* 회원 탭 / 동의 박스 / 마이페이지 */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .auth-tab-btn {
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background-color: #f9fafb;
+      font-size: 13px;
+      font-weight: bold;
+      color: #374151;
+      cursor: pointer;
+    }
+    .auth-tab-btn.active {
+      background-color: #2563eb;
+      color: white;
+      border-color: #2563eb;
+    }
+    .privacy-box {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.5;
+    }
+    .privacy-agree-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #111827;
+      cursor: pointer;
+    }
+    .privacy-agree-row input {
+      margin-top: 2px;
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    .mypage-section {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background-color: #f9fafb;
+    }
+    .mypage-section h3 {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      color: #111827;
+    }
+    .my-item-row {
+      background-color: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .my-item-row:last-child {
+      margin-bottom: 0;
+    }
+    .link-open-btn {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     .detail-photo-box {
       width: 100%;
       margin-bottom: 14px;
@@ -760,6 +905,19 @@
     .prohibited-list li {
       margin-bottom: 4px;
     }
+    .footer-links {
+      margin-bottom: 12px;
+    }
+    .policy-link-btn {
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      color: #1f2937;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
     .disclaimer-box {
       background-color: #f3f4f6;
       border-left: 4px solid #6b7280;
@@ -802,6 +960,17 @@
     <div class="header">
       <h1>🎮 우리동네 취미 대여소</h1>
       <p>물품을 눌러 상세 설명·체크리스트·인수 확인을 보고, 이웃과 안전하게 대여해 보세요!</p>
+    </div>
+
+    <!-- 상단 간단 회원 바 -->
+    <div class="auth-bar" id="auth-bar">
+      <div class="auth-status" id="auth-status-text">
+        비회원 둘러보기 중 · <strong>회원가입/로그인</strong> 시 닉네임·동네·내 정보가 자동 연결됩니다.
+      </div>
+      <div class="auth-btn-group" id="auth-btn-group">
+        <button type="button" class="auth-btn" onclick="openAuthModal('login')">로그인</button>
+        <button type="button" class="auth-btn primary" onclick="openAuthModal('signup')">회원가입</button>
+      </div>
     </div>
 
     <!-- 3단계 세분류 지역 필터 + 카테고리 필터 + 물품 등록 버튼 -->
@@ -916,6 +1085,9 @@
         <li><strong>면허·등록·인허가 대상:</strong> 자동차, 이륜차(오토바이), 전동킥보드·전동기동장치, 드론, 무전기 등</li>
         <li><strong>안전·위생·법령 제한 품목:</strong> 의료기기·의약품, 화장품·피부밀착형 미용기기, 식품, 유아용 카시트·유모차, 불법·위험물품</li>
       </ul>
+      <div class="footer-links">
+        <button type="button" class="policy-link-btn" onclick="openPrivacyModal()">🔒 개인정보처리방침 (최소수집 안내)</button>
+      </div>
       <div class="disclaimer-box">
         <strong>개인 간(P2P) 대여 중개 면책 고지:</strong> 본 서비스(프로토타입)는 개인 소유 물품의 대여 정보 안내 및 중개 흐름을 시연하기 위한 것이며, 물품의 실제 소유권·하자·안전성 및 거래 당사자 간 발생하는 분쟁·손해에 대한 일차적 책임은 거래 당사자에게 있습니다.
       </div>
@@ -923,9 +1095,111 @@
 
   </div>
 
-  <!-- 클릭 시 열리는 물품 상세 모달 -->
-  <div class="modal-backdrop" id="detail-modal" onclick="handleBackdropClick(event)">
+  <!-- 물품 상세 모달 -->
+  <div class="modal-backdrop" id="detail-modal" onclick="handleBackdropClick(event, 'detail-modal', closeDetailModal)">
     <div class="modal-panel" id="detail-modal-panel"></div>
+  </div>
+
+  <!-- 회원가입 / 로그인 모달 -->
+  <div class="modal-backdrop" id="auth-modal" onclick="handleBackdropClick(event, 'auth-modal', closeAuthModal)">
+    <div class="modal-panel narrow" id="auth-modal-panel">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">간단 회원가입 / 로그인</h2>
+        <button type="button" class="modal-close-btn" onclick="closeAuthModal()">✕ 닫기</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" id="tab-login" onclick="switchAuthTab('login')">로그인</button>
+        <button type="button" class="auth-tab-btn" id="tab-signup" onclick="switchAuthTab('signup')">회원가입</button>
+      </div>
+
+      <!-- 로그인 폼 -->
+      <div id="login-form-box">
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+          <div class="form-group">
+            <label for="login-phone">전화번호 *</label>
+            <input type="tel" id="login-phone" placeholder="예: 010-1234-5678">
+          </div>
+          <div class="form-group">
+            <label for="login-password">비밀번호 *</label>
+            <input type="password" id="login-password" placeholder="가입 시 설정한 비밀번호">
+          </div>
+        </div>
+        <div class="error-msg" id="login-error" style="margin-top: 10px;"></div>
+        <button type="button" class="apply-btn" style="margin-top: 8px;" onclick="handleLogin()">로그인하기</button>
+      </div>
+
+      <!-- 간단 회원가입 폼 (이름 / 닉네임 / 지역 / 전화번호) -->
+      <div id="signup-form-box" style="display: none;">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="signup-name">이름 *</label>
+            <input type="text" id="signup-name" placeholder="예: 홍길동">
+          </div>
+          <div class="form-group">
+            <label for="signup-nickname">닉네임 *</label>
+            <input type="text" id="signup-nickname" placeholder="예: 평동 캠퍼">
+          </div>
+          <div class="form-group">
+            <label for="signup-phone">전화번호 *</label>
+            <input type="tel" id="signup-phone" placeholder="예: 010-1234-5678">
+          </div>
+          <div class="form-group">
+            <label for="signup-password">비밀번호 (4자 이상) *</label>
+            <input type="password" id="signup-password" placeholder="간편 비밀번호 입력">
+          </div>
+          <div class="form-group full">
+            <label>기본 활동 지역 (시/도 · 시/군/구 · 동) *</label>
+            <div class="region-3step-grid">
+              <select id="signup-sido" onchange="onSignupSidoChange()"></select>
+              <select id="signup-sigungu"></select>
+              <input type="text" id="signup-dong" placeholder="동 단위 (예: 평동)">
+            </div>
+          </div>
+        </div>
+
+        <div class="privacy-box">
+          <strong>[개인정보보호법 안내 · 필수 동의]</strong><br>
+          • <strong>수집 항목:</strong> 이름, 닉네임, 전화번호, 기본 활동 지역(시/도·시/군/구·동), 비밀번호<br>
+          • <strong>이용 목적:</strong> 회원 식별, 이웃 간 물품 대여 중개 및 거래 연락·인수 확인 지원<br>
+          • <strong>보유 및 이용 기간:</strong> 회원 탈퇴 또는 삭제 요청 시까지 보관 후 파기 (프로토타입 환경으로 주민등록번호·본인인증 등 민감정보는 수집하지 않습니다.)
+        </div>
+
+        <label class="privacy-agree-row">
+          <input type="checkbox" id="signup-privacy-agree">
+          <span>개인정보 수집 및 이용 목적을 확인하였으며 이에 동의합니다. (필수)</span>
+        </label>
+
+        <div class="error-msg" id="signup-error" style="margin-top: 10px;"></div>
+        <button type="button" class="apply-btn" style="margin-top: 8px; background-color: #10b981;" onclick="handleSignup()">간편 회원가입 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 내 정보(마이페이지) 모달 -->
+  <div class="modal-backdrop" id="mypage-modal" onclick="handleBackdropClick(event, 'mypage-modal', closeMypageModal)">
+    <div class="modal-panel" id="mypage-modal-panel"></div>
+  </div>
+
+  <!-- 개인정보처리방침 모달 -->
+  <div class="modal-backdrop" id="privacy-modal" onclick="handleBackdropClick(event, 'privacy-modal', closePrivacyModal)">
+    <div class="modal-panel narrow">
+      <div class="modal-header">
+        <h2>🔒 개인정보처리방침 안내</h2>
+        <button type="button" class="modal-close-btn" onclick="closePrivacyModal()">✕ 닫기</button>
+      </div>
+      <div style="font-size: 13px; color: #374151; line-height: 1.6;">
+        <p><strong>1. 개인정보 최소 수집 원칙</strong><br>
+        본 서비스는 개인 간(P2P) 취미 물품 대여 중개 시연 및 운영에 필요한 최소한의 정보(이름, 닉네임, 전화번호, 기본 활동 지역)만 수집합니다. 현재 테스트 단계에서는 주민등록번호 등 고유식별정보는 수집하지 않습니다.</p>
+        <p><strong>2. 개인정보의 이용 목적</strong><br>
+        회원 계정 식별, 물품 등록·대여 신청 및 인계·인수 확인 내역 제공, 거래 당사자 간 원활한 대여 진행을 위해 이용합니다.</p>
+        <p><strong>3. 보유 및 이용 기간과 파기</strong><br>
+        회원 탈퇴 또는 정보 삭제 요청 시 지체 없이 삭제합니다. 단, 추후 정식 상용 서비스 전환 시 별도 본인확인 절차 및 강화된 보안·처리방침이 적용될 수 있습니다.</p>
+        <p><strong>4. 이용자의 권리</strong><br>
+        회원은 언제든지 [내 정보] 메뉴에서 본인의 정보를 열람·수정하거나 탈퇴할 수 있습니다.</p>
+      </div>
+      <button type="button" class="apply-btn" style="margin-top: 14px;" onclick="closePrivacyModal()">확인</button>
+    </div>
   </div>
 
   <script type="module">
@@ -956,6 +1230,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const itemsCollection = collection(db, 'rental_items');
+    const usersCollection = collection(db, 'rental_users');
 
     const KOREA_REGIONS = {
       '서울특별시': {
@@ -1060,7 +1335,7 @@
         '남양주시': ['와부읍', '진접읍', '화도읍', '진건읍', '오남읍', '별내동', '다산1동', '다산2동', '평내동', '호평동'],
         '화성시': ['봉담읍', '향남읍', '남양읍', '매송면', '병점1동', '진안동', '반월동', '동탄1동', '동탄4동', '동탄6동', '동탄8동'],
         '평택시': ['팽성읍', '안중읍', '포승읍', '고덕동', '서정동', '비전1동', '비전2동', '용이동', '동삭동'],
-        '의정부시': ['의정부1동', '호원1동', '장암동', '신곡1동', '송산1동', '자금동'],
+        '의정부시': ['의정부1동', '호원1동', '장암동', '신곡1동', '송산동', '자금동'],
         '시흥시': ['대야동', '신천동', '은행동', '정왕본동', '정왕1동', '목감동', '능곡동', '장곡동', '배곧1동', '배곧2동'],
         '파주시': ['문산읍', '파주읍', '조리읍', '금촌1동', '운정1동', '운정2동', '운정3동'],
         '김포시': ['통진읍', '고촌읍', '양촌읍', '구래동', '마산동', '장기동', '운양동', '사우동', '김포본동'],
@@ -1220,8 +1495,12 @@
       }
     };
 
+    const SESSION_STORAGE_KEY = 'werental_logged_in_user_id';
+
     let currentCategory = 'all';
     let items = [];
+    let registeredUsers = [];
+    let currentUser = null;
     let selectedPhotoBase64 = '';
     let editingDocId = null;
     let activeDetailItemId = null;
@@ -1236,6 +1515,7 @@
         sigungu: '광산구',
         dong: '평동',
         owner: '기본 등록 물품',
+        ownerUserId: '',
         title: '닌텐도 스위치 OLED + 젤다의 전설',
         dailyPrice: 8000,
         deposit: 50000,
@@ -1253,6 +1533,7 @@
         sigungu: '광산구',
         dong: '수완동',
         owner: '기본 등록 물품',
+        ownerUserId: '',
         title: '원터치 3~4인용 팝업 텐트 세트',
         dailyPrice: 12000,
         deposit: 30000,
@@ -1270,6 +1551,7 @@
         sigungu: '광산구',
         dong: '송정동',
         owner: '기본 등록 물품',
+        ownerUserId: '',
         title: '입문용 루어 낚싯대 + 스피닝 릴 세트',
         dailyPrice: 9000,
         deposit: 25000,
@@ -1287,6 +1569,7 @@
         sigungu: '고양시',
         dong: '일산동구 식사동',
         owner: '기본 등록 물품',
+        ownerUserId: '',
         title: '자석 블록 120피스 풀세트 (수납함 포함)',
         dailyPrice: 6000,
         deposit: 20000,
@@ -1298,24 +1581,40 @@
       }
     ];
 
+    function populateSigunguSelect(selectEl, sido, selectedSigungu) {
+      selectEl.innerHTML = '';
+      const sigunguObj = KOREA_REGIONS[sido] || {};
+      const list = Object.keys(sigunguObj);
+      list.forEach(function (sg) {
+        const opt = document.createElement('option');
+        opt.value = sg;
+        opt.textContent = sg;
+        selectEl.appendChild(opt);
+      });
+      if (selectedSigungu && list.includes(selectedSigungu)) {
+        selectEl.value = selectedSigungu;
+      }
+    }
+
     function initRegionDropdowns() {
       const filterSido = document.getElementById('filter-sido');
       const regSido = document.getElementById('reg-sido');
+      const signupSido = document.getElementById('signup-sido');
 
       Object.keys(KOREA_REGIONS).forEach(function (sido) {
-        const opt1 = document.createElement('option');
-        opt1.value = sido;
-        opt1.textContent = sido;
-        filterSido.appendChild(opt1);
-
-        const opt2 = document.createElement('option');
-        opt2.value = sido;
-        opt2.textContent = sido;
-        regSido.appendChild(opt2);
+        [filterSido, regSido, signupSido].forEach(function (sel) {
+          const opt = document.createElement('option');
+          opt.value = sido;
+          opt.textContent = sido;
+          sel.appendChild(opt);
+        });
       });
 
       regSido.value = '광주광역시';
       window.onRegSidoChange('광산구');
+
+      signupSido.value = '광주광역시';
+      window.onSignupSidoChange('광산구');
     }
 
     window.onFilterSidoChange = function () {
@@ -1336,21 +1635,329 @@
 
     window.onRegSidoChange = function (selectedSigungu) {
       const sido = document.getElementById('reg-sido').value;
-      const regSigungu = document.getElementById('reg-sigungu');
-      regSigungu.innerHTML = '';
+      populateSigunguSelect(document.getElementById('reg-sigungu'), sido, selectedSigungu);
+    };
 
-      const sigunguObj = KOREA_REGIONS[sido] || {};
-      const list = Object.keys(sigunguObj);
-      list.forEach(function (sg) {
-        const opt = document.createElement('option');
-        opt.value = sg;
-        opt.textContent = sg;
-        regSigungu.appendChild(opt);
-      });
+    window.onSignupSidoChange = function (selectedSigungu) {
+      const sido = document.getElementById('signup-sido').value;
+      populateSigunguSelect(document.getElementById('signup-sigungu'), sido, selectedSigungu);
+    };
 
-      if (selectedSigungu && list.includes(selectedSigungu)) {
-        regSigungu.value = selectedSigungu;
+    function renderAuthBar() {
+      const statusEl = document.getElementById('auth-status-text');
+      const btnGroupEl = document.getElementById('auth-btn-group');
+
+      if (currentUser) {
+        const regionStr = [currentUser.sido, currentUser.sigungu, currentUser.dong].filter(Boolean).join(' ');
+        statusEl.innerHTML = `
+          <strong>${currentUser.nickname}</strong> (${currentUser.name})님 로그인 중 · 📍 ${regionStr}
+        `;
+        btnGroupEl.innerHTML = `
+          <button type="button" class="auth-btn mypage" onclick="openMypageModal()">👤 내 정보</button>
+          <button type="button" class="auth-btn" onclick="handleLogout()">로그아웃</button>
+        `;
+      } else {
+        statusEl.innerHTML = `
+          비회원 둘러보기 중 · <strong>회원가입/로그인</strong> 시 닉네임·동네·내 정보가 자동 연결됩니다.
+        `;
+        btnGroupEl.innerHTML = `
+          <button type="button" class="auth-btn" onclick="openAuthModal('login')">로그인</button>
+          <button type="button" class="auth-btn primary" onclick="openAuthModal('signup')">회원가입</button>
+        `;
       }
+    }
+
+    window.openAuthModal = function (tabName) {
+      window.switchAuthTab(tabName || 'login');
+      document.getElementById('login-error').textContent = '';
+      document.getElementById('signup-error').textContent = '';
+      document.getElementById('auth-modal').classList.add('open');
+    };
+
+    window.closeAuthModal = function () {
+      document.getElementById('auth-modal').classList.remove('open');
+    };
+
+    window.switchAuthTab = function (tabName) {
+      const isSignup = tabName === 'signup';
+      document.getElementById('tab-login').classList.toggle('active', !isSignup);
+      document.getElementById('tab-signup').classList.toggle('active', isSignup);
+      document.getElementById('login-form-box').style.display = isSignup ? 'none' : 'block';
+      document.getElementById('signup-form-box').style.display = isSignup ? 'block' : 'none';
+    };
+
+    function normalizePhone(phone) {
+      return (phone || '').replace(/[^0-9]/g, '');
+    }
+
+    window.handleSignup = async function () {
+      const name = document.getElementById('signup-name').value.trim();
+      const nickname = document.getElementById('signup-nickname').value.trim();
+      const phoneRaw = document.getElementById('signup-phone').value.trim();
+      const phoneDigits = normalizePhone(phoneRaw);
+      const password = document.getElementById('signup-password').value;
+      const sido = document.getElementById('signup-sido').value;
+      const sigungu = document.getElementById('signup-sigungu').value;
+      const dong = document.getElementById('signup-dong').value.trim();
+      const agreed = document.getElementById('signup-privacy-agree').checked;
+      const errorEl = document.getElementById('signup-error');
+
+      if (!name || !nickname || !phoneDigits || !dong) {
+        errorEl.textContent = '이름, 닉네임, 전화번호, 동 단위 지역을 모두 입력해 주세요.';
+        return;
+      }
+      if (phoneDigits.length < 9) {
+        errorEl.textContent = '올바른 전화번호를 입력해 주세요.';
+        return;
+      }
+      if (!password || password.length < 4) {
+        errorEl.textContent = '비밀번호는 4자 이상 입력해 주세요.';
+        return;
+      }
+      if (!agreed) {
+        errorEl.textContent = '개인정보 수집 및 이용 동의에 체크해 주세요.';
+        return;
+      }
+
+      const duplicate = registeredUsers.find(u => normalizePhone(u.phone) === phoneDigits);
+      if (duplicate) {
+        errorEl.textContent = '이미 가입된 전화번호입니다. 로그인 탭을 이용해 주세요.';
+        return;
+      }
+
+      try {
+        errorEl.textContent = '';
+        const docRef = await addDoc(usersCollection, {
+          name: name,
+          nickname: nickname,
+          phone: phoneRaw,
+          password: password,
+          sido: sido,
+          sigungu: sigungu,
+          dong: dong,
+          privacyAgreed: true,
+          createdAt: serverTimestamp()
+        });
+
+        const createdUser = {
+          id: docRef.id,
+          name,
+          nickname,
+          phone: phoneRaw,
+          password,
+          sido,
+          sigungu,
+          dong
+        };
+        currentUser = createdUser;
+        localStorage.setItem(SESSION_STORAGE_KEY, docRef.id);
+        renderAuthBar();
+        window.closeAuthModal();
+      } catch (err) {
+        errorEl.textContent = '회원가입 처리 중 오류가 발생했습니다.';
+        console.error(err);
+      }
+    };
+
+    window.handleLogin = function () {
+      const phoneDigits = normalizePhone(document.getElementById('login-phone').value.trim());
+      const password = document.getElementById('login-password').value;
+      const errorEl = document.getElementById('login-error');
+
+      if (!phoneDigits || !password) {
+        errorEl.textContent = '전화번호와 비밀번호를 입력해 주세요.';
+        return;
+      }
+
+      const found = registeredUsers.find(
+        u => normalizePhone(u.phone) === phoneDigits && u.password === password
+      );
+
+      if (!found) {
+        errorEl.textContent = '전화번호 또는 비밀번호가 일치하지 않습니다.';
+        return;
+      }
+
+      errorEl.textContent = '';
+      currentUser = found;
+      localStorage.setItem(SESSION_STORAGE_KEY, found.id);
+      renderAuthBar();
+      window.closeAuthModal();
+    };
+
+    window.handleLogout = function () {
+      currentUser = null;
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      renderAuthBar();
+      window.closeMypageModal();
+    };
+
+    window.openMypageModal = function () {
+      if (!currentUser) {
+        window.openAuthModal('login');
+        return;
+      }
+
+      const panel = document.getElementById('mypage-modal-panel');
+      const sidoVal = KOREA_REGIONS[currentUser.sido] ? currentUser.sido : '광주광역시';
+      const sigunguList = Object.keys(KOREA_REGIONS[sidoVal] || {});
+
+      const sidoOptionsHtml = Object.keys(KOREA_REGIONS).map(s =>
+        `<option value="${s}" ${s === sidoVal ? 'selected' : ''}>${s}</option>`
+      ).join('');
+
+      const sigunguOptionsHtml = sigunguList.map(sg =>
+        `<option value="${sg}" ${sg === currentUser.sigungu ? 'selected' : ''}>${sg}</option>`
+      ).join('');
+
+      const myListedItems = items.filter(i => i.isCustom && i.ownerUserId === currentUser.id);
+      const myRentals = items.filter(i => i.handover && i.handover.receiverUserId === currentUser.id);
+
+      const myListedHtml = myListedItems.length === 0
+        ? '<div style="font-size:13px; color:#6b7280;">아직 내 계정으로 등록한 물품이 없습니다.</div>'
+        : myListedItems.map(item => `
+            <div class="my-item-row">
+              <div>
+                <strong>${item.title}</strong> · 1일 ${formatWon(item.dailyPrice)}<br>
+                <span style="font-size:12px; color:#6b7280;">📍 ${[item.sido, item.sigungu, item.dong].filter(Boolean).join(' ')}</span>
+              </div>
+              <button type="button" class="link-open-btn" onclick="closeMypageModal(); openDetailModal('${item.id}')">보기</button>
+            </div>
+          `).join('');
+
+      const myRentalsHtml = myRentals.length === 0
+        ? '<div style="font-size:13px; color:#6b7280;">진행 중이거나 신청한 대여 내역이 없습니다.</div>'
+        : myRentals.map(item => {
+            const h = item.handover;
+            const stateTxt = (h.giverConfirmed && h.receiverConfirmed) ? '인수 완료 · 대여 중' : '인수 확인 대기';
+            return `
+              <div class="my-item-row">
+                <div>
+                  <strong>${item.title}</strong> (${h.startStr} ~ ${h.endStr})<br>
+                  <span style="font-size:12px; color:#047857;">상태: ${stateTxt} · 총 ${formatWon(h.total)}</span>
+                </div>
+                <button type="button" class="link-open-btn" onclick="closeMypageModal(); openDetailModal('${item.id}')">상세</button>
+              </div>
+            `;
+          }).join('');
+
+      panel.innerHTML = `
+        <div class="modal-header">
+          <h2>👤 내 정보 (${currentUser.nickname})</h2>
+          <button type="button" class="modal-close-btn" onclick="closeMypageModal()">✕ 닫기</button>
+        </div>
+
+        <div class="mypage-section">
+          <h3>기본 회원 정보 수정</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="mp-name">이름 *</label>
+              <input type="text" id="mp-name" value="${currentUser.name}">
+            </div>
+            <div class="form-group">
+              <label for="mp-nickname">닉네임 *</label>
+              <input type="text" id="mp-nickname" value="${currentUser.nickname}">
+            </div>
+            <div class="form-group full">
+              <label for="mp-phone">전화번호 *</label>
+              <input type="tel" id="mp-phone" value="${currentUser.phone}">
+            </div>
+            <div class="form-group full">
+              <label>기본 활동 지역 *</label>
+              <div class="region-3step-grid">
+                <select id="mp-sido" onchange="onMypageSidoChange()">${sidoOptionsHtml}</select>
+                <select id="mp-sigungu">${sigunguOptionsHtml}</select>
+                <input type="text" id="mp-dong" value="${currentUser.dong || ''}" placeholder="동 단위 입력">
+              </div>
+            </div>
+          </div>
+          <div class="error-msg" id="mp-error" style="margin-top:8px;"></div>
+          <div class="status-msg" id="mp-status"></div>
+          <button type="button" class="apply-btn" style="margin-top:8px; background-color:#059669;" onclick="saveMypageInfo()">내 정보 저장하기</button>
+        </div>
+
+        <div class="mypage-section">
+          <h3>📦 내가 등록한 물품 (${myListedItems.length}개)</h3>
+          ${myListedHtml}
+        </div>
+
+        <div class="mypage-section">
+          <h3>📥 내가 신청한 대여 내역 (${myRentals.length}건)</h3>
+          ${myRentalsHtml}
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+          <button type="button" class="auth-btn" onclick="handleLogout()">로그아웃</button>
+          <button type="button" class="delete-btn" onclick="withdrawMember()">회원 탈퇴</button>
+        </div>
+      `;
+
+      document.getElementById('mypage-modal').classList.add('open');
+    };
+
+    window.onMypageSidoChange = function () {
+      const sido = document.getElementById('mp-sido').value;
+      populateSigunguSelect(document.getElementById('mp-sigungu'), sido);
+    };
+
+    window.saveMypageInfo = async function () {
+      if (!currentUser) return;
+      const name = document.getElementById('mp-name').value.trim();
+      const nickname = document.getElementById('mp-nickname').value.trim();
+      const phone = document.getElementById('mp-phone').value.trim();
+      const sido = document.getElementById('mp-sido').value;
+      const sigungu = document.getElementById('mp-sigungu').value;
+      const dong = document.getElementById('mp-dong').value.trim();
+      const errorEl = document.getElementById('mp-error');
+      const statusEl = document.getElementById('mp-status');
+
+      if (!name || !nickname || !normalizePhone(phone) || !dong) {
+        errorEl.textContent = '이름, 닉네임, 전화번호, 동 단위 지역을 모두 입력해 주세요.';
+        return;
+      }
+
+      try {
+        errorEl.textContent = '';
+        await updateDoc(doc(db, 'rental_users', currentUser.id), {
+          name,
+          nickname,
+          phone,
+          sido,
+          sigungu,
+          dong,
+          updatedAt: serverTimestamp()
+        });
+        currentUser = { ...currentUser, name, nickname, phone, sido, sigungu, dong };
+        renderAuthBar();
+        statusEl.textContent = '내 정보가 저장되었습니다.';
+      } catch (err) {
+        errorEl.textContent = '정보 저장 중 오류가 발생했습니다.';
+        console.error(err);
+      }
+    };
+
+    window.withdrawMember = async function () {
+      if (!currentUser) return;
+      if (!confirm('회원 탈퇴 시 회원 정보가 삭제됩니다. 정말 탈퇴할까요?')) return;
+      try {
+        await deleteDoc(doc(db, 'rental_users', currentUser.id));
+        window.handleLogout();
+      } catch (err) {
+        alert('탈퇴 처리 중 오류가 발생했습니다.');
+        console.error(err);
+      }
+    };
+
+    window.closeMypageModal = function () {
+      document.getElementById('mypage-modal').classList.remove('open');
+    };
+
+    window.openPrivacyModal = function () {
+      document.getElementById('privacy-modal').classList.add('open');
+    };
+
+    window.closePrivacyModal = function () {
+      document.getElementById('privacy-modal').classList.remove('open');
     };
 
     function formatWon(num) {
@@ -1463,11 +2070,14 @@
       document.getElementById('form-subdesc').textContent = '시/도 → 시/군/구 → 읍/면/동 단위와 물품 설명·구성품을 입력해 주세요.';
       document.getElementById('submit-item-btn').textContent = '게시판에 등록하기';
 
+      const defaultSido = (currentUser && KOREA_REGIONS[currentUser.sido]) ? currentUser.sido : '광주광역시';
+      const defaultSigungu = (currentUser && currentUser.sigungu) ? currentUser.sigungu : '광산구';
+
       document.getElementById('reg-category').value = 'fishing';
-      document.getElementById('reg-owner').value = '';
-      document.getElementById('reg-sido').value = '광주광역시';
-      window.onRegSidoChange('광산구');
-      document.getElementById('reg-dong').value = '';
+      document.getElementById('reg-owner').value = currentUser ? currentUser.nickname : '';
+      document.getElementById('reg-sido').value = defaultSido;
+      window.onRegSidoChange(defaultSigungu);
+      document.getElementById('reg-dong').value = currentUser ? (currentUser.dong || '') : '';
       document.getElementById('reg-title').value = '';
       document.getElementById('reg-price').value = '';
       document.getElementById('reg-deposit').value = '';
@@ -1528,7 +2138,7 @@
 
     window.saveItemForm = async function () {
       const category = document.getElementById('reg-category').value;
-      const owner = document.getElementById('reg-owner').value.trim() || '이웃 대여자';
+      const owner = document.getElementById('reg-owner').value.trim() || (currentUser ? currentUser.nickname : '이웃 대여자');
       const sido = document.getElementById('reg-sido').value;
       const sigungu = document.getElementById('reg-sigungu').value;
       const dong = document.getElementById('reg-dong').value.trim();
@@ -1555,6 +2165,7 @@
         sigungu: sigungu,
         dong: dong,
         owner: owner,
+        ownerUserId: currentUser ? currentUser.id : '',
         title: title,
         dailyPrice: dailyPrice,
         deposit: deposit,
@@ -1687,7 +2298,9 @@
       tomorrow.setDate(today.getDate() + 1);
       const todayStr = item.handover ? item.handover.startStr : toInputDateString(today);
       const tomorrowStr = item.handover ? item.handover.endStr : toInputDateString(tomorrow);
-      const defaultReceiver = item.handover ? item.handover.receiverName : '';
+      const defaultReceiver = item.handover
+        ? item.handover.receiverName
+        : (currentUser ? currentUser.nickname : '');
 
       const regionParts = [item.sido, item.sigungu, item.dong].filter(Boolean);
       const regionText = `📍 ${regionParts.join(' ')}`;
@@ -1815,9 +2428,9 @@
       document.getElementById('detail-modal').classList.remove('open');
     };
 
-    window.handleBackdropClick = function (event) {
-      if (event.target.id === 'detail-modal') {
-        window.closeDetailModal();
+    window.handleBackdropClick = function (event, backdropId, closeFn) {
+      if (event.target.id === backdropId) {
+        closeFn();
       }
     };
 
@@ -1886,10 +2499,12 @@
       }
 
       const receiverInput = document.getElementById('modal-receiver');
-      const receiverName = (receiverInput ? receiverInput.value.trim() : '') || '이웃 인수자';
+      const receiverName = (receiverInput ? receiverInput.value.trim() : '') ||
+        (currentUser ? currentUser.nickname : '이웃 인수자');
 
       const handoverPayload = {
         receiverName: receiverName,
+        receiverUserId: currentUser ? currentUser.id : '',
         startStr: info.startStr,
         endStr: info.endStr,
         days: info.days,
@@ -1990,6 +2605,23 @@
     };
 
     initRegionDropdowns();
+    renderAuthBar();
+
+    onSnapshot(usersCollection, function (snapshot) {
+      registeredUsers = snapshot.docs.map(function (docSnap) {
+        return { id: docSnap.id, ...docSnap.data() };
+      });
+      const savedUserId = localStorage.getItem(SESSION_STORAGE_KEY);
+      if (savedUserId) {
+        const matched = registeredUsers.find(u => u.id === savedUserId);
+        if (matched) {
+          currentUser = matched;
+          renderAuthBar();
+        }
+      }
+    }, function (err) {
+      console.error('회원 목록 구독 오류:', err);
+    });
 
     const q = query(itemsCollection, orderBy('createdAt', 'desc'));
     onSnapshot(q, function (snapshot) {
@@ -2003,6 +2635,7 @@
           sigungu: data.sigungu || '광산구',
           dong: data.dong || '',
           owner: data.owner || '이웃 대여자',
+          ownerUserId: data.ownerUserId || '',
           title: data.title,
           dailyPrice: data.dailyPrice,
           deposit: data.deposit,

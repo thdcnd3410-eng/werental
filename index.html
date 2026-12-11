@@ -38,7 +38,7 @@
       opacity: 0.95;
     }
 
-    /* 상단 회원 + 수다방 바 */
+    /* 상단 회원 + 지역별 커뮤니티 바 */
     .auth-bar {
       background-color: white;
       border: 1px solid #e5e7eb;
@@ -86,6 +86,14 @@
       background-color: #ecfdf5;
       color: #047857;
       border-color: #6ee7b7;
+    }
+    .auth-btn.board {
+      background-color: #eef2ff;
+      color: #3730a3;
+      border-color: #a5b4fc;
+    }
+    .auth-btn.board:hover {
+      background-color: #e0e7ff;
     }
     .auth-btn.chat {
       background-color: #fef3c7;
@@ -638,26 +646,165 @@
       flex-shrink: 0;
     }
 
-    /* 지역별 수다방 스타일 */
-    .chat-region-bar {
+    /* 지역별 커뮤니티 (게시판 + 대화방) 스타일 */
+    .comm-region-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-bottom: 12px;
-      background-color: #fffbeb;
-      border: 1px solid #fde68a;
+      background-color: #eff6ff;
+      border: 1px solid #93c5fd;
       padding: 10px 12px;
       border-radius: 10px;
     }
-    .chat-region-bar select {
-      padding: 7px 10px;
+    .comm-region-bar select {
+      padding: 8px 10px;
       border-radius: 8px;
-      border: 1px solid #f59e0b;
+      border: 1px solid #3b82f6;
       background-color: white;
       font-size: 13px;
       font-weight: bold;
-      color: #92400e;
+      color: #1e3a8a;
     }
+    .comm-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .comm-mode-btn {
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid #d1d5db;
+      background-color: #f9fafb;
+      font-size: 14px;
+      font-weight: bold;
+      color: #374151;
+      cursor: pointer;
+    }
+    .comm-mode-btn.active-board {
+      background-color: #4f46e5;
+      color: white;
+      border-color: #4f46e5;
+    }
+    .comm-mode-btn.active-chat {
+      background-color: #d97706;
+      color: white;
+      border-color: #d97706;
+    }
+
+    /* 지역 게시판 영역 */
+    .board-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .board-write-btn {
+      background-color: #4f46e5;
+      color: white;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .board-write-btn:hover {
+      background-color: #4338ca;
+    }
+    .board-write-box {
+      display: none;
+      background-color: #f8fafc;
+      border: 1px solid #c7d2fe;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .board-write-box.open {
+      display: block;
+    }
+    .board-post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .board-post-card {
+      background-color: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+    .board-post-card:hover {
+      border-color: #818cf8;
+      background-color: #fafaff;
+    }
+    .board-post-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #111827;
+      margin: 0 0 4px 0;
+    }
+    .board-post-preview {
+      font-size: 13px;
+      color: #4b5563;
+      margin: 0 0 6px 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .board-post-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .board-detail-view {
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .board-detail-content {
+      background-color: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 10px 0 14px 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #1f2937;
+      white-space: pre-line;
+    }
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .comment-item {
+      background-color: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .comment-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 3px;
+    }
+
+    /* 지역별 대화방 영역 */
     .chat-messages-box {
       height: 320px;
       overflow-y: auto;
@@ -719,7 +866,7 @@
       font-family: inherit;
     }
     .chat-send-btn {
-      background-color: #f59e0b;
+      background-color: #d97706;
       color: white;
       border: none;
       padding: 0 16px;
@@ -730,7 +877,7 @@
       flex-shrink: 0;
     }
     .chat-send-btn:hover {
-      background-color: #d97706;
+      background-color: #b45309;
     }
 
     .detail-photo-box {
@@ -1067,7 +1214,7 @@
       .region-3step-grid,
       .form-grid,
       .handover-btn-grid,
-      .chat-region-bar {
+      .comm-region-bar {
         grid-template-columns: 1fr;
       }
       .toggle-form-btn {
@@ -1095,13 +1242,14 @@
       <p>물품을 눌러 상세 설명·체크리스트·인수 확인을 보고, 이웃과 안전하게 대여해 보세요!</p>
     </div>
 
-    <!-- 상단 회원 + 지역별 수다방 바 -->
+    <!-- 상단 회원 + 지역별 게시판·대화방 바 -->
     <div class="auth-bar" id="auth-bar">
       <div class="auth-status" id="auth-status-text">
         비회원 둘러보기 중 · <strong>회원가입/로그인</strong> 시 닉네임·동네·내 정보가 자동 연결됩니다.
       </div>
       <div class="auth-btn-group" id="auth-btn-group">
-        <button type="button" class="auth-btn chat" onclick="openChatModal()">💬 지역별 수다방</button>
+        <button type="button" class="auth-btn board" onclick="openCommunityModal('board')">📋 지역 게시판</button>
+        <button type="button" class="auth-btn chat" onclick="openCommunityModal('chat')">💬 지역 대화방</button>
         <button type="button" class="auth-btn" onclick="openAuthModal('login')">로그인</button>
         <button type="button" class="auth-btn primary" onclick="openAuthModal('signup')">회원가입</button>
       </div>
@@ -1247,7 +1395,7 @@
         <button type="button" class="auth-tab-btn" id="tab-signup" onclick="switchAuthTab('signup')">회원가입</button>
       </div>
 
-      <!-- 로그인 폼 (아이디 + 비밀번호) -->
+      <!-- 로그인 폼 -->
       <div id="login-form-box">
         <div class="form-grid" style="grid-template-columns: 1fr;">
           <div class="form-group">
@@ -1371,25 +1519,65 @@
     </div>
   </div>
 
-  <!-- 지역별 수다방 모달 -->
-  <div class="modal-backdrop" id="chat-modal" onclick="handleBackdropClick(event, 'chat-modal', closeChatModal)">
-    <div class="modal-panel" id="chat-modal-panel">
+  <!-- 지역별 게시판 + 지역별 대화방 모달 -->
+  <div class="modal-backdrop" id="community-modal" onclick="handleBackdropClick(event, 'community-modal', closeCommunityModal)">
+    <div class="modal-panel" id="community-modal-panel">
       <div class="modal-header">
-        <h2>💬 지역별 수다방</h2>
-        <button type="button" class="modal-close-btn" onclick="closeChatModal()">✕ 닫기</button>
+        <h2 id="comm-modal-title">🏘️ 이웃 수다방 (지역 게시판 · 대화방)</h2>
+        <button type="button" class="modal-close-btn" onclick="closeCommunityModal()">✕ 닫기</button>
       </div>
 
-      <div class="chat-region-bar">
-        <select id="chat-sido" onchange="onChatSidoChange()"></select>
-        <select id="chat-sigungu" onchange="renderChatMessages()"></select>
+      <!-- 지역 선택 바 -->
+      <div class="comm-region-bar">
+        <select id="comm-sido" onchange="onCommSidoChange()"></select>
+        <select id="comm-sigungu" onchange="onCommRegionChanged()"></select>
       </div>
 
-      <div class="chat-messages-box" id="chat-messages-box"></div>
+      <!-- 게시판 / 대화방 전환 탭 -->
+      <div class="comm-mode-tabs">
+        <button type="button" class="comm-mode-btn active-board" id="mode-btn-board" onclick="switchCommunityMode('board')">📋 지역별 게시판</button>
+        <button type="button" class="comm-mode-btn" id="mode-btn-chat" onclick="switchCommunityMode('chat')">💬 지역별 실시간 대화방</button>
+      </div>
 
-      <div class="error-msg" id="chat-error" style="margin-bottom:6px;"></div>
-      <div class="chat-input-row">
-        <input type="text" id="chat-input" placeholder="이웃과 대여 팁이나 동네 소식을 나눠보세요..." onkeydown="if(event.key==='Enter') sendChatMessage()">
-        <button type="button" class="chat-send-btn" onclick="sendChatMessage()">전송</button>
+      <!-- 1) 지역별 게시판 패널 -->
+      <div id="comm-board-section">
+        <div class="board-top-bar">
+          <span id="board-region-label" style="font-size:13px; color:#374151; font-weight:bold;"></span>
+          <button type="button" class="board-write-btn" id="board-toggle-write-btn" onclick="toggleBoardWriteForm()">✏️ 새 글 쓰기</button>
+        </div>
+
+        <!-- 새 글 작성 폼 -->
+        <div class="board-write-box" id="board-write-box">
+          <div class="form-grid" style="grid-template-columns: 1fr;">
+            <div class="form-group">
+              <label for="post-title-input">게시글 제목 *</label>
+              <input type="text" id="post-title-input" placeholder="예: 주말에 캠핑 같이 가실 분이나 장비 정보 나눠요">
+            </div>
+            <div class="form-group">
+              <label for="post-content-input">내용 *</label>
+              <textarea id="post-content-input" placeholder="지역 이웃들과 나누고 싶은 이야기, 대여 후기, 구하는 물품 등을 자유롭게 작성해 주세요."></textarea>
+            </div>
+          </div>
+          <div class="error-msg" id="board-write-error" style="margin-top:8px;"></div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button type="button" class="board-write-btn" style="flex:1; padding:10px;" onclick="submitBoardPost()">게시글 등록</button>
+            <button type="button" class="cancel-item-btn" style="padding:10px 14px;" onclick="toggleBoardWriteForm(false)">취소</button>
+          </div>
+        </div>
+
+        <!-- 게시글 목록 또는 상세 보기 -->
+        <div id="board-content-area"></div>
+      </div>
+
+      <!-- 2) 지역별 실시간 대화방 패널 -->
+      <div id="comm-chat-section" style="display: none;">
+        <div style="font-size:12px; color:#6b7280; margin-bottom:8px;" id="chat-room-subtitle"></div>
+        <div class="chat-messages-box" id="chat-messages-box"></div>
+        <div class="error-msg" id="chat-error" style="margin-bottom:6px;"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="이 지역 대화방에 메시지를 남겨보세요..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+          <button type="button" class="chat-send-btn" onclick="sendChatMessage()">전송</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1410,7 +1598,7 @@
         <p><strong>1. 개인정보 최소 수집 원칙</strong><br>
         본 서비스는 개인 간(P2P) 취미 물품 대여 중개 시연 및 운영에 필요한 최소한의 정보(아이디, 비밀번호, 이름, 닉네임, 전화번호, 기본 활동 지역)만 수집합니다. 현재 테스트 단계에서는 주민등록번호 등 고유식별정보는 수집하지 않습니다.</p>
         <p><strong>2. 개인정보의 이용 목적</strong><br>
-        회원 계정 식별, 전화번호 기반 아이디·비밀번호 찾기, 물품 등록·대여 신청 및 인계·인수 확인 내역 제공, 지역별 이웃 소통을 위해 이용합니다.</p>
+        회원 계정 식별, 전화번호 기반 아이디·비밀번호 찾기, 물품 등록·대여 신청 및 인계·인수 확인 내역 제공, 지역별 게시판·대화방 소통을 위해 이용합니다.</p>
         <p><strong>3. 보유 및 이용 기간과 파기</strong><br>
         회원 탈퇴 또는 정보 삭제 요청 시 지체 없이 삭제합니다. 단, 추후 정식 상용 서비스 전환 시 별도 본인확인 절차 및 강화된 보안·처리방침이 적용될 수 있습니다.</p>
         <p><strong>4. 이용자의 권리</strong><br>
@@ -1449,6 +1637,7 @@
     const db = getFirestore(app);
     const itemsCollection = collection(db, 'rental_items');
     const usersCollection = collection(db, 'rental_users');
+    const postsCollection = collection(db, 'community_posts');
     const chatCollection = collection(db, 'chat_messages');
 
     const KOREA_REGIONS = {
@@ -1719,11 +1908,14 @@
     let currentCategory = 'all';
     let items = [];
     let registeredUsers = [];
+    let communityPosts = [];
     let chatMessages = [];
     let currentUser = null;
     let selectedPhotoBase64 = '';
     let editingDocId = null;
     let activeDetailItemId = null;
+    let currentCommunityMode = 'board';
+    let activePostId = null;
     const localHandoverState = {};
 
     const defaultItems = [
@@ -1820,10 +2012,10 @@
       const filterSido = document.getElementById('filter-sido');
       const regSido = document.getElementById('reg-sido');
       const signupSido = document.getElementById('signup-sido');
-      const chatSido = document.getElementById('chat-sido');
+      const commSido = document.getElementById('comm-sido');
 
       Object.keys(KOREA_REGIONS).forEach(function (sido) {
-        [filterSido, regSido, signupSido, chatSido].forEach(function (sel) {
+        [filterSido, regSido, signupSido, commSido].forEach(function (sel) {
           const opt = document.createElement('option');
           opt.value = sido;
           opt.textContent = sido;
@@ -1837,8 +2029,8 @@
       signupSido.value = '광주광역시';
       window.onSignupSidoChange('광산구');
 
-      chatSido.value = '광주광역시';
-      window.onChatSidoChange('광산구');
+      commSido.value = '광주광역시';
+      window.onCommSidoChange('광산구');
     }
 
     window.onFilterSidoChange = function () {
@@ -1867,9 +2059,16 @@
       populateSigunguSelect(document.getElementById('signup-sigungu'), sido, selectedSigungu);
     };
 
-    window.onChatSidoChange = function (selectedSigungu) {
-      const sido = document.getElementById('chat-sido').value;
-      populateSigunguSelect(document.getElementById('chat-sigungu'), sido, selectedSigungu);
+    window.onCommSidoChange = function (selectedSigungu) {
+      const sido = document.getElementById('comm-sido').value;
+      populateSigunguSelect(document.getElementById('comm-sigungu'), sido, selectedSigungu);
+      activePostId = null;
+      window.onCommRegionChanged();
+    };
+
+    window.onCommRegionChanged = function () {
+      activePostId = null;
+      window.renderCommunityBoard();
       window.renderChatMessages();
     };
 
@@ -1883,7 +2082,8 @@
           <strong>${currentUser.nickname}</strong> (${currentUser.userId})님 로그인 중 · 📍 ${regionStr}
         `;
         btnGroupEl.innerHTML = `
-          <button type="button" class="auth-btn chat" onclick="openChatModal()">💬 지역별 수다방</button>
+          <button type="button" class="auth-btn board" onclick="openCommunityModal('board')">📋 지역 게시판</button>
+          <button type="button" class="auth-btn chat" onclick="openCommunityModal('chat')">💬 지역 대화방</button>
           <button type="button" class="auth-btn mypage" onclick="openMypageModal()">👤 내 정보</button>
           <button type="button" class="auth-btn" onclick="handleLogout()">로그아웃</button>
         `;
@@ -1892,7 +2092,8 @@
           비회원 둘러보기 중 · <strong>회원가입/로그인</strong> 시 닉네임·동네·내 정보가 자동 연결됩니다.
         `;
         btnGroupEl.innerHTML = `
-          <button type="button" class="auth-btn chat" onclick="openChatModal()">💬 지역별 수다방</button>
+          <button type="button" class="auth-btn board" onclick="openCommunityModal('board')">📋 지역 게시판</button>
+          <button type="button" class="auth-btn chat" onclick="openCommunityModal('chat')">💬 지역 대화방</button>
           <button type="button" class="auth-btn" onclick="openAuthModal('login')">로그인</button>
           <button type="button" class="auth-btn primary" onclick="openAuthModal('signup')">회원가입</button>
         `;
@@ -2151,9 +2352,9 @@
       window.closeMypageModal();
     };
 
-    /* 지역별 수다방 */
-    window.openChatModal = function () {
-      const chatSido = document.getElementById('chat-sido');
+    /* 지역별 게시판 + 지역별 대화방 */
+    window.openCommunityModal = function (mode) {
+      const commSido = document.getElementById('comm-sido');
       const filterSido = document.getElementById('filter-sido').value;
       const filterSigungu = document.getElementById('filter-sigungu').value;
 
@@ -2168,22 +2369,278 @@
         targetSigungu = filterSigungu !== 'all' ? filterSigungu : Object.keys(KOREA_REGIONS[filterSido])[0];
       }
 
-      chatSido.value = targetSido;
-      window.onChatSidoChange(targetSigungu);
-      document.getElementById('chat-error').textContent = '';
-      document.getElementById('chat-modal').classList.add('open');
+      commSido.value = targetSido;
+      window.onCommSidoChange(targetSigungu);
+      window.switchCommunityMode(mode || 'board');
+      document.getElementById('community-modal').classList.add('open');
     };
 
-    window.closeChatModal = function () {
-      document.getElementById('chat-modal').classList.remove('open');
+    window.closeCommunityModal = function () {
+      document.getElementById('community-modal').classList.remove('open');
+    };
+
+    window.switchCommunityMode = function (mode) {
+      currentCommunityMode = mode === 'chat' ? 'chat' : 'board';
+      const isBoard = currentCommunityMode === 'board';
+
+      const boardBtn = document.getElementById('mode-btn-board');
+      const chatBtn = document.getElementById('mode-btn-chat');
+      boardBtn.className = 'comm-mode-btn' + (isBoard ? ' active-board' : '');
+      chatBtn.className = 'comm-mode-btn' + (!isBoard ? ' active-chat' : '');
+
+      document.getElementById('comm-board-section').style.display = isBoard ? 'block' : 'none';
+      document.getElementById('comm-chat-section').style.display = isBoard ? 'none' : 'block';
+
+      if (isBoard) {
+        window.renderCommunityBoard();
+      } else {
+        window.renderChatMessages();
+      }
+    };
+
+    window.toggleBoardWriteForm = function (forceOpen) {
+      const box = document.getElementById('board-write-box');
+      const nextState = typeof forceOpen === 'boolean' ? forceOpen : !box.classList.contains('open');
+      box.classList.toggle('open', nextState);
+      if (nextState) {
+        document.getElementById('board-write-error').textContent = '';
+        document.getElementById('post-title-input').focus();
+      }
+    };
+
+    window.submitBoardPost = async function () {
+      const titleEl = document.getElementById('post-title-input');
+      const contentEl = document.getElementById('post-content-input');
+      const errorEl = document.getElementById('board-write-error');
+
+      const title = titleEl.value.trim();
+      const content = contentEl.value.trim();
+
+      if (!title || !content) {
+        errorEl.textContent = '게시글 제목과 내용을 모두 입력해 주세요.';
+        return;
+      }
+
+      const sido = document.getElementById('comm-sido').value;
+      const sigungu = document.getElementById('comm-sigungu').value;
+      const authorNickname = currentUser ? currentUser.nickname : '이웃 손님';
+      const authorUserId = currentUser ? currentUser.id : '';
+      const dong = currentUser ? (currentUser.dong || '') : '';
+
+      try {
+        errorEl.textContent = '';
+        await addDoc(postsCollection, {
+          sido,
+          sigungu,
+          dong,
+          authorNickname,
+          authorUserId,
+          title,
+          content,
+          comments: [],
+          timeLabel: formatNowTime(),
+          createdAt: serverTimestamp()
+        });
+
+        titleEl.value = '';
+        contentEl.value = '';
+        window.toggleBoardWriteForm(false);
+      } catch (err) {
+        errorEl.textContent = '게시글 등록 중 오류가 발생했습니다.';
+        console.error(err);
+      }
+    };
+
+    window.openBoardPostDetail = function (postId) {
+      activePostId = postId;
+      window.renderCommunityBoard();
+    };
+
+    window.backToBoardList = function () {
+      activePostId = null;
+      window.renderCommunityBoard();
+    };
+
+    window.deleteBoardPost = async function (postId) {
+      if (!confirm('이 게시글을 삭제할까요?')) return;
+      try {
+        await deleteDoc(doc(db, 'community_posts', postId));
+        if (activePostId === postId) {
+          activePostId = null;
+        }
+      } catch (err) {
+        alert('게시글 삭제 중 오류가 발생했습니다.');
+        console.error(err);
+      }
+    };
+
+    window.addBoardComment = async function (postId) {
+      const post = communityPosts.find(p => p.id === postId);
+      if (!post) return;
+
+      const inputEl = document.getElementById('comment-input');
+      const errorEl = document.getElementById('comment-error');
+      const text = inputEl ? inputEl.value.trim() : '';
+
+      if (!text) {
+        if (errorEl) errorEl.textContent = '댓글 내용을 입력해 주세요.';
+        return;
+      }
+
+      const newComment = {
+        id: 'cmt-' + Date.now(),
+        authorNickname: currentUser ? currentUser.nickname : '이웃 손님',
+        authorUserId: currentUser ? currentUser.id : '',
+        dong: currentUser ? (currentUser.dong || '') : '',
+        text,
+        timeLabel: formatNowTime()
+      };
+
+      const nextComments = [...(post.comments || []), newComment];
+
+      try {
+        if (errorEl) errorEl.textContent = '';
+        await updateDoc(doc(db, 'community_posts', postId), {
+          comments: nextComments
+        });
+      } catch (err) {
+        if (errorEl) errorEl.textContent = '댓글 등록 중 오류가 발생했습니다.';
+        console.error(err);
+      }
+    };
+
+    window.deleteBoardComment = async function (postId, commentId) {
+      const post = communityPosts.find(p => p.id === postId);
+      if (!post) return;
+
+      const nextComments = (post.comments || []).filter(c => c.id !== commentId);
+      try {
+        await updateDoc(doc(db, 'community_posts', postId), {
+          comments: nextComments
+        });
+      } catch (err) {
+        alert('댓글 삭제 중 오류가 발생했습니다.');
+        console.error(err);
+      }
+    };
+
+    window.renderCommunityBoard = function () {
+      const area = document.getElementById('board-content-area');
+      const labelEl = document.getElementById('board-region-label');
+      const writeBtn = document.getElementById('board-toggle-write-btn');
+      if (!area) return;
+
+      const sido = document.getElementById('comm-sido').value;
+      const sigungu = document.getElementById('comm-sigungu').value;
+
+      const regionPosts = communityPosts.filter(
+        p => p.sido === sido && p.sigungu === sigungu
+      );
+
+      labelEl.textContent = `📍 ${sido} ${sigungu} 게시판 (${regionPosts.length}개 글)`;
+
+      if (activePostId) {
+        const post = regionPosts.find(p => p.id === activePostId);
+        if (!post) {
+          activePostId = null;
+        } else {
+          writeBtn.style.display = 'none';
+          document.getElementById('board-write-box').classList.remove('open');
+
+          const isPostOwner = currentUser && post.authorUserId === currentUser.id;
+          const postDelHtml = isPostOwner
+            ? `<button type="button" class="delete-btn" onclick="deleteBoardPost('${post.id}')">글 삭제</button>`
+            : '';
+
+          const comments = post.comments || [];
+          const commentsHtml = comments.length === 0
+            ? '<div style="font-size:12px; color:#6b7280; padding:6px 0;">첫 댓글을 남겨보세요.</div>'
+            : comments.map(c => {
+                const isCmtOwner = currentUser && c.authorUserId === currentUser.id;
+                const cmtDelBtn = isCmtOwner
+                  ? `<button type="button" class="chat-del-btn" onclick="deleteBoardComment('${post.id}', '${c.id}')">삭제</button>`
+                  : '';
+                return `
+                  <div class="comment-item">
+                    <div class="comment-item-top">
+                      <span><strong>${c.authorNickname}</strong>${c.dong ? ' · ' + c.dong : ''}</span>
+                      <span>${c.timeLabel || ''} ${cmtDelBtn}</span>
+                    </div>
+                    <div>${c.text}</div>
+                  </div>
+                `;
+              }).join('');
+
+          area.innerHTML = `
+            <div class="board-detail-view">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <button type="button" class="auth-btn" onclick="backToBoardList()">← 목록으로</button>
+                ${postDelHtml}
+              </div>
+              <h3 style="margin:0 0 6px 0; font-size:17px; color:#111827;">${post.title}</h3>
+              <div style="font-size:12px; color:#6b7280;">
+                작성자: <strong>${post.authorNickname}</strong>${post.dong ? ' (' + post.dong + ')' : ''} · ${post.timeLabel || ''}
+              </div>
+              <div class="board-detail-content">${post.content}</div>
+
+              <div style="font-size:13px; font-weight:bold; color:#374151; margin-bottom:8px;">
+                💬 댓글 (${comments.length}개)
+              </div>
+              <div class="comment-list">${commentsHtml}</div>
+              <div class="error-msg" id="comment-error" style="margin-bottom:6px;"></div>
+              <div class="chat-input-row">
+                <input type="text" id="comment-input" placeholder="댓글을 입력하세요..." onkeydown="if(event.key==='Enter') addBoardComment('${post.id}')">
+                <button type="button" class="board-write-btn" onclick="addBoardComment('${post.id}')">등록</button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+      }
+
+      writeBtn.style.display = 'inline-block';
+
+      if (regionPosts.length === 0) {
+        area.innerHTML = `<div class="empty-notice" style="border:1px solid #e5e7eb; margin:0;">
+          <strong>${sido} ${sigungu}</strong> 게시판에 아직 글이 없습니다.<br>
+          [✏️ 새 글 쓰기] 버튼으로 첫 동네 소식을 올려보세요!
+        </div>`;
+        return;
+      }
+
+      area.innerHTML = '<div class="board-post-list" id="board-post-list-inner"></div>';
+      const listEl = document.getElementById('board-post-list-inner');
+
+      regionPosts.forEach(function (post) {
+        const card = document.createElement('div');
+        card.className = 'board-post-card';
+        card.onclick = function () {
+          window.openBoardPostDetail(post.id);
+        };
+        const cmtCount = (post.comments || []).length;
+        card.innerHTML = `
+          <div class="board-post-title">${post.title}</div>
+          <div class="board-post-preview">${post.content}</div>
+          <div class="board-post-meta">
+            <span>👤 ${post.authorNickname}${post.dong ? ' · ' + post.dong : ''} · ${post.timeLabel || ''}</span>
+            <span style="color:#4f46e5; font-weight:bold;">댓글 ${cmtCount}</span>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
     };
 
     window.renderChatMessages = function () {
       const box = document.getElementById('chat-messages-box');
+      const subEl = document.getElementById('chat-room-subtitle');
       if (!box) return;
 
-      const sido = document.getElementById('chat-sido').value;
-      const sigungu = document.getElementById('chat-sigungu').value;
+      const sido = document.getElementById('comm-sido').value;
+      const sigungu = document.getElementById('comm-sigungu').value;
+
+      if (subEl) {
+        subEl.textContent = `📍 ${sido} ${sigungu} 실시간 대화방 · 같은 지역 이웃들과 편하게 대화하세요.`;
+      }
 
       const regionMsgs = chatMessages.filter(
         m => m.sido === sido && m.sigungu === sigungu
@@ -2191,7 +2648,7 @@
 
       if (regionMsgs.length === 0) {
         box.innerHTML = `<div style="text-align:center; color:#6b7280; font-size:13px; margin:auto 0;">
-          <strong>${sido} ${sigungu}</strong> 수다방의 첫 메시지를 남겨보세요!
+          <strong>${sido} ${sigungu}</strong> 대화방의 첫 메시지를 남겨보세요!
         </div>`;
         return;
       }
@@ -2232,8 +2689,8 @@
         return;
       }
 
-      const sido = document.getElementById('chat-sido').value;
-      const sigungu = document.getElementById('chat-sigungu').value;
+      const sido = document.getElementById('comm-sido').value;
+      const sigungu = document.getElementById('comm-sigungu').value;
       const authorNickname = currentUser ? currentUser.nickname : '이웃 손님';
       const authorUserId = currentUser ? currentUser.id : '';
       const dong = currentUser ? (currentUser.dong || '') : '';
@@ -3099,6 +3556,16 @@
       console.error('회원 목록 구독 오류:', err);
     });
 
+    const postsQuery = query(postsCollection, orderBy('createdAt', 'desc'));
+    onSnapshot(postsQuery, function (snapshot) {
+      communityPosts = snapshot.docs.map(function (docSnap) {
+        return { id: docSnap.id, ...docSnap.data() };
+      });
+      window.renderCommunityBoard();
+    }, function (err) {
+      console.error('지역 게시판 구독 오류:', err);
+    });
+
     const chatQuery = query(chatCollection, orderBy('createdAt', 'asc'));
     onSnapshot(chatQuery, function (snapshot) {
       chatMessages = snapshot.docs.map(function (docSnap) {
@@ -3106,7 +3573,7 @@
       });
       window.renderChatMessages();
     }, function (err) {
-      console.error('수다방 구독 오류:', err);
+      console.error('대화방 구독 오류:', err);
     });
 
     const q = query(itemsCollection, orderBy('createdAt', 'desc'));

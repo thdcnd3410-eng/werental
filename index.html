@@ -38,7 +38,6 @@
       opacity: 0.95;
     }
 
-    /* 상단 액션 바 (필터 + 물품 등록 버튼) */
     .top-controls {
       display: flex;
       flex-wrap: wrap;
@@ -86,7 +85,6 @@
       background-color: #059669;
     }
 
-    /* 물품 등록 게시판(폼) 영역 */
     .register-card {
       display: none;
       background-color: white;
@@ -165,7 +163,6 @@
       cursor: pointer;
     }
 
-    /* 물품 카드 스타일 */
     .item-card {
       background-color: white;
       padding: 18px;
@@ -339,7 +336,6 @@
       line-height: 1.4;
     }
 
-    /* 하단 공지 */
     .footer-notice {
       background-color: #ffffff;
       border: 1px solid #e5e7eb;
@@ -399,7 +395,6 @@
       <p>사기엔 비싸고 잠깐 쓰고 싶은 물건, 이웃에게 안전하게 빌려보세요!</p>
     </div>
 
-    <!-- 상단 필터 + 물품 등록 버튼 -->
     <div class="top-controls">
       <div class="filter-bar">
         <button type="button" class="filter-btn active" data-filter="all" onclick="filterItems('all', this)">전체</button>
@@ -410,7 +405,6 @@
       <button type="button" class="toggle-form-btn" onclick="toggleRegisterForm()">➕ 내 물건 빌려주기</button>
     </div>
 
-    <!-- 빌려주는 사람이 직접 올리는 물품 등록 게시판(폼) -->
     <section class="register-card" id="register-card">
       <h2>📦 대여 물품 등록하기</h2>
       <p class="register-desc">집에 놀고 있는 취미 용품을 등록해 이웃에게 빌려주세요. (금지 품목은 등록할 수 없습니다.)</p>
@@ -454,15 +448,13 @@
       <div class="error-msg" id="reg-error" style="margin-top: 10px;"></div>
 
       <div class="form-actions">
-        <button type="button" class="submit-item-btn" onclick="registerNewItem()">게시판에 등록하기</button>
+        <button type="button" class="submit-item-btn" id="submit-item-btn" onclick="registerNewItem()">게시판에 등록하기</button>
         <button type="button" class="cancel-item-btn" onclick="toggleRegisterForm()">닫기</button>
       </div>
     </section>
 
-    <!-- 물품 목록이 렌더링되는 영역 -->
     <div id="item-list"></div>
 
-    <!-- 하단 금지 품목 안내 & 면책 고지 -->
     <footer class="footer-notice">
       <h3>🚫 대여 금지 품목 안내</h3>
       <p>면허·등록·인허가가 필요하거나 위생·안전 위험이 높은 품목은 대여 대상에서 제외됩니다.</p>
@@ -477,14 +469,40 @@
 
   </div>
 
-  <script>
-    const STORAGE_KEY = 'werental_items_v1';
-    let currentFilter = 'all';
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 
-    // 기본 제공 물품 데이터
+    const firebaseConfig = {
+      apiKey: "AIzaSyCZQ3Hp673F_ExikPKGXvsbVH1hu-ap8Iw",
+      authDomain: "werental-db.firebaseapp.com",
+      projectId: "werental-db",
+      storageBucket: "werental-db.firebasestorage.app",
+      messagingSenderId: "164848833061",
+      appId: "1:164848833061:web:86ce7aff18b02ac02fe5cc",
+      measurementId: "G-PEJENBB842"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const itemsCollection = collection(db, 'rental_items');
+
+    let currentFilter = 'all';
+    let items = [];
+
     const defaultItems = [
       {
-        id: 1,
+        id: 'default-1',
         category: 'console',
         categoryLabel: '콘솔 게임기',
         owner: '기본 등록 물품',
@@ -495,7 +513,7 @@
         isCustom: false
       },
       {
-        id: 2,
+        id: 'default-2',
         category: 'camping',
         categoryLabel: '캠핑·레저',
         owner: '기본 등록 물품',
@@ -506,27 +524,6 @@
         isCustom: false
       }
     ];
-
-    let items = [];
-
-    function loadItems() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const customItems = JSON.parse(saved);
-          items = [...customItems, ...defaultItems];
-        } else {
-          items = [...defaultItems];
-        }
-      } catch (e) {
-        items = [...defaultItems];
-      }
-    }
-
-    function saveCustomItems() {
-      const customItems = items.filter(item => item.isCustom);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(customItems));
-    }
 
     function formatWon(num) {
       return Number(num).toLocaleString('ko-KR') + '원';
@@ -548,20 +545,19 @@
       return diffDays + 1;
     }
 
-    function toggleRegisterForm() {
-      const card = document.getElementById('register-card');
-      card.classList.toggle('open');
-      document.getElementById('reg-error').textContent = '';
-    }
-
     function getCategoryLabel(cat) {
       if (cat === 'console') return '콘솔 게임기';
       if (cat === 'camping') return '캠핑·레저';
       return '기타 취미';
     }
 
-    // 새 물품 등록 처리
-    function registerNewItem() {
+    window.toggleRegisterForm = function () {
+      const card = document.getElementById('register-card');
+      card.classList.toggle('open');
+      document.getElementById('reg-error').textContent = '';
+    };
+
+    window.registerNewItem = async function () {
       const category = document.getElementById('reg-category').value;
       const owner = document.getElementById('reg-owner').value.trim() || '이웃 대여자';
       const title = document.getElementById('reg-title').value.trim();
@@ -569,44 +565,52 @@
       const deposit = parseInt(document.getElementById('reg-deposit').value, 10);
       const components = document.getElementById('reg-components').value.trim();
       const errorEl = document.getElementById('reg-error');
+      const submitBtn = document.getElementById('submit-item-btn');
 
       if (!title || isNaN(dailyPrice) || dailyPrice <= 0 || isNaN(deposit) || deposit < 0 || !components) {
         errorEl.textContent = '물품명, 1일 대여료, 보증금, 구성품 안내를 모두 정확히 입력해 주세요.';
         return;
       }
 
-      const newItem = {
-        id: Date.now(),
-        category: category,
-        categoryLabel: getCategoryLabel(category),
-        owner: owner,
-        title: title,
-        dailyPrice: dailyPrice,
-        deposit: deposit,
-        components: components,
-        isCustom: true
-      };
+      submitBtn.disabled = true;
+      submitBtn.textContent = '등록 중...';
 
-      items.unshift(newItem);
-      saveCustomItems();
+      try {
+        await addDoc(itemsCollection, {
+          category: category,
+          categoryLabel: getCategoryLabel(category),
+          owner: owner,
+          title: title,
+          dailyPrice: dailyPrice,
+          deposit: deposit,
+          components: components,
+          createdAt: serverTimestamp()
+        });
 
-      // 입력창 초기화 및 폼 닫기
-      document.getElementById('reg-title').value = '';
-      document.getElementById('reg-price').value = '';
-      document.getElementById('reg-deposit').value = '';
-      document.getElementById('reg-components').value = '';
-      errorEl.textContent = '';
-      document.getElementById('register-card').classList.remove('open');
+        document.getElementById('reg-title').value = '';
+        document.getElementById('reg-price').value = '';
+        document.getElementById('reg-deposit').value = '';
+        document.getElementById('reg-components').value = '';
+        errorEl.textContent = '';
+        document.getElementById('register-card').classList.remove('open');
+      } catch (err) {
+        errorEl.textContent = '등록 중 오류가 발생했습니다. Firestore 데이터베이스 생성 및 규칙을 확인해 주세요.';
+        console.error(err);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '게시판에 등록하기';
+      }
+    };
 
-      renderItems();
-    }
-
-    function deleteCustomItem(itemId) {
-      if (!confirm('등록한 이 물품을 목록에서 삭제할까요?')) return;
-      items = items.filter(item => item.id !== itemId);
-      saveCustomItems();
-      renderItems();
-    }
+    window.deleteCustomItem = async function (docId) {
+      if (!confirm('등록한 이 물품을 게시판에서 삭제할까요?')) return;
+      try {
+        await deleteDoc(doc(db, 'rental_items', docId));
+      } catch (err) {
+        alert('삭제 중 오류가 발생했습니다.');
+        console.error(err);
+      }
+    };
 
     function renderItems() {
       const listEl = document.getElementById('item-list');
@@ -627,7 +631,7 @@
         }
 
         const deleteBtnHtml = item.isCustom
-          ? `<button type="button" class="delete-btn" onclick="deleteCustomItem(${item.id})">삭제</button>`
+          ? `<button type="button" class="delete-btn" onclick="deleteCustomItem('${item.id}')">삭제</button>`
           : '';
 
         card.innerHTML = `
@@ -645,9 +649,9 @@
           <div class="safety-box">
             <div class="safety-title">🛡️ 거래 전후 상태 확인 체크리스트</div>
             <ul class="checklist">
-              <li><label><input type="checkbox" class="check-${item.id}" onchange="clearStatus(${item.id})"> [대여 전] ${item.components} 등 구성품 수량 및 외관 사진 촬영 완료</label></li>
-              <li><label><input type="checkbox" class="check-${item.id}" onchange="clearStatus(${item.id})"> [대여 전] 파손·오염·작동 이상 여부 상호 확인</label></li>
-              <li><label><input type="checkbox" class="check-${item.id}" onchange="clearStatus(${item.id})"> [반납 후] 동일 구성품 회수 및 반납 시점 상태 사진 기록 확인</label></li>
+              <li><label><input type="checkbox" class="check-${item.id}" onchange="clearStatus('${item.id}')"> [대여 전] ${item.components} 등 구성품 수량 및 외관 사진 촬영 완료</label></li>
+              <li><label><input type="checkbox" class="check-${item.id}" onchange="clearStatus('${item.id}')"> [대여 전] 파손·오염·작동 이상 여부 상호 확인</label></li>
+              <li><label><input type="checkbox" class="check-${item.id}" onchange="clearStatus('${item.id}')"> [반납 후] 동일 구성품 회수 및 반납 시점 상태 사진 기록 확인</label></li>
             </ul>
             <div class="deposit-note">
               <strong>보증금(${formatWon(item.deposit)}) 반환 조건:</strong> 반납 기한 준수 및 구성품 누락·심각한 파손이 없을 경우 반납 확인 후 전액 반환됩니다. (연체·파손·분실 발생 시 기준에 따라 차감 후 정산)
@@ -658,27 +662,27 @@
             <div class="date-row">
               <div class="date-field">
                 <label for="start-${item.id}"><strong>대여 시작일</strong></label>
-                <input type="date" id="start-${item.id}" value="${todayStr}" oninput="updateRental(${item.id})" onchange="updateRental(${item.id})">
+                <input type="date" id="start-${item.id}" value="${todayStr}" oninput="updateRental('${item.id}')" onchange="updateRental('${item.id}')">
               </div>
               <div class="date-field">
                 <label for="end-${item.id}"><strong>반납일</strong></label>
-                <input type="date" id="end-${item.id}" value="${tomorrowStr}" oninput="updateRental(${item.id})" onchange="updateRental(${item.id})">
+                <input type="date" id="end-${item.id}" value="${tomorrowStr}" oninput="updateRental('${item.id}')" onchange="updateRental('${item.id}')">
               </div>
               <span class="days-badge" id="days-badge-${item.id}">2일 대여</span>
             </div>
             <div class="error-msg" id="error-${item.id}"></div>
             <div class="summary" id="summary-${item.id}"></div>
-            <button type="button" class="apply-btn" onclick="applyRental(${item.id})">대여 신청하기</button>
+            <button type="button" class="apply-btn" onclick="applyRental('${item.id}')">대여 신청하기</button>
             <div class="status-msg" id="status-${item.id}"></div>
           </div>
         `;
 
         listEl.appendChild(card);
-        updateRental(item.id);
+        window.updateRental(item.id);
       });
     }
 
-    function filterItems(category, clickedBtn) {
+    window.filterItems = function (category, clickedBtn) {
       currentFilter = category;
       const buttons = document.querySelectorAll('.filter-btn');
       buttons.forEach(function (btn) {
@@ -697,13 +701,13 @@
           card.style.display = 'none';
         }
       });
-    }
+    };
 
-    function clearStatus(itemId) {
+    window.clearStatus = function (itemId) {
       document.getElementById('status-' + itemId).textContent = '';
-    }
+    };
 
-    function updateRental(itemId) {
+    window.updateRental = function (itemId) {
       const item = items.find(i => i.id === itemId);
       if (!item) return null;
 
@@ -746,10 +750,10 @@
         ' = <strong>총 ' + formatWon(total) + '</strong>';
 
       return { item, startStr, endStr, days, total };
-    }
+    };
 
-    function applyRental(itemId) {
-      const info = updateRental(itemId);
+    window.applyRental = function (itemId) {
+      const info = window.updateRental(itemId);
       const errorEl = document.getElementById('error-' + itemId);
       const statusEl = document.getElementById('status-' + itemId);
 
@@ -776,10 +780,29 @@
         '✅ "' + info.item.title + '" (' + info.startStr + ' ~ ' + info.endStr + ', ' + info.days + '일 / 총 ' +
         formatWon(info.total) + ') 대여 신청이 접수되었습니다. [체크리스트 ' +
         checkedCount + '/' + checkboxes.length + '개 완료]';
-    }
+    };
 
-    window.addEventListener('DOMContentLoaded', function () {
-      loadItems();
+    const q = query(itemsCollection, orderBy('createdAt', 'desc'));
+    onSnapshot(q, function (snapshot) {
+      const cloudItems = snapshot.docs.map(function (docSnap) {
+        const data = docSnap.data();
+        return {
+          id: docSnap.id,
+          category: data.category,
+          categoryLabel: data.categoryLabel || getCategoryLabel(data.category),
+          owner: data.owner || '이웃 대여자',
+          title: data.title,
+          dailyPrice: data.dailyPrice,
+          deposit: data.deposit,
+          components: data.components,
+          isCustom: true
+        };
+      });
+      items = [...cloudItems, ...defaultItems];
+      renderItems();
+    }, function (error) {
+      console.error('Firestore 구독 오류:', error);
+      items = [...defaultItems];
       renderItems();
     });
   </script>

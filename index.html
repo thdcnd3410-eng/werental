@@ -84,7 +84,7 @@
       background-color: #f9fafb;
       color: #374151;
       border: 1px solid #d1d5db;
-      padding: 7px 13px;
+      padding: 7px 12px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: bold;
@@ -167,13 +167,18 @@
       color: #374151;
     }
     .form-group input,
-    .form-group select {
+    .form-group select,
+    .form-group textarea {
       padding: 9px 11px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 14px;
       font-family: inherit;
       background-color: white;
+    }
+    .form-group textarea {
+      min-height: 76px;
+      resize: vertical;
     }
     .photo-upload-box {
       border: 1px dashed #94a3b8;
@@ -247,23 +252,163 @@
       cursor: pointer;
     }
 
-    /* 물품 카드 */
-    .item-card {
-      background-color: white;
-      padding: 18px;
-      border-radius: 12px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-      margin-bottom: 16px;
+    /* 당근마켓 벤치마킹 목록형 카드 (왼쪽 사진 + 오른쪽 요약 정보) */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .card-top {
+    .feed-card {
+      display: flex;
+      gap: 14px;
+      background-color: white;
+      padding: 12px;
+      border-radius: 12px;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.06);
+      border: 1px solid #e5e7eb;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+    .feed-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12);
+      border-color: #93c5fd;
+    }
+    .feed-thumb {
+      width: 112px;
+      height: 112px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background-color: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .feed-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .feed-thumb-placeholder {
+      font-size: 28px;
+      color: #64748b;
+    }
+    .feed-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .feed-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .feed-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: bold;
+      color: #111827;
+      line-height: 1.35;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .feed-cat-tag {
+      flex-shrink: 0;
+      background-color: #dbeafe;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+    .feed-meta {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+    .feed-bottom-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-top: 6px;
     }
-    .badges-left {
+    .feed-price {
+      font-size: 15px;
+      font-weight: bold;
+      color: #111827;
+    }
+    .feed-deposit {
+      font-size: 12px;
+      color: #6b7280;
+      font-weight: normal;
+    }
+    .feed-status-chip {
+      font-size: 11px;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background-color: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .feed-status-chip.waiting {
+      background-color: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+    .feed-status-chip.active {
+      background-color: #16a34a;
+      color: white;
+      border-color: #15803d;
+    }
+
+    /* 상세 보기 모달 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.6);
+      z-index: 1000;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .modal-panel {
+      width: 100%;
+      max-width: 720px;
+      background-color: white;
+      border-radius: 14px;
+      padding: 20px;
+      margin: auto 0;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+      position: relative;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 14px;
+    }
+    .modal-header-left {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -288,10 +433,50 @@
       padding: 3px 8px;
       border-radius: 6px;
     }
+    .modal-close-btn {
+      background-color: #f3f4f6;
+      color: #1f2937;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .modal-close-btn:hover {
+      background-color: #e5e7eb;
+    }
+    .detail-photo-box {
+      width: 100%;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      overflow: hidden;
+      background-color: #f1f5f9;
+      border: 1px solid #e2e8f0;
+    }
+    .detail-photo-box img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
+    }
+    .detail-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .detail-title {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.3;
+      color: #111827;
+    }
     .owner-actions {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
     .owner-tag {
       font-size: 12px;
@@ -301,9 +486,9 @@
       background: #fffbeb;
       border: 1px solid #fcd34d;
       color: #b45309;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: bold;
-      padding: 3px 8px;
+      padding: 4px 10px;
       border-radius: 6px;
       cursor: pointer;
     }
@@ -311,46 +496,38 @@
       background: #fef2f2;
       border: 1px solid #fca5a5;
       color: #dc2626;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: bold;
-      padding: 3px 8px;
+      padding: 4px 10px;
       border-radius: 6px;
       cursor: pointer;
     }
-    .item-photo-box {
-      width: 100%;
-      margin-bottom: 12px;
-      border-radius: 10px;
-      overflow: hidden;
-      background-color: #f1f5f9;
-      border: 1px solid #e2e8f0;
-    }
-    .item-photo-box img {
-      width: 100%;
-      max-height: 280px;
-      object-fit: cover;
-      display: block;
-    }
-    .item-card h2 {
-      margin: 4px 0 8px 0;
-      font-size: 19px;
-      line-height: 1.3;
-    }
     .price {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: bold;
       color: #111827;
-      margin: 6px 0;
+      margin: 10px 0 6px 0;
     }
     .deposit {
       font-size: 13px;
       color: #6b7280;
       font-weight: normal;
     }
+    .desc-box {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 14px;
+      color: #334155;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
     .components-text {
       font-size: 14px;
-      color: #374151;
-      margin: 8px 0 0 0;
+      color: #1f2937;
+      margin: 10px 0 0 0;
       line-height: 1.5;
     }
     .safety-box {
@@ -398,8 +575,6 @@
       border-radius: 8px;
       line-height: 1.5;
     }
-
-    /* 대여 날짜 및 신청 박스 */
     .rental-box {
       background-color: #f9fafb;
       border: 1px solid #e5e7eb;
@@ -598,6 +773,10 @@
       .toggle-form-btn {
         width: 100%;
       }
+      .feed-thumb {
+        width: 92px;
+        height: 92px;
+      }
       .date-field {
         width: 100%;
         justify-content: space-between;
@@ -613,7 +792,7 @@
 
     <div class="header">
       <h1>🎮 우리동네 취미 대여소</h1>
-      <p>사기엔 비싸고 잠깐 쓰고 싶은 물건, 이웃에게 안전하게 빌려보세요!</p>
+      <p>물품을 눌러 상세 설명·체크리스트·인수 확인을 보고, 이웃과 안전하게 대여해 보세요!</p>
     </div>
 
     <!-- 3단계 세분류 지역 필터 + 카테고리 필터 + 물품 등록 버튼 -->
@@ -622,10 +801,10 @@
         <select id="filter-sido" onchange="onFilterSidoChange()">
           <option value="all">📍 시/도 전체</option>
         </select>
-        <select id="filter-sigungu" onchange="renderItems()">
+        <select id="filter-sigungu" onchange="renderFeed()">
           <option value="all">시/군/구 전체</option>
         </select>
-        <input type="text" id="filter-dong" placeholder="동 단위 검색 (예: 평동, 수완동)" oninput="renderItems()">
+        <input type="text" id="filter-dong" placeholder="동 단위 검색 (예: 평동, 수완동)" oninput="renderFeed()">
       </div>
 
       <div class="top-controls">
@@ -633,6 +812,8 @@
           <button type="button" class="filter-btn active" data-filter="all" onclick="setCategoryFilter('all', this)">전체</button>
           <button type="button" class="filter-btn" data-filter="console" onclick="setCategoryFilter('console', this)">콘솔 게임기</button>
           <button type="button" class="filter-btn" data-filter="camping" onclick="setCategoryFilter('camping', this)">캠핑·레저</button>
+          <button type="button" class="filter-btn" data-filter="fishing" onclick="setCategoryFilter('fishing', this)">낚시용품</button>
+          <button type="button" class="filter-btn" data-filter="toy" onclick="setCategoryFilter('toy', this)">장난감</button>
           <button type="button" class="filter-btn" data-filter="etc" onclick="setCategoryFilter('etc', this)">기타 취미</button>
         </div>
         <button type="button" class="toggle-form-btn" onclick="openCreateForm()">➕ 내 물건 빌려주기</button>
@@ -642,828 +823,4 @@
     <!-- 물품 등록 / 수정 폼 -->
     <section class="register-card" id="register-card">
       <h2 id="form-heading">📦 대여 물품 등록하기</h2>
-      <p class="register-desc" id="form-subdesc">시/도 → 시/군/구 → 읍/면/동 단위까지 정확히 입력하면 가까운 이웃과 거래하기 쉬워집니다.</p>
-
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="reg-category">카테고리</label>
-          <select id="reg-category">
-            <option value="console">콘솔 게임기</option>
-            <option value="camping">캠핑·레저</option>
-            <option value="etc">기타 취미</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="reg-owner">등록자(인계자) 닉네임</label>
-          <input type="text" id="reg-owner" placeholder="예: 평동 게임러">
-        </div>
-
-        <!-- 3단계 세분류 지역 선택 -->
-        <div class="form-group full">
-          <label>거래 희망 지역 (시/도 · 시/군/구 · 읍/면/동) *</label>
-          <div class="region-3step-grid">
-            <select id="reg-sido" onchange="onRegSidoChange()"></select>
-            <select id="reg-sigungu"></select>
-            <input type="text" id="reg-dong" placeholder="동 단위 입력 (예: 평동, 수완동, 성수1가동)">
-          </div>
-        </div>
-
-        <div class="form-group full">
-          <label for="reg-title">물품명 *</label>
-          <input type="text" id="reg-title" placeholder="예: 휴대용 미니 빔프로젝터 풀세트">
-        </div>
-
-        <div class="form-group">
-          <label for="reg-price">1일 대여료 (원) *</label>
-          <input type="number" id="reg-price" placeholder="예: 10000" min="1000" step="1000">
-        </div>
-
-        <div class="form-group">
-          <label for="reg-deposit">보증금 (원) *</label>
-          <input type="number" id="reg-deposit" placeholder="예: 30000" min="0" step="5000">
-        </div>
-
-        <div class="form-group full">
-          <label for="reg-components">구성품 안내 *</label>
-          <input type="text" id="reg-components" placeholder="예: 본체, 리모컨, 미니 삼각대, 충전 어댑터, 전용 케이스">
-        </div>
-
-        <div class="form-group full">
-          <label for="reg-photo">물품 사진 등록 (선택 · 자동 압축)</label>
-          <div class="photo-upload-box">
-            <input type="file" id="reg-photo" accept="image/*" onchange="handlePhotoSelect(event)">
-            <div class="photo-preview-wrap" id="photo-preview-wrap">
-              <img id="photo-preview-img" src="" alt="미리보기">
-              <br>
-              <button type="button" class="remove-photo-btn" onclick="clearSelectedPhoto()">사진 지우기</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="error-msg" id="reg-error" style="margin-top: 10px;"></div>
-
-      <div class="form-actions">
-        <button type="button" class="submit-item-btn" id="submit-item-btn" onclick="saveItemForm()">게시판에 등록하기</button>
-        <button type="button" class="cancel-item-btn" onclick="closeRegisterForm()">닫기</button>
-      </div>
-    </section>
-
-    <div id="item-list"></div>
-
-    <footer class="footer-notice">
-      <h3>🚫 대여 금지 품목 안내</h3>
-      <p>면허·등록·인허가가 필요하거나 위생·안전 위험이 높은 품목은 대여 대상에서 제외됩니다.</p>
-      <ul class="prohibited-list">
-        <li><strong>면허·등록·인허가 대상:</strong> 자동차, 이륜차(오토바이), 전동킥보드·전동기동장치, 드론, 무전기 등</li>
-        <li><strong>안전·위생·법령 제한 품목:</strong> 의료기기·의약품, 화장품·피부밀착형 미용기기, 식품, 유아용 카시트·유모차, 불법·위험물품</li>
-      </ul>
-      <div class="disclaimer-box">
-        <strong>개인 간(P2P) 대여 중개 면책 고지:</strong> 본 서비스(프로토타입)는 개인 소유 물품의 대여 정보 안내 및 중개 흐름을 시연하기 위한 것이며, 물품의 실제 소유권·하자·안전성 및 거래 당사자 간 발생하는 분쟁·손해에 대한 일차적 책임은 거래 당사자에게 있습니다.
-      </div>
-    </footer>
-
-  </div>
-
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      updateDoc,
-      deleteDoc,
-      doc,
-      onSnapshot,
-      query,
-      orderBy,
-      serverTimestamp
-    } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCZQ3Hp673F_ExikPKGXvsbVH1hu-ap8Iw",
-      authDomain: "werental-db.firebaseapp.com",
-      projectId: "werental-db",
-      storageBucket: "werental-db.firebasestorage.app",
-      messagingSenderId: "164848833061",
-      appId: "1:164848833061:web:86ce7aff18b02ac02fe5cc",
-      measurementId: "G-PEJENBB842"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const itemsCollection = collection(db, 'rental_items');
-
-    // 전국 시/도 및 시/군/구 행정구역 데이터
-    const KOREA_REGIONS = {
-      '광주광역시': ['광산구', '서구', '남구', '동구', '북구'],
-      '서울특별시': ['강남구', '강동구', '강북구', '강서구', '관악구', '광진구', '구로구', '금천구', '노원구', '도봉구', '동대문구', '동작구', '마포구', '서대문구', '서초구', '성동구', '성북구', '송파구', '양천구', '영등포구', '용산구', '은평구', '종로구', '중구', '중랑구'],
-      '경기도': ['고양시', '수원시', '성남시', '용인시', '부천시', '안산시', '안양시', '남양주시', '화성시', '평택시', '의정부시', '시흥시', '파주시', '김포시', '광명시', '광주시', '군포시', '하남시', '오산시', '이천시'],
-      '인천광역시': ['계양구', '남동구', '동구', '미추홀구', '부평구', '서구', '연수구', '중구', '강화군', '옹진군'],
-      '대전광역시': ['대덕구', '동구', '서구', '유성구', '중구'],
-      '세종특별자치시': ['세종시 전체'],
-      '충청남도': ['천안시', '아산시', '서산시', '당진시', '공주시', '보령시', '논산시', '홍성군', '예산군', '태안군'],
-      '충청북도': ['청주시', '충주시', '제천시', '음성군', '진천군', '옥천군', '영동군'],
-      '대구광역시': ['남구', '달서구', '달성군', '동구', '북구', '서구', '수성구', '중구'],
-      '경상북도': ['포항시', '구미시', '경주시', '경산시', '안동시', '김천시', '영주시', '상주시', '칠곡군'],
-      '부산광역시': ['강서구', '금정구', '기장군', '남구', '동구', '동래구', '부산진구', '북구', '사상구', '사하구', '서구', '수영구', '연제구', '영도구', '중구', '해운대구'],
-      '울산광역시': ['남구', '동구', '북구', '울주군', '중구'],
-      '경상남도': ['창원시', '김해시', '진주시', '양산시', '거제시', '통영시', '사천시', '밀양시'],
-      '전북특별자치도': ['전주시', '익산시', '군산시', '정읍시', '남원시', '김제시', '완주군'],
-      '전라남도': ['여수시', '순천시', '목포시', '광양시', '나주시', '무안군', '담양군', '화순군'],
-      '강원특별자치도': ['춘천시', '원주시', '강릉시', '동해시', '속초시', '삼척시'],
-      '제주특별자치도': ['제주시', '서귀포시']
-    };
-
-    let currentCategory = 'all';
-    let items = [];
-    let selectedPhotoBase64 = '';
-    let editingDocId = null; // null이면 새 등록, 문서 ID가 있으면 수정 모드
-    const localHandoverState = {}; // 기본 예시 물품용 임시 인수 상태
-
-    const defaultItems = [
-      {
-        id: 'default-1',
-        category: 'console',
-        categoryLabel: '콘솔 게임기',
-        sido: '광주광역시',
-        sigungu: '광산구',
-        dong: '평동',
-        owner: '기본 등록 물품',
-        title: '닌텐도 스위치 OLED + 젤다의 전설',
-        dailyPrice: 8000,
-        deposit: 50000,
-        components: '본체, 조이콘 1세트, 독, 충전기, 전용 파우치',
-        photoData: '',
-        handover: null,
-        isCustom: false
-      },
-      {
-        id: 'default-2',
-        category: 'camping',
-        categoryLabel: '캠핑·레저',
-        sido: '광주광역시',
-        sigungu: '광산구',
-        dong: '수완동',
-        owner: '기본 등록 물품',
-        title: '원터치 3~4인용 팝업 텐트 세트',
-        dailyPrice: 12000,
-        deposit: 30000,
-        components: '텐트 본체, 방수포, 팩 8개, 전용 가방',
-        photoData: '',
-        handover: null,
-        isCustom: false
-      }
-    ];
-
-    function initRegionDropdowns() {
-      const filterSido = document.getElementById('filter-sido');
-      const regSido = document.getElementById('reg-sido');
-
-      Object.keys(KOREA_REGIONS).forEach(function (sido) {
-        const opt1 = document.createElement('option');
-        opt1.value = sido;
-        opt1.textContent = sido;
-        filterSido.appendChild(opt1);
-
-        const opt2 = document.createElement('option');
-        opt2.value = sido;
-        opt2.textContent = sido;
-        regSido.appendChild(opt2);
-      });
-
-      regSido.value = '광주광역시';
-      window.onRegSidoChange();
-    }
-
-    window.onFilterSidoChange = function () {
-      const sido = document.getElementById('filter-sido').value;
-      const filterSigungu = document.getElementById('filter-sigungu');
-      filterSigungu.innerHTML = '<option value="all">시/군/구 전체</option>';
-
-      if (sido !== 'all' && KOREA_REGIONS[sido]) {
-        KOREA_REGIONS[sido].forEach(function (sg) {
-          const opt = document.createElement('option');
-          opt.value = sg;
-          opt.textContent = sg;
-          filterSigungu.appendChild(opt);
-        });
-      }
-      window.renderItems();
-    };
-
-    window.onRegSidoChange = function (selectedSigungu) {
-      const sido = document.getElementById('reg-sido').value;
-      const regSigungu = document.getElementById('reg-sigungu');
-      regSigungu.innerHTML = '';
-
-      const list = KOREA_REGIONS[sido] || [];
-      list.forEach(function (sg) {
-        const opt = document.createElement('option');
-        opt.value = sg;
-        opt.textContent = sg;
-        regSigungu.appendChild(opt);
-      });
-
-      if (selectedSigungu && list.includes(selectedSigungu)) {
-        regSigungu.value = selectedSigungu;
-      }
-    };
-
-    function formatWon(num) {
-      return Number(num).toLocaleString('ko-KR') + '원';
-    }
-
-    function formatNowTime() {
-      const now = new Date();
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const day = String(now.getDate()).padStart(2, '0');
-      const hour = String(now.getHours()).padStart(2, '0');
-      const min = String(now.getMinutes()).padStart(2, '0');
-      return `${month}/${day} ${hour}:${min}`;
-    }
-
-    function toInputDateString(dateObj) {
-      const year = dateObj.getFullYear();
-      const month = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const day = String(dateObj.getDate()).padStart(2, '0');
-      return year + '-' + month + '-' + day;
-    }
-
-    function calculateDays(startStr, endStr) {
-      if (!startStr || !endStr) return null;
-      const start = new Date(startStr + 'T00:00:00');
-      const end = new Date(endStr + 'T00:00:00');
-      const diffDays = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-      if (diffDays < 0) return -1;
-      return diffDays + 1;
-    }
-
-    function getCategoryLabel(cat) {
-      if (cat === 'console') return '콘솔 게임기';
-      if (cat === 'camping') return '캠핑·레저';
-      return '기타 취미';
-    }
-
-    function compressImageToBase64(file) {
-      return new Promise(function (resolve, reject) {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          const img = new Image();
-          img.onload = function () {
-            const maxWidth = 720;
-            let width = img.width;
-            let height = img.height;
-
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
-
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-
-            resolve(canvas.toDataURL('image/jpeg', 0.72));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    window.handlePhotoSelect = async function (event) {
-      const file = event.target.files[0];
-      const errorEl = document.getElementById('reg-error');
-      if (!file) return;
-
-      try {
-        errorEl.textContent = '';
-        const compressed = await compressImageToBase64(file);
-        selectedPhotoBase64 = compressed;
-        document.getElementById('photo-preview-img').src = compressed;
-        document.getElementById('photo-preview-wrap').style.display = 'block';
-      } catch (err) {
-        errorEl.textContent = '사진을 불러오는 중 오류가 발생했습니다. 다른 이미지를 선택해 주세요.';
-        console.error(err);
-      }
-    };
-
-    window.clearSelectedPhoto = function () {
-      selectedPhotoBase64 = '';
-      document.getElementById('reg-photo').value = '';
-      document.getElementById('photo-preview-img').src = '';
-      document.getElementById('photo-preview-wrap').style.display = 'none';
-    };
-
-    // 새 글 등록 폼 열기
-    window.openCreateForm = function () {
-      editingDocId = null;
-      const card = document.getElementById('register-card');
-      card.classList.remove('edit-mode');
-      card.classList.add('open');
-
-      document.getElementById('form-heading').textContent = '📦 대여 물품 등록하기';
-      document.getElementById('form-subdesc').textContent = '시/도 → 시/군/구 → 읍/면/동 단위까지 정확히 입력하면 가까운 이웃과 거래하기 쉬워집니다.';
-      document.getElementById('submit-item-btn').textContent = '게시판에 등록하기';
-
-      document.getElementById('reg-category').value = 'console';
-      document.getElementById('reg-owner').value = '';
-      document.getElementById('reg-sido').value = '광주광역시';
-      window.onRegSidoChange('광산구');
-      document.getElementById('reg-dong').value = '';
-      document.getElementById('reg-title').value = '';
-      document.getElementById('reg-price').value = '';
-      document.getElementById('reg-deposit').value = '';
-      document.getElementById('reg-components').value = '';
-      window.clearSelectedPhoto();
-      document.getElementById('reg-error').textContent = '';
-
-      card.scrollIntoView({ behavior: 'smooth' });
-    };
-
-    // 기존 게시글 수정 폼 열기
-    window.openEditForm = function (docId) {
-      const target = items.find(i => i.id === docId);
-      if (!target) return;
-
-      editingDocId = docId;
-      const card = document.getElementById('register-card');
-      card.classList.add('open', 'edit-mode');
-
-      document.getElementById('form-heading').textContent = '✏️ 등록한 물품 수정하기';
-      document.getElementById('form-subdesc').textContent = '수정 후 저장하면 모든 기기의 게시판에 즉시 반영됩니다.';
-      document.getElementById('submit-item-btn').textContent = '수정 내용 저장하기';
-
-      document.getElementById('reg-category').value = target.category || 'etc';
-      document.getElementById('reg-owner').value = target.owner || '';
-
-      const sidoVal = KOREA_REGIONS[target.sido] ? target.sido : '광주광역시';
-      document.getElementById('reg-sido').value = sidoVal;
-      window.onRegSidoChange(target.sigungu);
-
-      document.getElementById('reg-dong').value = target.dong || '';
-      document.getElementById('reg-title').value = target.title || '';
-      document.getElementById('reg-price').value = target.dailyPrice || '';
-      document.getElementById('reg-deposit').value = target.deposit ?? 0;
-      document.getElementById('reg-components').value = target.components || '';
-      document.getElementById('reg-error').textContent = '';
-
-      if (target.photoData) {
-        selectedPhotoBase64 = target.photoData;
-        document.getElementById('photo-preview-img').src = target.photoData;
-        document.getElementById('photo-preview-wrap').style.display = 'block';
-      } else {
-        window.clearSelectedPhoto();
-      }
-
-      card.scrollIntoView({ behavior: 'smooth' });
-    };
-
-    window.closeRegisterForm = function () {
-      editingDocId = null;
-      const card = document.getElementById('register-card');
-      card.classList.remove('open', 'edit-mode');
-      document.getElementById('reg-error').textContent = '';
-    };
-
-    // 등록 또는 수정 저장 처리
-    window.saveItemForm = async function () {
-      const category = document.getElementById('reg-category').value;
-      const owner = document.getElementById('reg-owner').value.trim() || '이웃 대여자';
-      const sido = document.getElementById('reg-sido').value;
-      const sigungu = document.getElementById('reg-sigungu').value;
-      const dong = document.getElementById('reg-dong').value.trim();
-      const title = document.getElementById('reg-title').value.trim();
-      const dailyPrice = parseInt(document.getElementById('reg-price').value, 10);
-      const deposit = parseInt(document.getElementById('reg-deposit').value, 10);
-      const components = document.getElementById('reg-components').value.trim();
-      const errorEl = document.getElementById('reg-error');
-      const submitBtn = document.getElementById('submit-item-btn');
-
-      if (!dong || !title || isNaN(dailyPrice) || dailyPrice <= 0 || isNaN(deposit) || deposit < 0 || !components) {
-        errorEl.textContent = '동 단위 지역, 물품명, 1일 대여료, 보증금, 구성품 안내를 모두 정확히 입력해 주세요.';
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = editingDocId ? '수정 저장 중...' : '등록 중...';
-
-      const payload = {
-        category: category,
-        categoryLabel: getCategoryLabel(category),
-        sido: sido,
-        sigungu: sigungu,
-        dong: dong,
-        owner: owner,
-        title: title,
-        dailyPrice: dailyPrice,
-        deposit: deposit,
-        components: components,
-        photoData: selectedPhotoBase64 || ''
-      };
-
-      try {
-        if (editingDocId) {
-          await updateDoc(doc(db, 'rental_items', editingDocId), {
-            ...payload,
-            updatedAt: serverTimestamp()
-          });
-        } else {
-          await addDoc(itemsCollection, {
-            ...payload,
-            handover: null,
-            createdAt: serverTimestamp()
-          });
-        }
-
-        window.clearSelectedPhoto();
-        window.closeRegisterForm();
-      } catch (err) {
-        errorEl.textContent = '저장 중 오류가 발생했습니다. 사진 용량이나 네트워크 상태를 확인해 주세요.';
-        console.error(err);
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = editingDocId ? '수정 내용 저장하기' : '게시판에 등록하기';
-      }
-    };
-
-    window.deleteCustomItem = async function (docId) {
-      if (!confirm('등록한 이 물품을 게시판에서 삭제할까요?')) return;
-      try {
-        await deleteDoc(doc(db, 'rental_items', docId));
-      } catch (err) {
-        alert('삭제 중 오류가 발생했습니다.');
-        console.error(err);
-      }
-    };
-
-    // 인계자·인수자 확인 버튼 토글 (클라우드 문서 및 기본 예시 모두 지원)
-    window.toggleHandoverConfirm = async function (itemId, role) {
-      const target = items.find(i => i.id === itemId);
-      if (!target || !target.handover) return;
-
-      const updatedHandover = { ...target.handover };
-      const nowStr = formatNowTime();
-
-      if (role === 'giver') {
-        if (updatedHandover.giverConfirmed) {
-          updatedHandover.giverConfirmed = false;
-          updatedHandover.giverAt = '';
-        } else {
-          updatedHandover.giverConfirmed = true;
-          updatedHandover.giverAt = nowStr;
-        }
-      } else if (role === 'receiver') {
-        if (updatedHandover.receiverConfirmed) {
-          updatedHandover.receiverConfirmed = false;
-          updatedHandover.receiverAt = '';
-        } else {
-          updatedHandover.receiverConfirmed = true;
-          updatedHandover.receiverAt = nowStr;
-        }
-      }
-
-      if (target.isCustom) {
-        try {
-          await updateDoc(doc(db, 'rental_items', itemId), {
-            handover: updatedHandover
-          });
-        } catch (err) {
-          alert('인수 확인 상태 저장 중 오류가 발생했습니다.');
-          console.error(err);
-        }
-      } else {
-        localHandoverState[itemId] = updatedHandover;
-        target.handover = updatedHandover;
-        window.renderItems();
-      }
-    };
-
-    window.resetHandover = async function (itemId) {
-      if (!confirm('이 물품의 대여 신청 및 인수 확인 기록을 초기화할까요?')) return;
-      const target = items.find(i => i.id === itemId);
-      if (!target) return;
-
-      if (target.isCustom) {
-        try {
-          await updateDoc(doc(db, 'rental_items', itemId), {
-            handover: null
-          });
-        } catch (err) {
-          alert('초기화 중 오류가 발생했습니다.');
-          console.error(err);
-        }
-      } else {
-        delete localHandoverState[itemId];
-        target.handover = null;
-        window.renderItems();
-      }
-    };
-
-    window.renderItems = function () {
-      const listEl = document.getElementById('item-list');
-      const selectedSido = document.getElementById('filter-sido').value;
-      const selectedSigungu = document.getElementById('filter-sigungu').value;
-      const dongKeyword = document.getElementById('filter-dong').value.trim().toLowerCase();
-
-      const today = new Date();
-      const tomorrow = new Date();
-      tomorrow.setDate(today.getDate() + 1);
-      const todayStr = toInputDateString(today);
-      const tomorrowStr = toInputDateString(tomorrow);
-
-      listEl.innerHTML = '';
-
-      const filteredItems = items.filter(function (item) {
-        const matchCategory = currentCategory === 'all' || item.category === currentCategory;
-        const matchSido = selectedSido === 'all' || item.sido === selectedSido;
-        const matchSigungu = selectedSigungu === 'all' || item.sigungu === selectedSigungu;
-        const itemDong = (item.dong || '').toLowerCase();
-        const matchDong = !dongKeyword || itemDong.includes(dongKeyword);
-        return matchCategory && matchSido && matchSigungu && matchDong;
-      });
-
-      if (filteredItems.length === 0) {
-        listEl.innerHTML = '<div class="empty-notice">선택한 지역(시/도 · 시/군/구 · 동) 및 카테고리에 등록된 대여 물품이 없습니다.</div>';
-        return;
-      }
-
-      filteredItems.forEach(function (item) {
-        const card = document.createElement('div');
-        card.className = 'item-card';
-
-        const ownerButtonsHtml = item.isCustom
-          ? `<button type="button" class="edit-btn" onclick="openEditForm('${item.id}')">수정</button>
-             <button type="button" class="delete-btn" onclick="deleteCustomItem('${item.id}')">삭제</button>`
-          : '';
-
-        const regionParts = [item.sido, item.sigungu, item.dong].filter(Boolean);
-        const regionText = regionParts.length > 0 ? `📍 ${regionParts.join(' ')}` : '📍 지역 미지정';
-
-        const photoHtml = item.photoData
-          ? `<div class="item-photo-box"><img src="${item.photoData}" alt="${item.title}"></div>`
-          : '';
-
-        // 인계자·인수자 확인 패널 HTML 구성
-        let handoverHtml = '';
-        if (item.handover) {
-          const h = item.handover;
-          const bothConfirmed = h.giverConfirmed && h.receiverConfirmed;
-          const statusLabel = bothConfirmed
-            ? '✅ 대여 진행 중 (인계·인수 모두 완료)'
-            : '⏳ 물품 인계·인수 확인 대기 중';
-
-          const giverBtnText = h.giverConfirmed
-            ? `✔ 인계자(${item.owner}) 인계 완료 (${h.giverAt})`
-            : `📤 인계자(${item.owner}) 물품 인계 확인`;
-
-          const receiverBtnText = h.receiverConfirmed
-            ? `✔ 인수자(${h.receiverName}) 인수 완료 (${h.receiverAt})`
-            : `📥 인수자(${h.receiverName}) 물품 인수 확인`;
-
-          handoverHtml = `
-            <div class="handover-box">
-              <div class="handover-header">
-                <span class="handover-title">🤝 현장 물품 인계·인수 확인</span>
-                <span class="handover-status-pill ${bothConfirmed ? 'complete' : ''}">${statusLabel}</span>
-              </div>
-              <div class="handover-info">
-                대여 기간: <strong>${h.startStr} ~ ${h.endStr} (${h.days}일)</strong> · 결제 예정: <strong>${formatWon(h.total)}</strong><br>
-                실제 물품을 건네주고 받을 때 인계자와 인수자가 각각 아래 버튼을 눌러 확정해 주세요.
-              </div>
-              <div class="handover-btn-grid">
-                <button type="button" class="handover-role-btn ${h.giverConfirmed ? 'confirmed' : ''}" onclick="toggleHandoverConfirm('${item.id}', 'giver')">
-                  ${giverBtnText}
-                </button>
-                <button type="button" class="handover-role-btn ${h.receiverConfirmed ? 'confirmed' : ''}" onclick="toggleHandoverConfirm('${item.id}', 'receiver')">
-                  ${receiverBtnText}
-                </button>
-              </div>
-              <button type="button" class="reset-handover-btn" onclick="resetHandover('${item.id}')">신청/인수 상태 초기화 (반납 완료 후 재대여 시)</button>
-            </div>
-          `;
-        }
-
-        card.innerHTML = `
-          <div class="card-top">
-            <div class="badges-left">
-              <span class="badge">${item.categoryLabel}</span>
-              <span class="region-badge">${regionText}</span>
-            </div>
-            <div class="owner-actions">
-              <span class="owner-tag">👤 ${item.owner}</span>
-              ${ownerButtonsHtml}
-            </div>
-          </div>
-          ${photoHtml}
-          <h2>${item.title}</h2>
-          <p class="price">1일 ${formatWon(item.dailyPrice)} <span class="deposit">(보증금 ${formatWon(item.deposit)})</span></p>
-          <p class="components-text">구성품: ${item.components}</p>
-
-          <div class="safety-box">
-            <div class="safety-title">🛡️ 거래 전후 상태 확인 체크리스트</div>
-            <ul class="checklist">
-              <li><label><input type="checkbox" class="check-${item.id}" onchange="clearStatus('${item.id}')"> [대여 전] ${item.components} 등 구성품 수량 및 외관 사진 촬영 완료</label></li>
-              <li><label><input type="checkbox" class="check-${item.id}" onchange="clearStatus('${item.id}')"> [대여 전] 파손·오염·작동 이상 여부 상호 확인</label></li>
-              <li><label><input type="checkbox" class="check-${item.id}" onchange="clearStatus('${item.id}')"> [반납 후] 동일 구성품 회수 및 반납 시점 상태 사진 기록 확인</label></li>
-            </ul>
-            <div class="deposit-note">
-              <strong>보증금(${formatWon(item.deposit)}) 반환 조건:</strong> 반납 기한 준수 및 구성품 누락·심각한 파손이 없을 경우 반납 확인 후 전액 반환됩니다. (연체·파손·분실 발생 시 기준에 따라 차감 후 정산)
-            </div>
-          </div>
-
-          <div class="rental-box">
-            <div class="date-row">
-              <div class="date-field">
-                <label for="start-${item.id}"><strong>대여 시작일</strong></label>
-                <input type="date" id="start-${item.id}" value="${todayStr}" oninput="updateRental('${item.id}')" onchange="updateRental('${item.id}')">
-              </div>
-              <div class="date-field">
-                <label for="end-${item.id}"><strong>반납일</strong></label>
-                <input type="date" id="end-${item.id}" value="${tomorrowStr}" oninput="updateRental('${item.id}')" onchange="updateRental('${item.id}')">
-              </div>
-              <span class="days-badge" id="days-badge-${item.id}">2일 대여</span>
-            </div>
-            <div class="date-row">
-              <div class="date-field" style="width: 100%;">
-                <label for="receiver-${item.id}"><strong>인수자(대여자) 닉네임</strong></label>
-                <input type="text" id="receiver-${item.id}" placeholder="예: 수완동 캠퍼" style="flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px;">
-              </div>
-            </div>
-            <div class="error-msg" id="error-${item.id}"></div>
-            <div class="summary" id="summary-${item.id}"></div>
-            <button type="button" class="apply-btn" onclick="applyRental('${item.id}')">대여 신청 및 인수확인 생성</button>
-            <div class="status-msg" id="status-${item.id}"></div>
-          </div>
-
-          ${handoverHtml}
-        `;
-
-        listEl.appendChild(card);
-        window.updateRental(item.id);
-      });
-    };
-
-    window.setCategoryFilter = function (category, clickedBtn) {
-      currentCategory = category;
-      const buttons = document.querySelectorAll('.filter-btn');
-      buttons.forEach(function (btn) {
-        btn.classList.remove('active');
-      });
-      if (clickedBtn) {
-        clickedBtn.classList.add('active');
-      }
-      window.renderItems();
-    };
-
-    window.clearStatus = function (itemId) {
-      document.getElementById('status-' + itemId).textContent = '';
-    };
-
-    window.updateRental = function (itemId) {
-      const item = items.find(i => i.id === itemId);
-      if (!item) return null;
-
-      const startEl = document.getElementById('start-' + itemId);
-      const endEl = document.getElementById('end-' + itemId);
-      const badgeEl = document.getElementById('days-badge-' + itemId);
-      const errorEl = document.getElementById('error-' + itemId);
-      const summaryEl = document.getElementById('summary-' + itemId);
-      const statusEl = document.getElementById('status-' + itemId);
-
-      statusEl.textContent = '';
-
-      const startStr = startEl.value;
-      const endStr = endEl.value;
-      const days = calculateDays(startStr, endStr);
-
-      if (days === null) {
-        badgeEl.textContent = '날짜 선택 필요';
-        errorEl.textContent = '대여 시작일과 반납일을 모두 선택해 주세요.';
-        summaryEl.innerHTML = '';
-        return null;
-      }
-
-      if (days < 0) {
-        badgeEl.textContent = '날짜 확인 필요';
-        errorEl.textContent = '반납일은 대여 시작일보다 빠를 수 없습니다.';
-        summaryEl.innerHTML = '';
-        return null;
-      }
-
-      errorEl.textContent = '';
-      badgeEl.textContent = days + '일 대여';
-
-      const rentalFee = item.dailyPrice * days;
-      const total = rentalFee + item.deposit;
-
-      summaryEl.innerHTML =
-        '대여료(' + days + '일): <strong>' + formatWon(rentalFee) + '</strong>' +
-        ' + 보증금: <strong>' + formatWon(item.deposit) + '</strong>' +
-        ' = <strong>총 ' + formatWon(total) + '</strong>';
-
-      return { item, startStr, endStr, days, total };
-    };
-
-    // 대여 신청 시 Firestore(또는 기본 예시 상태)에 인계·인수 확인 데이터 생성
-    window.applyRental = async function (itemId) {
-      const info = window.updateRental(itemId);
-      const errorEl = document.getElementById('error-' + itemId);
-      const statusEl = document.getElementById('status-' + itemId);
-
-      if (!info) {
-        statusEl.textContent = '';
-        return;
-      }
-
-      const checkboxes = Array.from(document.querySelectorAll('.check-' + itemId));
-      const checkedCount = checkboxes.filter(function (cb) {
-        return cb.checked;
-      }).length;
-
-      if (checkedCount < checkboxes.length) {
-        statusEl.textContent = '';
-        errorEl.textContent =
-          '체크리스트 항목을 모두 체크해야 대여 신청이 가능합니다. (' +
-          checkedCount + '/' + checkboxes.length + '개 확인됨)';
-        return;
-      }
-
-      const receiverInput = document.getElementById('receiver-' + itemId);
-      const receiverName = (receiverInput ? receiverInput.value.trim() : '') || '이웃 인수자';
-
-      const handoverPayload = {
-        receiverName: receiverName,
-        startStr: info.startStr,
-        endStr: info.endStr,
-        days: info.days,
-        total: info.total,
-        giverConfirmed: false,
-        giverAt: '',
-        receiverConfirmed: false,
-        receiverAt: ''
-      };
-
-      errorEl.textContent = '';
-
-      if (info.item.isCustom) {
-        try {
-          await updateDoc(doc(db, 'rental_items', itemId), {
-            handover: handoverPayload
-          });
-        } catch (err) {
-          errorEl.textContent = '대여 신청 저장 중 오류가 발생했습니다.';
-          console.error(err);
-        }
-      } else {
-        localHandoverState[itemId] = handoverPayload;
-        info.item.handover = handoverPayload;
-        window.renderItems();
-      }
-    };
-
-    initRegionDropdowns();
-
-    const q = query(itemsCollection, orderBy('createdAt', 'desc'));
-    onSnapshot(q, function (snapshot) {
-      const cloudItems = snapshot.docs.map(function (docSnap) {
-        const data = docSnap.data();
-        return {
-          id: docSnap.id,
-          category: data.category,
-          categoryLabel: data.categoryLabel || getCategoryLabel(data.category),
-          sido: data.sido || '광주광역시',
-          sigungu: data.sigungu || '광산구',
-          dong: data.dong || data.detailPlace || '',
-          owner: data.owner || '이웃 대여자',
-          title: data.title,
-          dailyPrice: data.dailyPrice,
-          deposit: data.deposit,
-          components: data.components,
-          photoData: data.photoData || '',
-          handover: data.handover || null,
-          isCustom: true
-        };
-      });
-
-      const mergedDefaults = defaultItems.map(d => ({
-        ...d,
-        handover: localHandoverState[d.id] || null
-      }));
-
-      items = [...cloudItems, ...mergedDefaults];
-      window.renderItems();
-    }, function (error) {
-      console.error('Firestore 구독 오류:', error);
-      items = [...defaultItems];
-      window.renderItems();
-    });
-  </script>
-</body>
-</html>
+      <p class="register-desc" id="form-subdesc">시/도 → 시/군/구 → 읍/면/동 단위와 물품 설명·

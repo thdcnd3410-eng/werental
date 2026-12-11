@@ -3,236 +3,173 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>위렌트 (WeRent) · 우리동네 취미 대여소</title>
+  <title>위렌트 (WeRent) - 우리 동네 이웃 간 물품 대여</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 14px 14px 112px 14px;
-      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", sans-serif;
-      background-color: #eef3f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background-color: #f3f4f6;
       color: #111827;
-    }
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
+      padding-bottom: 84px;
+      overflow-x: hidden;
     }
 
-    /* 상단 연한 파랑 타이틀 + 대여금지품목 배너 */
-    .header {
-      background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
-      border: 1px solid #bfdbfe;
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.06);
+    /* 모바일 입력 시 화면 자동 확대 및 과도한 늘어남 방지 */
+    input, select, textarea {
+      font-size: 16px !important;
+      font-family: inherit;
+    }
+    textarea {
+      max-height: 160px;
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      padding: 14px 16px 16px;
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
     }
     .header-top {
       display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 6px;
-    }
-    .brand-mark {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #2563eb, #0284c7);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      letter-spacing: 0.4px;
-    }
-    .header h1 {
-      margin: 0;
-      font-size: 22px;
-      color: #0f172a;
-    }
-    .header p {
-      margin: 0;
-      font-size: 13px;
-      color: #334155;
-    }
-    .prohibited-under-title {
-      margin-top: 12px;
-      background-color: #fffbeb;
-      border: 1px solid #fde68a;
-      border-left: 4px solid #d97706;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
-      line-height: 1.5;
-      color: #78350f;
-    }
-    .prohibited-under-title strong {
-      color: #92400e;
-    }
-
-    /* 상단 간편 상태바 */
-    .top-status-bar {
-      display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      font-size: 13px;
-      color: #1e293b;
     }
-    .toggle-form-btn {
-      background-color: #2563eb;
-      color: #ffffff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
-    }
-    .toggle-form-btn:hover { background-color: #1d4ed8; }
-
-    /* 화면 전환 섹션 공통 */
-    .page-view {
-      display: none;
-    }
-    .page-view.active {
-      display: block;
-    }
-
-    .page-card {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-    .page-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      border-bottom: 1px solid #dbeafe;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-    }
-    .page-top-bar h2 {
+    .app-header h1 {
       margin: 0;
-      font-size: 18px;
-      color: #0f172a;
+      font-size: 20px;
+      font-weight: 700;
     }
-    .back-home-btn {
-      background-color: #eff6ff;
-      border: 1px solid #bfdbfe;
+    .header-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      opacity: 0.92;
+    }
+    .open-reg-btn {
+      background-color: #ffffff;
       color: #1d4ed8;
+      border: none;
       border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .back-home-btn:hover { background-color: #dbeafe; }
-
-    /* 지역 + 키워드 + 대여가능 + 카테고리 필터 패널 */
-    .filter-panel {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .region-filter-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1.2fr;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .search-filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .search-filter-row input {
-      flex: 1;
-      min-width: 180px;
-    }
-    .available-toggle-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: bold;
-      color: #1e3a8a;
-      background-color: #eff6ff;
-      border: 1px solid #bfdbfe;
       padding: 8px 12px;
-      border-radius: 8px;
+      font-size: 13px !important;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
-    .available-toggle-label input {
-      width: auto;
+
+    .auth-strip {
+      margin-top: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .auth-strip-btn {
+      background-color: #ffffff;
+      color: #1e3a8a;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 12px !important;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 12px auto 0;
+      padding: 0 12px;
+    }
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+
+    /* 컴팩트 필터 카드 (모바일 2~3줄로 축소) */
+    .filter-card {
+      background-color: #ffffff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      margin-bottom: 10px;
+    }
+    .region-compact-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .region-compact-row select,
+    .region-compact-row input {
+      width: 100%;
+      padding: 7px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background-color: #ffffff;
+      min-width: 0;
+    }
+    .search-compact-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .search-compact-row input {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      min-width: 0;
+    }
+    .avail-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 7px 8px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .avail-check-label input {
+      width: 15px;
+      height: 15px;
       margin: 0;
     }
-    .region-3step-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1.2fr;
-      gap: 8px;
-    }
-    select,
-    input[type="text"],
-    input[type="password"],
-    input[type="tel"],
-    input[type="number"],
-    textarea {
-      width: 100%;
-      padding: 9px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 13px;
-      background-color: #ffffff;
-      color: #111827;
-      font-family: inherit;
-    }
-    select:focus,
-    input:focus,
-    textarea:focus {
-      outline: none;
-      border-color: #3b82f6;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
-    }
-    textarea {
-      min-height: 86px;
-      resize: vertical;
-    }
-    .filter-bar {
+
+    .category-bar {
       display: flex;
-      flex-wrap: wrap;
       gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
     }
+    .category-bar::-webkit-scrollbar { display: none; }
     .filter-btn {
-      border: 1px solid #cbd5e1;
+      padding: 6px 11px;
+      border: 1px solid #d1d5db;
       background-color: #ffffff;
-      color: #334155;
-      padding: 6px 12px;
+      color: #374151;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: bold;
+      font-size: 12px !important;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.12s ease;
-    }
-    .filter-btn:hover {
-      background-color: #eff6ff;
-      border-color: #93c5fd;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .filter-btn.active {
       background-color: #2563eb;
@@ -240,58 +177,51 @@
       border-color: #2563eb;
     }
 
-    /* 물품 등록 / 수정 / 구해요 제안 폼 */
+    /* 물품 등록/수정 폼 */
     .register-card {
       display: none;
-      background-color: #eff6ff;
-      border: 1px solid #93c5fd;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+      background-color: #ffffff;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      margin-bottom: 12px;
+      border: 2px solid #2563eb;
     }
     .register-card.open { display: block; }
-    .register-card.edit-mode {
-      border-color: #f59e0b;
-      background-color: #fffbeb;
-    }
-    .register-card.offer-mode {
-      border-color: #10b981;
-      background-color: #ecfdf5;
-    }
+    .register-card.edit-mode { border-color: #059669; }
+    .register-card.offer-mode { border-color: #7c3aed; }
     .register-card h2 {
-      margin: 0 0 4px 0;
-      font-size: 17px;
-      color: #0f172a;
-    }
-    .register-desc {
-      margin: 0 0 12px 0;
-      font-size: 12px;
-      color: #475569;
-    }
-    .offer-banner {
-      background-color: #dbeafe;
-      border: 1px solid #93c5fd;
+      margin: 0 0 10px;
+      font-size: 16px;
       color: #1e3a8a;
-      padding: 10px 12px;
+    }
+    .register-card.edit-mode h2 { color: #065f46; }
+    .register-card.offer-mode h2 { color: #5b21b6; }
+
+    .offer-banner {
+      display: none;
+      background-color: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      color: #4c1d95;
       border-radius: 8px;
-      font-size: 13px;
-      margin-bottom: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 10px;
     }
     .prohibited-warn-box {
       display: none;
-      margin-top: 10px;
       background-color: #fef2f2;
       border: 1px solid #fca5a5;
-      border-left: 4px solid #dc2626;
       color: #991b1b;
-      padding: 10px 12px;
       border-radius: 8px;
+      padding: 8px 10px;
       font-size: 12px;
-      line-height: 1.5;
+      margin-top: 8px;
     }
+
     .form-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
     .form-group {
@@ -299,42 +229,52 @@
       flex-direction: column;
       gap: 4px;
     }
+    .form-group.full { grid-column: 1 / -1; }
     .form-group label {
       font-size: 12px;
-      font-weight: bold;
-      color: #334155;
+      font-weight: 700;
+      color: #374151;
     }
-    .form-group.full {
-      grid-column: 1 / -1;
-    }
-    .photo-upload-box {
-      background-color: #ffffff;
-      border: 1px dashed #93c5fd;
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
       border-radius: 8px;
-      padding: 10px;
+      background-color: #ffffff;
+    }
+
+    .photo-upload-box {
+      border: 1px dashed #9ca3af;
+      border-radius: 8px;
+      padding: 8px;
+      background-color: #f9fafb;
     }
     .photo-preview-wrap {
       display: none;
       margin-top: 8px;
+      text-align: center;
     }
     .photo-preview-wrap img {
-      max-width: 180px;
-      max-height: 140px;
+      max-width: 100%;
+      max-height: 180px;
       border-radius: 8px;
-      border: 1px solid #e2e8f0;
-      display: block;
+      object-fit: cover;
+      border: 1px solid #e5e7eb;
     }
     .remove-photo-btn {
       margin-top: 6px;
-      background: #fef2f2;
-      border: 1px solid #fca5a5;
-      color: #dc2626;
-      font-size: 11px;
-      font-weight: bold;
-      padding: 4px 8px;
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: none;
       border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px !important;
+      font-weight: 700;
       cursor: pointer;
     }
+
     .form-actions {
       display: flex;
       gap: 8px;
@@ -345,606 +285,481 @@
       background-color: #2563eb;
       color: #ffffff;
       border: none;
-      padding: 11px 14px;
       border-radius: 8px;
-      font-size: 14px;
-      font-weight: bold;
+      padding: 10px;
+      font-size: 14px !important;
+      font-weight: 700;
       cursor: pointer;
     }
-    .submit-item-btn:hover { background-color: #1d4ed8; }
+    .register-card.edit-mode .submit-item-btn { background-color: #059669; }
+    .register-card.offer-mode .submit-item-btn { background-color: #7c3aed; }
     .cancel-item-btn {
-      background-color: #e2e8f0;
-      color: #334155;
+      background-color: #e5e7eb;
+      color: #374151;
       border: none;
-      padding: 11px 14px;
       border-radius: 8px;
-      font-size: 13px;
-      font-weight: bold;
+      padding: 10px 14px;
+      font-size: 14px !important;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    /* 피드 목록 */
     .feed-count-bar {
       font-size: 12px;
-      color: #334155;
-      font-weight: 600;
+      color: #4b5563;
       margin-bottom: 8px;
-      padding: 0 2px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
+      padding: 0 2px;
     }
     .feed-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
+
+    /* 물품 피드 카드 */
     .feed-card {
-      background-color: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
+      background-color: #ffffff;
+      border-radius: 12px;
       padding: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
       display: flex;
       gap: 12px;
       cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+      border: 1px solid transparent;
     }
-    .feed-card:hover {
-      background-color: #eff6ff;
-      border-color: #93c5fd;
-      transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.08);
-    }
+    .feed-card:hover { border-color: #93c5fd; }
     .feed-thumb {
-      width: 104px;
-      height: 104px;
+      width: 88px;
+      height: 88px;
       border-radius: 10px;
-      overflow: hidden;
-      background: linear-gradient(135deg, #dbeafe, #e0f2fe);
-      flex-shrink: 0;
+      background-color: #eff6ff;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 32px;
+      flex-shrink: 0;
+      overflow: hidden;
     }
     .feed-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
     }
-    .feed-body { flex: 1; min-width: 0; }
+    .feed-body {
+      flex: 1;
+      min-width: 0;
+    }
     .feed-meta-top {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 6px;
       margin-bottom: 4px;
     }
     .feed-meta-left {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-width: 0;
     }
+
+    /* 상태 뱃지 (거래대기 / 거래중 / 거래완료) */
     .badge {
       display: inline-block;
-      font-size: 11px;
-      font-weight: bold;
-      padding: 2px 8px;
-      border-radius: 999px;
       background-color: #dbeafe;
       color: #1e40af;
-    }
-    .badge.custom { background-color: #d1fae5; color: #065f46; }
-    .badge.pending { background-color: #fef3c7; color: #92400e; }
-    .badge.trading { background-color: #ffedd5; color: #c2410c; }
-    .badge.done { background-color: #e0e7ff; color: #3730a3; }
-    .feed-region { font-size: 12px; color: #475569; }
-    .wish-btn {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 999px;
-      padding: 3px 9px;
       font-size: 11px;
-      font-weight: bold;
-      color: #475569;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.custom { background-color: #dcfce7; color: #166534; }
+    .badge.pending { background-color: #fef3c7; color: #92400e; }
+    .badge.trading { background-color: #e0e7ff; color: #3730a3; }
+    .badge.done { background-color: #d1fae5; color: #065f46; }
+
+    .feed-region {
+      font-size: 11px;
+      color: #6b7280;
+      white-space: nowrap;
+    }
+    .wish-btn {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px !important;
+      font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .wish-btn.active {
-      background: #fff1f2;
-      border-color: #fda4af;
-      color: #e11d48;
+      background: #e11d48;
+      color: #ffffff;
+      border-color: #e11d48;
     }
+
     .feed-title {
-      margin: 0 0 5px 0;
-      font-size: 16px;
-      color: #0f172a;
+      margin: 0 0 4px;
+      font-size: 15px;
       font-weight: 700;
+      color: #111827;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .feed-price-row {
       font-size: 14px;
-      font-weight: bold;
+      font-weight: 700;
       color: #1d4ed8;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
-    .deposit { font-size: 13px; color: #475569; font-weight: normal; }
+    .feed-price-row .deposit {
+      font-size: 12px;
+      font-weight: 500;
+      color: #4b5563;
+    }
     .feed-sub-info {
       font-size: 12px;
-      color: #64748b;
+      color: #6b7280;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* 둘러보기(대여요청/후기/인기물품 통합) 탭 */
-    .hub-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .hub-tab-btn {
-      padding: 10px 8px;
-      border-radius: 9px;
-      border: 1px solid #cbd5e1;
+    /* 서브 페이지 카드 */
+    .page-card {
       background-color: #ffffff;
-      color: #334155;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .hub-tab-btn.active {
-      background-color: #2563eb;
-      color: #ffffff;
-      border-color: #2563eb;
-    }
-    .hub-list-card {
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 12px;
-      background-color: #ffffff;
-      margin-bottom: 10px;
-    }
-    .hub-list-card:last-child { margin-bottom: 0; }
-
-    /* 상세 모달(물품 상세/대여신청용) */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background-color: rgba(15, 23, 42, 0.52);
-      z-index: 1000;
-      padding: 16px;
-      overflow-y: auto;
-    }
-    .modal-backdrop.open {
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-    }
-    .modal-panel {
-      width: 100%;
-      max-width: 680px;
-      background-color: #f8fafc;
-      border-radius: 16px;
-      padding: 18px;
-      margin: 24px auto 84px auto;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      border-bottom: 1px solid #dbeafe;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-    }
-    .modal-header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .report-btn {
-      background-color: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .modal-close-btn {
-      background-color: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    /* 회원 탭 / 계정 찾기 / 개인정보 동의 */
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .auth-tab-btn {
-      padding: 9px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background-color: #ffffff;
-      color: #334155;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .auth-tab-btn.active {
-      background-color: #2563eb;
-      color: #ffffff;
-      border-color: #2563eb;
-    }
-    .find-account-links {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px dashed #cbd5e1;
-    }
-    .find-link-btn {
-      background: none;
-      border: none;
-      color: #2563eb;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-      padding: 2px 4px;
-      text-decoration: underline;
-    }
-    .find-result-box {
-      background-color: #ecfdf5;
-      border: 1px solid #6ee7b7;
-      color: #065f46;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 13px;
-      margin-top: 8px;
-      line-height: 1.5;
-    }
-    .privacy-box {
-      background-color: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 12px;
-      color: #1e3a8a;
-      line-height: 1.5;
-      margin-top: 10px;
-    }
-    .privacy-agree-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      margin-top: 8px;
-      font-size: 12px;
-      font-weight: bold;
-      color: #0f172a;
-      cursor: pointer;
-    }
-    .privacy-agree-row input {
-      width: auto;
-      margin-top: 2px;
-    }
-
-    /* 마이페이지 */
-    .mypage-section {
-      border: 1px solid #cbd5e1;
       border-radius: 12px;
       padding: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
       margin-bottom: 12px;
-      background-color: #ffffff;
     }
-    .mypage-section h3 {
-      margin: 0 0 10px 0;
-      font-size: 15px;
-      color: #0f172a;
-    }
-    .my-item-row {
-      background-color: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+    .page-top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-size: 13px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e5e7eb;
     }
-    .my-item-row:last-child { margin-bottom: 0; }
-    .link-open-btn {
-      background-color: #dbeafe;
-      color: #1e40af;
-      border: 1px solid #93c5fd;
+    .page-top-bar h2 {
+      margin: 0;
+      font-size: 16px;
+      color: #111827;
+    }
+    .back-home-btn {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
       padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: bold;
+      font-size: 12px !important;
+      font-weight: 700;
       cursor: pointer;
-      flex-shrink: 0;
+      white-space: nowrap;
     }
 
-    /* 지역별 카페게시판 + 대화방 */
+    /* 커뮤니티 게시판 */
     .comm-region-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-      background-color: #eff6ff;
-      border: 1px solid #bfdbfe;
-      padding: 10px 12px;
-      border-radius: 10px;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .comm-region-bar select {
+      width: 100%;
+      padding: 7px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background-color: #f8fafc;
     }
     .cafe-sub-bar {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
     }
     .prefix-tabs {
       display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      max-width: 100%;
     }
     .prefix-tab-btn {
+      border: 1px solid #cbd5e1;
       background-color: #ffffff;
       color: #334155;
-      border: 1px solid #cbd5e1;
+      border-radius: 999px;
       padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: bold;
+      font-size: 12px !important;
+      font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
     .prefix-tab-btn.active {
-      background-color: #2563eb;
+      background-color: #1e3a8a;
       color: #ffffff;
-      border-color: #2563eb;
+      border-color: #1e3a8a;
     }
     .board-write-btn {
-      background-color: #0284c7;
+      background-color: #1e3a8a;
       color: #ffffff;
       border: none;
-      padding: 7px 14px;
-      border-radius: 7px;
-      font-size: 13px;
-      font-weight: bold;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px !important;
+      font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .board-write-btn:hover { background-color: #0369a1; }
     .board-write-box {
       display: none;
-      background-color: #eff6ff;
-      border: 1px solid #93c5fd;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
     .board-write-box.open { display: block; }
 
     .cafe-table-wrap {
-      border-top: 2px solid #2563eb;
+      width: 100%;
+      overflow-x: auto;
+      border-top: 2px solid #1e3a8a;
       border-bottom: 1px solid #cbd5e1;
-      background-color: #ffffff;
-      border-radius: 8px;
-      overflow: hidden;
     }
     .cafe-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 12px;
     }
-    .cafe-table thead th {
-      background-color: #eff6ff;
-      color: #1e3a8a;
-      font-weight: bold;
-      padding: 9px 8px;
-      border-bottom: 1px solid #bfdbfe;
-      text-align: center;
+    .cafe-table th {
+      background-color: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      padding: 8px 5px;
+      border-bottom: 1px solid #cbd5e1;
       white-space: nowrap;
     }
-    .cafe-table tbody tr {
-      border-bottom: 1px solid #f1f5f9;
-      cursor: pointer;
+    .cafe-table td {
+      padding: 9px 5px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #1e293b;
+      vertical-align: middle;
     }
-    .cafe-table tbody tr:hover { background-color: #eff6ff; }
-    .cafe-table td { padding: 10px 8px; vertical-align: middle; }
-    .col-prefix { width: 74px; text-align: center; white-space: nowrap; }
+    .cafe-table tbody tr { cursor: pointer; }
+    .cafe-table tbody tr:hover { background-color: #f8fafc; }
+    .col-prefix { width: 64px; text-align: center; white-space: nowrap; }
+    .col-author { width: 76px; text-align: center; white-space: nowrap; }
+    .col-date { width: 72px; text-align: center; color: #64748b; font-size: 11px; white-space: nowrap; }
+    .col-views { width: 42px; text-align: center; color: #64748b; font-size: 11px; white-space: nowrap; }
+
     .prefix-pill {
       display: inline-block;
-      font-size: 11px;
-      font-weight: bold;
-      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
       border-radius: 4px;
       background-color: #e2e8f0;
       color: #334155;
     }
-    .prefix-pill.want { background-color: #fee2e2; color: #b91c1c; }
-    .prefix-pill.review { background-color: #dbeafe; color: #1d4ed8; }
-    .prefix-pill.news { background-color: #d1fae5; color: #047857; }
-    .cafe-cmt-count { color: #2563eb; font-weight: bold; font-size: 12px; margin-left: 4px; }
-    .cafe-photo-icon { font-size: 12px; margin-left: 4px; }
-    .col-author {
-      width: 115px;
-      text-align: center;
-      color: #475569;
-      font-size: 12px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 115px;
-    }
-    .col-date { width: 82px; text-align: center; color: #64748b; font-size: 12px; white-space: nowrap; }
-    .col-views { width: 52px; text-align: center; color: #64748b; font-size: 12px; white-space: nowrap; }
+    .prefix-pill.want { background-color: #fef3c7; color: #92400e; }
+    .prefix-pill.review { background-color: #dcfce7; color: #166534; }
+    .prefix-pill.news { background-color: #dbeafe; color: #1e40af; }
+    .cafe-cmt-count { color: #dc2626; font-weight: 700; margin-left: 4px; font-size: 11px; }
+    .cafe-photo-icon { margin-left: 3px; font-size: 11px; }
 
-    /* 검색창 위 페이지네이션 바 (10개 초과 시 노출) */
     .cafe-pagination {
       display: flex;
       justify-content: center;
       align-items: center;
-      flex-wrap: wrap;
       gap: 4px;
-      margin-top: 14px;
+      margin-top: 10px;
+      flex-wrap: wrap;
     }
     .page-btn {
-      min-width: 32px;
-      height: 32px;
-      padding: 0 8px;
-      border-radius: 6px;
       border: 1px solid #cbd5e1;
       background-color: #ffffff;
       color: #334155;
-      font-size: 12px;
-      font-weight: bold;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px !important;
+      font-weight: 700;
       cursor: pointer;
     }
     .page-btn.active {
-      background-color: #2563eb;
+      background-color: #1e3a8a;
       color: #ffffff;
-      border-color: #2563eb;
+      border-color: #1e3a8a;
     }
-    .page-btn:disabled { opacity: 0.45; cursor: default; }
+    .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .cafe-search-bar {
       display: flex;
       justify-content: center;
       gap: 6px;
       margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
     }
-    .cafe-search-bar input { width: 240px; max-width: 70%; }
+    .cafe-search-bar input {
+      flex: 1;
+      max-width: 260px;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
     .cafe-search-bar button {
-      background-color: #2563eb;
+      background-color: #334155;
       color: #ffffff;
       border: none;
-      padding: 0 14px;
       border-radius: 6px;
-      font-size: 12px;
-      font-weight: bold;
+      padding: 7px 12px;
+      font-size: 12px !important;
+      font-weight: 700;
       cursor: pointer;
     }
 
     .board-detail-view {
-      background-color: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
-      padding: 16px;
+      padding: 12px;
+      background-color: #ffffff;
     }
     .board-detail-header {
       border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
     }
-    .board-detail-content {
-      padding: 8px 2px 16px 2px;
-      font-size: 14px;
-      line-height: 1.65;
-      color: #1e293b;
-      white-space: pre-line;
-    }
-    .board-detail-photo {
-      margin-bottom: 14px;
-      border-radius: 8px;
-      overflow: hidden;
-      border: 1px solid #e2e8f0;
-    }
+    .board-detail-photo { margin-bottom: 10px; }
     .board-detail-photo img {
       max-width: 100%;
-      max-height: 360px;
-      display: block;
+      max-height: 260px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid #e2e8f0;
+    }
+    .board-detail-content {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #1e293b;
+      white-space: pre-line;
+      margin-bottom: 12px;
     }
     .offer-proposal-box {
       background-color: #eff6ff;
-      border: 1px solid #93c5fd;
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .offer-proposal-btn {
       background-color: #2563eb;
       color: #ffffff;
       border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: bold;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px !important;
+      font-weight: 700;
       cursor: pointer;
     }
     .comment-box-wrap {
       background-color: #f8fafc;
       border-top: 1px solid #e2e8f0;
-      padding: 12px;
-      border-radius: 8px;
+      padding-top: 10px;
     }
     .comment-list {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .comment-item {
       background-color: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
+      padding: 7px 9px;
+      font-size: 12px;
     }
     .comment-item-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
-      color: #475569;
+      color: #64748b;
+      font-size: 11px;
       margin-bottom: 3px;
+    }
+
+    /* 둘러보기 허브 */
+    .hub-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .hub-tab-btn {
+      flex: 1;
+      padding: 8px 6px;
+      border: 1px solid #cbd5e1;
+      background-color: #f8fafc;
+      color: #334155;
+      border-radius: 8px;
+      font-size: 12px !important;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hub-tab-btn.active {
+      background-color: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+    .hub-list-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background-color: #ffffff;
     }
 
     /* 채팅방 */
     .chat-messages-box {
-      height: 320px;
+      height: 280px;
       overflow-y: auto;
-      background-color: #eff6ff;
-      border: 1px solid #bfdbfe;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
       border-radius: 10px;
-      padding: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .chat-bubble {
-      background-color: #ffffff;
-      border: 1px solid #dbeafe;
+      max-width: 82%;
+      padding: 8px 10px;
       border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 13px;
-      line-height: 1.45;
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
     }
     .chat-bubble.mine {
+      align-self: flex-end;
       background-color: #dbeafe;
       border-color: #93c5fd;
     }
@@ -953,319 +768,539 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 4px;
-      font-size: 12px;
+      font-size: 11px;
+      color: #475569;
+      margin-bottom: 3px;
     }
     .chat-del-btn {
       background: none;
       border: none;
       color: #dc2626;
-      font-size: 11px;
+      font-size: 11px !important;
+      font-weight: 700;
       cursor: pointer;
-      padding: 0 4px;
+      padding: 0 2px;
     }
     .chat-input-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
+    }
+    .chat-input-row input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      min-width: 0;
     }
     .chat-send-btn {
       background-color: #2563eb;
       color: #ffffff;
       border: none;
-      padding: 0 16px;
       border-radius: 8px;
-      font-size: 13px;
-      font-weight: bold;
+      padding: 8px 14px;
+      font-size: 13px !important;
+      font-weight: 700;
       cursor: pointer;
-      flex-shrink: 0;
+      white-space: nowrap;
     }
-    .chat-send-btn:hover { background-color: #1d4ed8; }
 
-    /* 물품 상세 모달 내부 */
-    .detail-photo-box {
-      width: 100%;
-      margin-bottom: 14px;
-      border-radius: 10px;
-      overflow: hidden;
-      background-color: #dbeafe;
-      border: 1px solid #bfdbfe;
+    /* 내 정보 / 로그인 */
+    .auth-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
     }
+    .auth-tab-btn {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #d1d5db;
+      background-color: #f9fafb;
+      color: #374151;
+      border-radius: 8px;
+      font-size: 13px !important;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .auth-tab-btn.active {
+      background-color: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+    .region-3step-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .privacy-box {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 10px;
+      font-size: 11px;
+      color: #334155;
+      line-height: 1.5;
+    }
+    .privacy-agree-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+    }
+    .find-account-links {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    .find-link-btn {
+      background: none;
+      border: none;
+      color: #2563eb;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      font-size: 12px !important;
+    }
+    .find-result-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+      color: #1e3a8a;
+    }
+    .mypage-section {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background-color: #fafafa;
+    }
+    .mypage-section h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: #111827;
+    }
+    .my-item-row {
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .link-open-btn {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px !important;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* 모달 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(17, 24, 39, 0.55);
+      z-index: 1000;
+      padding: 14px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background-color: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .modal-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .report-btn {
+      background-color: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px !important;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-close-btn {
+      background-color: #f3f4f6;
+      color: #374151;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px !important;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .detail-photo-box { margin-bottom: 12px; }
     .detail-photo-box img {
       width: 100%;
-      max-height: 340px;
+      max-height: 260px;
       object-fit: cover;
-      display: block;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
     }
     .detail-title-row {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
     }
     .detail-title {
-      margin: 0;
-      font-size: 20px;
-      line-height: 1.3;
-      color: #0f172a;
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 700;
     }
-    .owner-actions { display: flex; align-items: center; gap: 6px; }
+    .owner-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .edit-btn {
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-      color: #b45309;
-      font-size: 12px;
-      font-weight: bold;
-      padding: 4px 10px;
+      background-color: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
       border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px !important;
+      font-weight: 700;
       cursor: pointer;
     }
     .delete-btn {
-      background: #fef2f2;
-      border: 1px solid #fca5a5;
-      color: #dc2626;
-      font-size: 12px;
-      font-weight: bold;
-      padding: 4px 10px;
+      background-color: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
       border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px !important;
+      font-weight: 700;
       cursor: pointer;
     }
     .price {
-      font-size: 17px;
-      font-weight: bold;
+      font-size: 16px;
+      font-weight: 700;
       color: #1d4ed8;
-      margin: 10px 0 6px 0;
+      margin-bottom: 4px;
     }
-    .booked-notice-box {
-      margin-top: 8px;
-      background-color: #fef3c7;
-      border: 1px solid #fcd34d;
-      color: #92400e;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: bold;
+    .price .deposit {
+      font-size: 13px;
+      color: #4b5563;
+      font-weight: 500;
+    }
+    .components-text {
+      font-size: 13px;
+      color: #374151;
+      margin: 8px 0;
     }
     .desc-box {
-      background-color: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
-      font-size: 14px;
-      color: #334155;
-      line-height: 1.55;
+      background-color: #f9fafb;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #374151;
+      margin-bottom: 12px;
       white-space: pre-line;
     }
-    .components-text { font-size: 13px; color: #1e293b; margin: 10px 0 0 0; line-height: 1.5; }
+    .booked-notice-box {
+      background-color: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
     .safety-box {
       background-color: #fffbeb;
-      border: 1px solid #fde68a;
+      border: 1px solid #fcd34d;
       border-radius: 10px;
-      padding: 12px 14px;
-      margin-top: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
     }
-    .checklist { list-style: none; padding: 0; margin: 8px 0; }
-    .checklist li { margin-bottom: 6px; font-size: 13px; color: #374151; }
-    .checklist label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
-    .checklist input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; }
+    .checklist {
+      list-style: none;
+      margin: 6px 0 8px;
+      padding: 0;
+    }
+    .checklist li {
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: #374151;
+    }
+    .checklist label {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .checklist input[type="checkbox"] {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
     .deposit-note {
       font-size: 12px;
-      color: #78350f;
-      background-color: #fef3c7;
-      padding: 8px 10px;
-      border-radius: 8px;
+      font-weight: 700;
+      color: #b45309;
     }
+
     .rental-box {
-      background-color: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 10px;
-      padding: 14px;
-      margin-top: 12px;
+      border-top: 1px solid #e5e7eb;
+      padding-top: 12px;
     }
-    .date-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
-    input[type="date"] {
-      padding: 7px 10px;
+    .date-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .date-row input[type="date"] {
+      padding: 6px 8px;
+      border: 1px solid #d1d5db;
       border-radius: 8px;
-      border: 1px solid #93c5fd;
-      font-size: 13px;
-      background-color: #ffffff;
     }
     .days-badge {
-      background-color: #dbeafe;
-      color: #1e40af;
-      font-weight: bold;
+      background-color: #eff6ff;
+      color: #1d4ed8;
       font-size: 12px;
-      padding: 5px 10px;
-      border-radius: 999px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
     }
     .apply-btn {
       width: 100%;
       background-color: #2563eb;
       color: #ffffff;
       border: none;
-      padding: 11px 16px;
       border-radius: 8px;
-      font-size: 14px;
-      font-weight: bold;
+      padding: 10px;
+      font-size: 14px !important;
+      font-weight: 700;
       cursor: pointer;
     }
-    .apply-btn:hover { background-color: #1d4ed8; }
-    .error-msg { font-size: 12px; color: #dc2626; font-weight: bold; }
-    .status-msg { margin-top: 8px; font-size: 13px; font-weight: bold; color: #059669; }
+    .error-msg {
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .status-msg {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #047857;
+    }
+
     .handover-box {
       margin-top: 12px;
-      background-color: #ecfdf5;
+      background-color: #f0fdf4;
       border: 1px solid #86efac;
       border-radius: 10px;
-      padding: 14px;
+      padding: 10px 12px;
     }
-    .handover-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .handover-title { font-size: 14px; font-weight: bold; color: #065f46; }
+    .handover-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .handover-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #14532d;
+    }
     .handover-status-pill {
-      font-size: 12px;
-      font-weight: bold;
-      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
       border-radius: 999px;
       background-color: #fef3c7;
       color: #92400e;
     }
-    .handover-status-pill.complete { background-color: #16a34a; color: #ffffff; }
-    .handover-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .handover-status-pill.complete {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+    .handover-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
     .handover-role-btn {
-      padding: 10px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
       border: 1px solid #16a34a;
       background-color: #ffffff;
       color: #15803d;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px !important;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .handover-role-btn.confirmed { background-color: #16a34a; color: #ffffff; }
+    .handover-role-btn.confirmed {
+      background-color: #16a34a;
+      color: #ffffff;
+    }
     .return-confirm-btn {
       width: 100%;
       margin-top: 8px;
-      padding: 10px;
+      border: 1px solid #0284c7;
+      background-color: #ffffff;
+      color: #0369a1;
       border-radius: 8px;
-      font-size: 13px;
-      font-weight: bold;
+      padding: 8px;
+      font-size: 12px !important;
+      font-weight: 700;
       cursor: pointer;
-      border: 1px solid #2563eb;
-      background-color: #eff6ff;
-      color: #1d4ed8;
     }
     .return-confirm-btn.confirmed {
-      background-color: #2563eb;
+      background-color: #0284c7;
       color: #ffffff;
     }
     .write-review-after-return-btn {
       width: 100%;
       margin-top: 8px;
-      padding: 10px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: bold;
-      cursor: pointer;
       border: none;
-      background-color: #0284c7;
+      background-color: #7c3aed;
       color: #ffffff;
+      border-radius: 8px;
+      padding: 9px;
+      font-size: 12px !important;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .write-review-after-return-btn:hover { background-color: #0369a1; }
     .reset-handover-btn {
       margin-top: 8px;
       background: none;
       border: none;
-      color: #64748b;
-      font-size: 11px;
+      color: #6b7280;
+      font-size: 11px !important;
       text-decoration: underline;
       cursor: pointer;
       padding: 0;
     }
 
-    /* 푸터 */
     .footer-notice {
-      background-color: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 16px;
-      margin-top: 16px;
-      color: #475569;
-      font-size: 13px;
-      line-height: 1.6;
+      max-width: 960px;
+      margin: 16px auto 0;
+      padding: 0 12px 12px;
+      text-align: center;
     }
     .policy-link-btn {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: bold;
+      background: none;
+      border: none;
+      color: #374151;
+      font-size: 12px !important;
+      font-weight: 700;
+      text-decoration: underline;
       cursor: pointer;
-      margin: 8px 0;
+      margin-bottom: 6px;
     }
     .disclaimer-box {
-      background-color: #e2e8f0;
-      border-left: 4px solid #3b82f6;
+      background-color: #e5e7eb;
+      color: #374151;
+      border-radius: 10px;
       padding: 10px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      color: #334155;
+      font-size: 11px;
+      line-height: 1.5;
+      text-align: left;
     }
 
-    /* 하단 플로팅 캡슐 내비게이션 */
+    /* 하단 고정 플로팅 캡슐 내비게이션 */
     .bottom-nav-wrap {
       position: fixed;
-      left: 50%;
-      bottom: calc(14px + env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      width: calc(100% - 24px);
-      max-width: 680px;
-      z-index: 1500;
-      touch-action: manipulation;
+      left: 0;
+      right: 0;
+      bottom: 10px;
+      display: flex;
+      justify-content: center;
+      padding: 0 12px;
+      z-index: 900;
+      pointer-events: none;
     }
     .bottom-nav {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 540px;
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 999px;
+      padding: 5px 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      padding: 6px;
-      border-radius: 999px;
-      background: rgba(239, 246, 255, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid #bfdbfe;
-      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.16);
+      gap: 2px;
     }
     .bottom-nav-btn {
       position: relative;
+      background: none;
       border: none;
-      background: transparent;
-      padding: 8px 4px;
       border-radius: 999px;
-      cursor: pointer;
+      padding: 6px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      color: #475569;
-      font-size: 11px;
-      font-weight: 600;
-      transition: all 0.15s ease;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
+      gap: 2px;
+      color: #6b7280;
+      font-size: 11px !important;
+      font-weight: 700;
+      cursor: pointer;
     }
     .bottom-nav-btn.active {
-      background: #2563eb;
-      color: #ffffff;
-      font-weight: 700;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+      background-color: #eff6ff;
+      color: #1d4ed8;
     }
     .bottom-nav-icon {
-      position: relative;
-      font-size: 18px;
+      font-size: 16px;
       line-height: 1;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .nav-badge {
       position: absolute;
@@ -1275,7 +1310,7 @@
       height: 16px;
       padding: 0 4px;
       border-radius: 999px;
-      background: #f97316;
+      background-color: #dc2626;
       color: #ffffff;
       font-size: 10px;
       font-weight: 700;
@@ -1284,80 +1319,69 @@
       justify-content: center;
     }
 
-    @media (max-width: 640px) {
-      .region-filter-row,
-      .region-3step-grid,
-      .form-grid,
-      .comm-region-bar,
-      .handover-btn-grid {
-        grid-template-columns: 1fr;
-      }
-      .feed-thumb { width: 88px; height: 88px; }
-      .col-views { display: none; }
-      .col-author { width: 78px; max-width: 78px; }
-      .col-date { width: 66px; }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .feed-thumb { width: 78px; height: 78px; font-size: 28px; }
+      .col-date, .col-views { display: none; }
+      .col-author { width: 64px; }
     }
   </style>
 </head>
 <body>
-  <div class="container" id="top-home-anchor">
-    <div class="header">
+  <header class="app-header">
+    <div class="header-inner">
       <div class="header-top">
-        <span class="brand-mark">WeRent</span>
-        <h1>위렌트 · 우리동네 취미 대여소</h1>
+        <div>
+          <h1>위렌트 (WeRent)</h1>
+          <p class="header-sub">우리 동네 이웃 간 비면허 개인 물품 대여</p>
+        </div>
+        <button type="button" class="open-reg-btn" onclick="openCreateForm()">+ 물품 등록</button>
       </div>
-      <p>이웃과 취미 물건을 가볍게 빌리고 빌려주는 위렌트(WeRent)입니다.</p>
-      <div class="prohibited-under-title">
-        <strong>🚫 대여 금지 품목 안내:</strong> 자동차·이륜차·전동킥보드·드론·무전기 등 면허/등록/인허가 대상 및 의료기기·의약품·화장품·식품·유아용 카시트/유모차 등 위생·안전 제한 품목은 거래가 불가합니다.
+      <div class="auth-strip">
+        <span id="auth-status-text">비회원 둘러보기 중 · 하단 <strong>[내 정보]</strong>에서 로그인/회원가입 가능</span>
+        <button type="button" class="auth-strip-btn" onclick="switchPageView('mypage')">내 정보/로그인</button>
       </div>
     </div>
+  </header>
 
-    <!-- 상단 최소 상태 표시 + 물품 등록 버튼 -->
-    <div class="top-status-bar">
-      <div id="auth-status-text">비회원 둘러보기 중 · 하단 <strong>[내 정보]</strong>에서 로그인/회원가입 가능</div>
-      <button type="button" class="toggle-form-btn" onclick="openCreateForm()">➕ 내 물건 빌려주기</button>
-    </div>
-
+  <div class="container">
     <!-- 1) 홈 화면 뷰 -->
     <section class="page-view active" id="view-home">
-      <div class="filter-panel">
-        <div class="region-filter-row">
+      <section class="filter-card">
+        <div class="region-compact-row">
           <select id="filter-sido" onchange="onFilterSidoChange()">
-            <option value="all">📍 시/도 전체</option>
+            <option value="all">시/도 전체</option>
           </select>
           <select id="filter-sigungu" onchange="renderFeed()">
             <option value="all">시/군/구 전체</option>
           </select>
-          <input type="text" id="filter-dong" placeholder="동 단위 검색 (예: 평동, 수완동)" oninput="renderFeed()" />
+          <input type="text" id="filter-dong" placeholder="동 입력" oninput="renderFeed()" />
         </div>
 
-        <div class="search-filter-row">
-          <input type="text" id="filter-keyword" placeholder="물품명 · 구성품 · 닉네임 키워드 검색 (예: 스위치, 텐트, 릴)" oninput="renderFeed()" />
-          <label class="available-toggle-label">
+        <div class="search-compact-row">
+          <input type="text" id="filter-keyword" placeholder="물품명·구성품 검색" oninput="renderFeed()" />
+          <label class="avail-check-label">
             <input type="checkbox" id="filter-available-only" onchange="renderFeed()" />
-            <span>대여 가능만 보기</span>
+            <span>대여가능만</span>
           </label>
         </div>
 
-        <div class="filter-bar">
-          <button type="button" class="filter-btn active" data-filter="all" onclick="setCategoryFilter('all', this)">전체</button>
-          <button type="button" class="filter-btn" data-filter="console" onclick="setCategoryFilter('console', this)">콘솔 게임기</button>
-          <button type="button" class="filter-btn" data-filter="camping" onclick="setCategoryFilter('camping', this)">캠핑·레저</button>
-          <button type="button" class="filter-btn" data-filter="fishing" onclick="setCategoryFilter('fishing', this)">낚시용품</button>
-          <button type="button" class="filter-btn" data-filter="toy" onclick="setCategoryFilter('toy', this)">장난감</button>
-          <button type="button" class="filter-btn" data-filter="etc" onclick="setCategoryFilter('etc', this)">기타 취미</button>
+        <div class="category-bar">
+          <button type="button" class="filter-btn active" onclick="setCategoryFilter('all', this)">전체</button>
+          <button type="button" class="filter-btn" onclick="setCategoryFilter('console', this)">콘솔 게임기</button>
+          <button type="button" class="filter-btn" onclick="setCategoryFilter('camping', this)">캠핑·레저</button>
+          <button type="button" class="filter-btn" onclick="setCategoryFilter('fishing', this)">낚시용품</button>
+          <button type="button" class="filter-btn" onclick="setCategoryFilter('toy', this)">장난감</button>
+          <button type="button" class="filter-btn" onclick="setCategoryFilter('etc', this)">기타 취미</button>
         </div>
-      </div>
+      </section>
 
-      <!-- 물품 등록 / 수정 / 구해요 제안 폼 -->
       <section class="register-card" id="register-card">
         <h2 id="form-heading">📦 대여 물품 등록하기</h2>
-        <p class="register-desc" id="form-subdesc">시/도 → 시/군/구 → 읍/면/동 단위와 물품 설명·구성품을 입력해 주세요.</p>
-        <div class="offer-banner" id="offer-banner" style="display:none;"></div>
-
+        <div class="offer-banner" id="offer-banner"></div>
         <div class="form-grid">
           <div class="form-group">
-            <label for="reg-category">카테고리</label>
+            <label for="reg-category">카테고리 *</label>
             <select id="reg-category">
               <option value="console">콘솔 게임기</option>
               <option value="camping">캠핑·레저</option>
@@ -1366,48 +1390,40 @@
               <option value="etc">기타 취미</option>
             </select>
           </div>
-
           <div class="form-group">
             <label for="reg-owner">등록자(인계자) 닉네임</label>
-            <input type="text" id="reg-owner" placeholder="예: 평동 낚시꾼" />
+            <input type="text" id="reg-owner" placeholder="예: 평동 캠퍼" />
           </div>
-
           <div class="form-group full">
-            <label>거래 희망 지역 (시/도 · 시/군/구 · 읍/면/동) *</label>
+            <label>거래 지역 (시/도 · 시/군/구 · 동) *</label>
             <div class="region-3step-grid">
               <select id="reg-sido" onchange="onRegSidoChange()"></select>
               <select id="reg-sigungu"></select>
-              <input type="text" id="reg-dong" placeholder="동 단위 입력 (예: 평동, 수완동)" />
+              <input type="text" id="reg-dong" placeholder="동 입력(예: 평동)" />
             </div>
           </div>
-
           <div class="form-group full">
             <label for="reg-title">물품명 *</label>
-            <input type="text" id="reg-title" placeholder="예: 루어 낚싯대 + 스피닝 릴 세트" oninput="checkProhibitedKeywords()" />
+            <input type="text" id="reg-title" placeholder="예: 닌텐도 스위치 OLED + 젤다" oninput="checkProhibitedKeywords()" />
           </div>
-
           <div class="form-group">
             <label for="reg-price">1일 대여료 (원) *</label>
-            <input type="number" id="reg-price" placeholder="예: 10000" min="0" step="1000" />
+            <input type="number" id="reg-price" min="0" step="500" placeholder="예: 8000" />
           </div>
-
           <div class="form-group">
             <label for="reg-deposit">보증금 (원) *</label>
-            <input type="number" id="reg-deposit" placeholder="예: 30000" min="0" step="5000" />
+            <input type="number" id="reg-deposit" min="0" step="1000" placeholder="예: 50000" />
           </div>
-
           <div class="form-group full">
-            <label for="reg-components">구성품 안내 *</label>
-            <input type="text" id="reg-components" placeholder="예: 낚싯대 1대, 스피닝 릴, 태클박스" />
+            <label for="reg-components">구성품 *</label>
+            <input type="text" id="reg-components" placeholder="예: 본체, 조이콘, 충전기, 파우치" />
           </div>
-
           <div class="form-group full">
-            <label for="reg-description">물품 상세 설명 *</label>
-            <textarea id="reg-description" placeholder="물품 상태, 사용 횟수, 거래 시 주의사항을 자세히 적어주세요." oninput="checkProhibitedKeywords()"></textarea>
+            <label for="reg-description">상세 설명 및 거래 유의사항 *</label>
+            <textarea id="reg-description" placeholder="물품 상태, 대여 가능 시간, 직거래 희망 장소 등을 적어주세요." oninput="checkProhibitedKeywords()"></textarea>
           </div>
-
           <div class="form-group full">
-            <label for="reg-photo">물품 사진 등록 (선택 · 자동 압축)</label>
+            <label for="reg-photo">물품 사진 첨부 (선택 · 자동 압축)</label>
             <div class="photo-upload-box">
               <input type="file" id="reg-photo" accept="image/*" onchange="handlePhotoSelect(event)" />
               <div class="photo-preview-wrap" id="photo-preview-wrap">
@@ -1417,9 +1433,8 @@
             </div>
           </div>
         </div>
-
         <div class="prohibited-warn-box" id="prohibited-warn-box"></div>
-        <div class="error-msg" id="reg-error" style="margin-top:10px;"></div>
+        <div class="error-msg" id="reg-error" style="margin-top:8px;"></div>
         <div class="form-actions">
           <button type="button" class="submit-item-btn" id="submit-item-btn" onclick="saveItemForm()">위렌트에 등록하기</button>
           <button type="button" class="cancel-item-btn" onclick="closeRegisterForm()">닫기</button>
@@ -1455,7 +1470,7 @@
         </div>
 
         <div class="board-write-box" id="board-write-box">
-          <div id="board-write-heading" style="font-size:14px; font-weight:bold; color:#1e3a8a; margin-bottom:10px;">✏️ 새 게시글 작성</div>
+          <div id="board-write-heading" style="font-size:13px; font-weight:bold; color:#1e3a8a; margin-bottom:8px;">✏️ 새 게시글 작성</div>
           <div class="form-grid">
             <div class="form-group">
               <label for="post-prefix-select">말머리 선택 *</label>
@@ -1476,7 +1491,7 @@
             </div>
             <div class="form-group full">
               <label for="post-content-input">내용 *</label>
-              <textarea id="post-content-input" placeholder="이웃들과 나누고 싶은 내용을 자유롭게 작성해 주세요."></textarea>
+              <textarea id="post-content-input" placeholder="이웃들과 나누고 싶은 내용을 작성해 주세요."></textarea>
             </div>
             <div class="form-group full">
               <label for="post-photo-input">사진 첨부 (선택 · 자동 압축)</label>
@@ -1489,9 +1504,9 @@
               </div>
             </div>
           </div>
-          <div class="error-msg" id="board-write-error" style="margin-top:8px;"></div>
-          <div style="display:flex; gap:8px; margin-top:8px;">
-            <button type="button" class="board-write-btn" id="board-submit-btn" style="flex:1; padding:10px;" onclick="submitBoardPost()">게시글 등록</button>
+          <div class="error-msg" id="board-write-error" style="margin-top:6px;"></div>
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <button type="button" class="board-write-btn" id="board-submit-btn" style="flex:1; padding:9px;" onclick="submitBoardPost()">게시글 등록</button>
             <button type="button" class="cancel-item-btn" onclick="toggleBoardWriteForm(false)">취소</button>
           </div>
         </div>
@@ -1500,7 +1515,7 @@
       </div>
     </section>
 
-    <!-- 3) 둘러보기(대여요청 · 후기 · 인기물품 통합) 화면 뷰 -->
+    <!-- 3) 둘러보기 화면 뷰 -->
     <section class="page-view" id="view-explore">
       <div class="page-card">
         <div class="page-top-bar">
@@ -1518,7 +1533,7 @@
       </div>
     </section>
 
-    <!-- 4) 채팅(지역별 실시간 대화방) 화면 뷰 -->
+    <!-- 4) 채팅 화면 뷰 -->
     <section class="page-view" id="view-chat">
       <div class="page-card">
         <div class="page-top-bar">
@@ -1531,17 +1546,17 @@
           <select id="chat-sigungu" onchange="window.renderChatMessages()"></select>
         </div>
 
-        <div style="font-size:12px; color:#475569; margin-bottom:8px;" id="chat-room-subtitle"></div>
+        <div style="font-size:12px; color:#475569; margin-bottom:6px;" id="chat-room-subtitle"></div>
         <div class="chat-messages-box" id="chat-messages-box"></div>
         <div class="error-msg" id="chat-error" style="margin-bottom:6px;"></div>
         <div class="chat-input-row">
-          <input type="text" id="chat-input" placeholder="이 지역 대화방에 메시지를 남겨보세요..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
+          <input type="text" id="chat-input" placeholder="메시지 입력..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
           <button type="button" class="chat-send-btn" onclick="sendChatMessage()">전송</button>
         </div>
       </div>
     </section>
 
-    <!-- 5) 내 정보(로그인/회원가입/마이페이지 + 찜 + 내 거래 + 신고내역) 화면 뷰 -->
+    <!-- 5) 내 정보 화면 뷰 -->
     <section class="page-view" id="view-mypage">
       <div class="page-card" id="mypage-view-content"></div>
     </section>
@@ -1565,10 +1580,10 @@
   <div class="modal-backdrop" id="report-modal" onclick="handleBackdropClick(event, 'report-modal', closeReportModal)">
     <div class="modal-panel" style="max-width:460px;">
       <div class="modal-header">
-        <h2 style="margin:0; font-size:17px; color:#991b1b;">🚨 물품 신고하기</h2>
+        <h2 style="margin:0; font-size:16px; color:#991b1b;">🚨 물품 신고하기</h2>
         <button type="button" class="modal-close-btn" onclick="closeReportModal()">✕ 닫기</button>
       </div>
-      <div id="report-target-label" style="font-size:13px; font-weight:bold; color:#1e293b; margin-bottom:10px;"></div>
+      <div id="report-target-label" style="font-size:12px; font-weight:bold; color:#1e293b; margin-bottom:8px;"></div>
       <div class="form-grid" style="grid-template-columns:1fr;">
         <div class="form-group">
           <label for="report-reason">신고 사유 *</label>
@@ -1584,9 +1599,9 @@
           <textarea id="report-detail" placeholder="확인 필요한 내용을 간단히 적어주세요."></textarea>
         </div>
       </div>
-      <div class="error-msg" id="report-error" style="margin-top:8px;"></div>
+      <div class="error-msg" id="report-error" style="margin-top:6px;"></div>
       <div class="status-msg" id="report-status"></div>
-      <button type="button" class="apply-btn" style="margin-top:10px; background-color:#dc2626;" onclick="submitItemReport()">신고 접수하기</button>
+      <button type="button" class="apply-btn" style="margin-top:8px; background-color:#dc2626;" onclick="submitItemReport()">신고 접수하기</button>
     </div>
   </div>
 
@@ -1594,15 +1609,15 @@
   <div class="modal-backdrop" id="privacy-modal" onclick="handleBackdropClick(event, 'privacy-modal', closePrivacyModal)">
     <div class="modal-panel" style="max-width:480px;">
       <div class="modal-header">
-        <h2 style="margin:0; font-size:18px;">🔒 위렌트 개인정보처리방침 안내</h2>
+        <h2 style="margin:0; font-size:16px;">🔒 위렌트 개인정보처리방침 안내</h2>
         <button type="button" class="modal-close-btn" onclick="closePrivacyModal()">✕ 닫기</button>
       </div>
-      <div style="font-size:13px; color:#374151; line-height:1.6;">
+      <div style="font-size:12px; color:#374151; line-height:1.55;">
         <p><strong>1. 개인정보 최소 수집 원칙:</strong> 아이디, 비밀번호, 이름, 닉네임, 전화번호, 기본 활동 지역만 수집합니다.</p>
         <p><strong>2. 이용 목적:</strong> 회원 식별, 계정 찾기, 이웃 간 대여 중개 및 거래 연락·인수·반납 확인 지원, 커뮤니티 소통에 이용합니다.</p>
         <p><strong>3. 보유 및 파기:</strong> 회원 탈퇴 또는 삭제 요청 시 지체 없이 삭제합니다.</p>
       </div>
-      <button type="button" class="apply-btn" style="margin-top:12px;" onclick="closePrivacyModal()">확인</button>
+      <button type="button" class="apply-btn" style="margin-top:10px;" onclick="closePrivacyModal()">확인</button>
     </div>
   </div>
 
@@ -1632,7 +1647,6 @@
     </div>
   </nav>
 
-  <!-- 모바일·PC 즉시 화면 전환용 스크립트 (모듈 로드보다 먼저 실행) -->
   <script>
     window.__pendingViewName = 'home';
 
@@ -1899,6 +1913,11 @@
       if (window.__pendingViewName === 'mypage') window.renderMypageView();
     };
 
+    function getHandoverForItem(item) {
+      return item.handover || localHandoverState[item.id] || null;
+    }
+
+    /* 거래대기 / 거래중 / 거래완료 상태 계산 */
     function getTradeStateInfo(item) {
       const h = getHandoverForItem(item);
       if (!h) return null;
@@ -1920,8 +1939,7 @@
       if (!ownerName || ownerName === '기본 등록 물품') return 0;
       return items.filter(it =>
         (it.owner || '') === ownerName &&
-        it.handover &&
-        it.handover.returnConfirmed
+        getHandoverForItem(it)?.returnConfirmed
       ).length;
     }
 
@@ -2144,7 +2162,6 @@
     function normalizePhone(phone) { return (phone || '').replace(/[^0-9]/g, ''); }
     function normalizeUserId(userId) { return (userId || '').trim().toLowerCase(); }
 
-    /* 반납 완료 후 대여 후기 바로 쓰기 */
     window.openWriteReviewForItem = function (itemId) {
       const item = items.find(i => i.id === itemId);
       if (!item) return;
@@ -2161,7 +2178,6 @@
       document.getElementById('post-title-input').focus();
     };
 
-    /* 둘러보기 허브 */
     window.switchExploreHub = function (hubKey, btnEl) {
       currentExploreHub = hubKey;
       document.querySelectorAll('.hub-tab-btn').forEach(b => b.classList.remove('active'));
@@ -2188,10 +2204,10 @@
           <div class="hub-list-card">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
               <span class="prefix-pill want">구해요</span>
-              <span style="font-size:12px; color:#6b7280;">📍 ${[p.sido, p.sigungu, p.dong].filter(Boolean).join(' ')} · ${p.timeLabel || ''}</span>
+              <span style="font-size:11px; color:#6b7280;">📍 ${[p.sido, p.sigungu, p.dong].filter(Boolean).join(' ')} · ${p.timeLabel || ''}</span>
             </div>
-            <div style="font-size:15px; font-weight:bold; margin-bottom:4px;">${p.title}</div>
-            <div style="font-size:13px; color:#374151; margin-bottom:8px;">${p.content}</div>
+            <div style="font-size:14px; font-weight:bold; margin-bottom:4px;">${p.title}</div>
+            <div style="font-size:12px; color:#374151; margin-bottom:8px;">${p.content}</div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <span style="font-size:12px; color:#4b5563;">작성자: <strong>${p.authorNickname}</strong></span>
               <button type="button" class="offer-proposal-btn" onclick="proposeRentalFromWantPost('${p.id}')">🎁 대여 제안하기</button>
@@ -2216,11 +2232,11 @@
           <div class="hub-list-card" style="cursor:pointer;" onclick="switchPageView('community'); openBoardPostDetail('${p.id}')">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
               <span class="prefix-pill review">후기</span>
-              <span style="font-size:12px; color:#6b7280;">📍 ${[p.sido, p.sigungu, p.dong].filter(Boolean).join(' ')} · ${p.timeLabel || ''}</span>
+              <span style="font-size:11px; color:#6b7280;">📍 ${[p.sido, p.sigungu, p.dong].filter(Boolean).join(' ')} · ${p.timeLabel || ''}</span>
             </div>
-            <div style="font-size:15px; font-weight:bold; margin-bottom:4px;">${p.title}</div>
-            <div style="font-size:13px; color:#374151; margin-bottom:6px;">${p.content}</div>
-            <div style="font-size:12px; color:#4b5563;">작성자: <strong>${p.authorNickname}</strong> · 댓글 ${(p.comments || []).length}개</div>
+            <div style="font-size:14px; font-weight:bold; margin-bottom:4px;">${p.title}</div>
+            <div style="font-size:12px; color:#374151; margin-bottom:6px;">${p.content}</div>
+            <div style="font-size:11px; color:#4b5563;">작성자: <strong>${p.authorNickname}</strong> · 댓글 ${(p.comments || []).length}개</div>
           </div>
         `).join('');
         return;
@@ -2229,19 +2245,25 @@
       const popularItems = [...items].sort((a, b) => {
         const wishA = wishlistIds.includes(a.id) ? 2 : 0;
         const wishB = wishlistIds.includes(b.id) ? 2 : 0;
-        const scoreA = wishA + (a.handover ? 2 : 0) + (a.isCustom ? 1 : 0);
-        const scoreB = wishB + (b.handover ? 2 : 0) + (b.isCustom ? 1 : 0);
+        const scoreA = wishA + (getHandoverForItem(a) ? 2 : 0) + (a.isCustom ? 1 : 0);
+        const scoreB = wishB + (getHandoverForItem(b) ? 2 : 0) + (b.isCustom ? 1 : 0);
         return scoreB - scoreA;
       });
 
       box.innerHTML = popularItems.map(item => {
         const loc = [item.sido, item.sigungu, item.dong].filter(Boolean).join(' ');
         const isWished = wishlistIds.includes(item.id);
+        const st = getTradeStateInfo(item);
         return `
           <div class="my-item-row" style="cursor:pointer;" onclick="openDetailModal('${item.id}')">
             <div>
-              <div><span class="badge">${item.categoryLabel || getCategoryLabel(item.category)}</span> <strong>${item.title}</strong> ${isWished ? '<span style="color:#e11d48; font-size:12px;">♥ 찜함</span>' : ''}</div>
-              <div style="font-size:12px; color:#6b7280; margin-top:3px;">📍 ${loc} · 1일 ${formatWon(item.dailyPrice)} (보증금 ${formatWon(item.deposit)})</div>
+              <div>
+                <span class="badge">${item.categoryLabel || getCategoryLabel(item.category)}</span>
+                ${st ? `<span class="badge ${st.badgeClass}">${st.label}</span>` : ''}
+                <strong>${item.title}</strong>
+                ${isWished ? '<span style="color:#e11d48; font-size:11px;">♥ 찜함</span>' : ''}
+              </div>
+              <div style="font-size:11px; color:#6b7280; margin-top:2px;">📍 ${loc} · 1일 ${formatWon(item.dailyPrice)} (보증금 ${formatWon(item.deposit)})</div>
             </div>
             <button type="button" class="link-open-btn">보기</button>
           </div>
@@ -2259,21 +2281,20 @@
       return itemReports.filter(r => !r.reporterUserId);
     }
 
-    /* 내 정보(로그인/회원가입/찾기/마이페이지 + 찜 + 내 거래 + 신고내역) */
     window.renderMypageView = function () {
       const container = document.getElementById('mypage-view-content');
       if (!container) return;
 
       const myReports = getMyReportsList();
       const myReportsHtml = myReports.length === 0
-        ? '<div style="font-size:13px; color:#6b7280;">접수한 신고 내역이 없습니다.</div>'
+        ? '<div style="font-size:12px; color:#6b7280;">접수한 신고 내역이 없습니다.</div>'
         : myReports.map(r => `
             <div class="my-item-row" style="flex-direction:column; align-items:flex-start;">
               <div style="width:100%; display:flex; justify-content:space-between; gap:8px;">
                 <strong>🚨 ${r.itemTitle || '신고 물품'}</strong>
                 <span class="badge pending">${r.reason}</span>
               </div>
-              <div style="font-size:12px; color:#475569; margin-top:4px;">
+              <div style="font-size:11px; color:#475569; margin-top:3px;">
                 대상: ${r.targetOwner || '이웃'} · 접수일시: ${r.timeLabel || '-'}
                 ${r.detail ? `<br />내용: ${r.detail}` : ''}
               </div>
@@ -2292,15 +2313,21 @@
 
         const wishedItems = items.filter(i => wishlistIds.includes(i.id));
         const myListedItems = items.filter(i => i.isCustom && i.ownerUserId === currentUser.id);
-        const myRentals = items.filter(i => i.handover && i.handover.receiverUserId === currentUser.id);
-        const myTrades = items.filter(i => i.handover && (
-          i.handover.receiverUserId === currentUser.id ||
-          (i.isCustom && i.ownerUserId === currentUser.id)
-        ));
+        const myRentals = items.filter(i => {
+          const h = getHandoverForItem(i);
+          return h && h.receiverUserId === currentUser.id;
+        });
+        const myTrades = items.filter(i => {
+          const h = getHandoverForItem(i);
+          return h && (
+            h.receiverUserId === currentUser.id ||
+            (i.isCustom && i.ownerUserId === currentUser.id)
+          );
+        });
         const completedCnt = getCompletedTradeCountForOwner(currentUser.nickname);
 
         const wishedHtml = wishedItems.length === 0
-          ? '<div style="font-size:13px; color:#6b7280;">찜한 물품이 없습니다. 홈 피드에서 ♥ 찜을 눌러 저장해 보세요.</div>'
+          ? '<div style="font-size:12px; color:#6b7280;">찜한 물품이 없습니다. 홈 피드에서 ♥ 찜을 눌러 저장해 보세요.</div>'
           : wishedItems.map(item => `
               <div class="my-item-row">
                 <div><strong>${item.title}</strong> · 1일 ${formatWon(item.dailyPrice)}</div>
@@ -2309,7 +2336,7 @@
             `).join('');
 
         const myListedHtml = myListedItems.length === 0
-          ? '<div style="font-size:13px; color:#6b7280;">아직 등록한 물품이 없습니다.</div>'
+          ? '<div style="font-size:12px; color:#6b7280;">아직 등록한 물품이 없습니다.</div>'
           : myListedItems.map(item => `
               <div class="my-item-row">
                 <div><strong>${item.title}</strong> · 1일 ${formatWon(item.dailyPrice)}</div>
@@ -2318,25 +2345,28 @@
             `).join('');
 
         const myRentalsHtml = myRentals.length === 0
-          ? '<div style="font-size:13px; color:#6b7280;">진행 중인 대여 내역이 없습니다.</div>'
-          : myRentals.map(item => `
-              <div class="my-item-row">
-                <div><strong>${item.title}</strong> (${item.handover.startStr} ~ ${item.handover.endStr})</div>
-                <button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">상세</button>
-              </div>
-            `).join('');
+          ? '<div style="font-size:12px; color:#6b7280;">진행 중인 대여 내역이 없습니다.</div>'
+          : myRentals.map(item => {
+              const h = getHandoverForItem(item);
+              return `
+                <div class="my-item-row">
+                  <div><strong>${item.title}</strong> (${h.startStr} ~ ${h.endStr})</div>
+                  <button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">상세</button>
+                </div>
+              `;
+            }).join('');
 
         const myTradesHtml = myTrades.length === 0
-          ? '<div style="font-size:13px; color:#6b7280;">진행 중이거나 완료된 거래 내역이 없습니다.</div>'
+          ? '<div style="font-size:12px; color:#6b7280;">진행 중이거나 완료된 거래 내역이 없습니다.</div>'
           : myTrades.map(item => {
-              const h = item.handover;
+              const h = getHandoverForItem(item);
               const st = getTradeStateInfo(item) || { label: '거래대기', badgeClass: 'pending' };
               const roleLabel = (item.isCustom && item.ownerUserId === currentUser.id) ? '인계자(등록자)' : '인수자(대여자)';
               return `
                 <div class="my-item-row">
                   <div>
                     <div><strong>${item.title}</strong> <span class="badge ${st.badgeClass}">${st.label}</span></div>
-                    <div style="font-size:12px; color:#6b7280; margin-top:3px;">내 역할: ${roleLabel} · ${h.startStr} ~ ${h.endStr} (${h.days}일, 총 ${formatWon(h.total)})</div>
+                    <div style="font-size:11px; color:#6b7280; margin-top:2px;">내 역할: ${roleLabel} · ${h.startStr} ~ ${h.endStr} (${h.days}일, 총 ${formatWon(h.total)})</div>
                   </div>
                   <button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">거래관리</button>
                 </div>
@@ -2360,11 +2390,11 @@
                 <div class="region-3step-grid">
                   <select id="mp-sido" onchange="onMypageSidoChange()">${sidoOptionsHtml}</select>
                   <select id="mp-sigungu">${sigunguOptionsHtml}</select>
-                  <input type="text" id="mp-dong" value="${currentUser.dong || ''}" placeholder="동 단위 입력" />
+                  <input type="text" id="mp-dong" value="${currentUser.dong || ''}" placeholder="동 입력" />
                 </div>
               </div>
             </div>
-            <div class="error-msg" id="mp-error" style="margin-top:8px;"></div>
+            <div class="error-msg" id="mp-error" style="margin-top:6px;"></div>
             <div class="status-msg" id="mp-status"></div>
             <button type="button" class="apply-btn" style="margin-top:8px; background-color:#059669;" onclick="saveMypageInfo()">내 정보 저장하기</button>
           </div>
@@ -2448,8 +2478,8 @@
             <div class="form-group"><label for="login-userid">아이디 *</label><input type="text" id="login-userid" placeholder="가입한 아이디 입력" /></div>
             <div class="form-group"><label for="login-password">비밀번호 *</label><input type="password" id="login-password" placeholder="비밀번호 입력" /></div>
           </div>
-          <div class="error-msg" id="login-error" style="margin-top:8px;"></div>
-          <button type="button" class="apply-btn" style="margin-top:10px;" onclick="handleLogin()">로그인하기</button>
+          <div class="error-msg" id="login-error" style="margin-top:6px;"></div>
+          <button type="button" class="apply-btn" style="margin-top:8px;" onclick="handleLogin()">로그인하기</button>
           <div class="find-account-links">
             <button type="button" class="find-link-btn" onclick="switchAuthViewTab('find-id')">전화번호로 아이디 찾기</button>
             <button type="button" class="find-link-btn" onclick="switchAuthViewTab('find-pw')">전화번호로 비밀번호 찾기</button>
@@ -2468,7 +2498,7 @@
               <div class="region-3step-grid">
                 <select id="signup-sido" onchange="onSignupSidoChange()">${signupSidoOptions}</select>
                 <select id="signup-sigungu">${defaultSigunguOptions}</select>
-                <input type="text" id="signup-dong" placeholder="동 단위 (예: 평동)" />
+                <input type="text" id="signup-dong" placeholder="동 입력(예: 평동)" />
               </div>
             </div>
           </div>
@@ -2481,8 +2511,8 @@
             <input type="checkbox" id="signup-privacy-agree" />
             <span>개인정보 수집 및 이용 목적을 확인하였으며 이에 동의합니다. (필수)</span>
           </label>
-          <div class="error-msg" id="signup-error" style="margin-top:8px;"></div>
-          <button type="button" class="apply-btn" style="margin-top:10px; background-color:#10b981;" onclick="handleSignup()">간편 회원가입 완료</button>
+          <div class="error-msg" id="signup-error" style="margin-top:6px;"></div>
+          <button type="button" class="apply-btn" style="margin-top:8px; background-color:#10b981;" onclick="handleSignup()">간편 회원가입 완료</button>
         </div>
 
         <div id="find-id-box" style="display:${currentAuthTab === 'find-id' ? 'block' : 'none'};">
@@ -2490,9 +2520,9 @@
             <div class="form-group"><label for="find-id-name">이름 *</label><input type="text" id="find-id-name" placeholder="가입한 이름" /></div>
             <div class="form-group"><label for="find-id-phone">전화번호 *</label><input type="tel" id="find-id-phone" placeholder="가입한 전화번호" /></div>
           </div>
-          <div class="error-msg" id="find-id-error" style="margin-top:8px;"></div>
+          <div class="error-msg" id="find-id-error" style="margin-top:6px;"></div>
           <div class="find-result-box" id="find-id-result" style="display:none;"></div>
-          <button type="button" class="apply-btn" style="margin-top:10px;" onclick="handleFindId()">아이디 찾기</button>
+          <button type="button" class="apply-btn" style="margin-top:8px;" onclick="handleFindId()">아이디 찾기</button>
           <div class="find-account-links">
             <button type="button" class="find-link-btn" onclick="switchAuthViewTab('login')">로그인으로</button>
             <button type="button" class="find-link-btn" onclick="switchAuthViewTab('find-pw')">비밀번호 찾기</button>
@@ -2506,9 +2536,9 @@
             <div class="form-group"><label for="find-pw-phone">전화번호 *</label><input type="tel" id="find-pw-phone" placeholder="가입한 전화번호" /></div>
             <div class="form-group"><label for="find-pw-new">새 비밀번호 (4자 이상) *</label><input type="password" id="find-pw-new" placeholder="새 비밀번호 입력" /></div>
           </div>
-          <div class="error-msg" id="find-pw-error" style="margin-top:8px;"></div>
+          <div class="error-msg" id="find-pw-error" style="margin-top:6px;"></div>
           <div class="find-result-box" id="find-pw-result" style="display:none;"></div>
-          <button type="button" class="apply-btn" style="margin-top:10px; background-color:#059669;" onclick="handleResetPassword()">새 비밀번호 설정</button>
+          <button type="button" class="apply-btn" style="margin-top:8px; background-color:#059669;" onclick="handleResetPassword()">새 비밀번호 설정</button>
           <div class="find-account-links">
             <button type="button" class="find-link-btn" onclick="switchAuthViewTab('login')">로그인으로</button>
             <button type="button" class="find-link-btn" onclick="switchAuthViewTab('find-id')">아이디 찾기</button>
@@ -2693,7 +2723,6 @@
     window.openPrivacyModal = function () { document.getElementById('privacy-modal').classList.add('open'); };
     window.closePrivacyModal = function () { document.getElementById('privacy-modal').classList.remove('open'); };
 
-    /* 신고 모달 */
     window.openReportModal = function (itemId) {
       const item = items.find(i => i.id === itemId);
       if (!item) return;
@@ -2732,29 +2761,21 @@
 
       try {
         errEl.textContent = '';
-        await addDoc(reportsCollection, {
-          ...reportRecord,
-          createdAt: serverTimestamp()
-        });
+        await addDoc(reportsCollection, { ...reportRecord, createdAt: serverTimestamp() });
         itemReports = [reportRecord, ...itemReports.filter(r => r.id !== reportRecord.id)];
         saveLocalReports();
         if (window.__pendingViewName === 'mypage') window.renderMypageView();
         statusEl.textContent = '신고가 접수되었습니다. [내 정보]에서 신고 내역을 확인할 수 있습니다.';
-        setTimeout(() => {
-          window.closeReportModal();
-        }, 900);
+        setTimeout(() => { window.closeReportModal(); }, 900);
       } catch (err) {
         itemReports = [reportRecord, ...itemReports];
         saveLocalReports();
         if (window.__pendingViewName === 'mypage') window.renderMypageView();
         statusEl.textContent = '신고가 접수되었습니다. [내 정보]에서 신고 내역을 확인할 수 있습니다.';
-        setTimeout(() => {
-          window.closeReportModal();
-        }, 900);
+        setTimeout(() => { window.closeReportModal(); }, 900);
       }
     };
 
-    /* 커뮤니티 게시판 */
     window.setBoardPrefixFilter = function (prefix, btnEl) {
       currentBoardPrefix = prefix;
       activePostId = null;
@@ -3025,7 +3046,7 @@
           const prefixLabel = post.prefix || '자유수다';
           const wantOfferBoxHtml = prefixLabel === '구해요'
             ? `<div class="offer-proposal-box">
-                 <div style="font-size:13px; color:#1e3a8a;"><strong>${post.authorNickname}</strong>님이 찾는 물품을 가지고 계신가요?</div>
+                 <div style="font-size:12px; color:#1e3a8a;"><strong>${post.authorNickname}</strong>님이 찾는 물품을 가지고 계신가요?</div>
                  <button type="button" class="offer-proposal-btn" onclick="proposeRentalFromWantPost('${post.id}')">🎁 대여 제안하기</button>
                </div>`
             : '';
@@ -3047,17 +3068,17 @@
 
           area.innerHTML = `
             <div class="board-detail-view">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                 <button type="button" class="modal-close-btn" onclick="backToBoardList()">≡ 목록</button>
                 ${postActionsHtml}
               </div>
               <div class="board-detail-header">
-                <div style="margin-bottom:6px;">
+                <div style="margin-bottom:4px;">
                   <span class="${getPrefixPillClass(prefixLabel)}">${prefixLabel}</span>
-                  <span style="font-size:12px; color:#2563eb; font-weight:bold; margin-left:6px;">📍 ${[post.sido, post.sigungu].filter(Boolean).join(' ')}</span>
+                  <span style="font-size:11px; color:#2563eb; font-weight:bold; margin-left:6px;">📍 ${[post.sido, post.sigungu].filter(Boolean).join(' ')}</span>
                 </div>
-                <h3 style="margin:0 0 6px 0; font-size:18px;">${post.title}</h3>
-                <div style="font-size:12px; color:#6b7280; display:flex; justify-content:space-between;">
+                <h3 style="margin:0 0 4px 0; font-size:16px;">${post.title}</h3>
+                <div style="font-size:11px; color:#6b7280; display:flex; justify-content:space-between;">
                   <span><strong>${post.authorNickname}</strong>${post.dong ? ' (' + post.dong + ')' : ''}</span>
                   <span>${post.timeLabel || ''} · 조회 ${post.views || 0}</span>
                 </div>
@@ -3066,7 +3087,7 @@
               <div class="board-detail-content">${post.content}</div>
               ${wantOfferBoxHtml}
               <div class="comment-box-wrap">
-                <div style="font-size:13px; font-weight:bold; margin-bottom:8px;">댓글 <span style="color:#2563eb;">${comments.length}</span></div>
+                <div style="font-size:12px; font-weight:bold; margin-bottom:6px;">댓글 <span style="color:#2563eb;">${comments.length}</span></div>
                 <div class="comment-list">${commentsHtml}</div>
                 <div class="error-msg" id="comment-error" style="margin-bottom:6px;"></div>
                 <div class="chat-input-row">
@@ -3097,11 +3118,11 @@
       const pagedPosts = filteredPosts.slice(startIdx, startIdx + POSTS_PER_PAGE);
 
       const rowsHtml = pagedPosts.length === 0
-        ? `<tr><td colspan="5" style="text-align:center; padding:28px 12px; color:#6b7280;"><strong>${regionLabel}</strong> 게시판에 글이 없습니다. <strong>[✏️ 글쓰기]</strong>로 첫 글을 남겨보세요!</td></tr>`
+        ? `<tr><td colspan="5" style="text-align:center; padding:24px 10px; color:#6b7280;"><strong>${regionLabel}</strong> 게시판에 글이 없습니다. <strong>[✏️ 글쓰기]</strong>로 첫 글을 남겨보세요!</td></tr>`
         : pagedPosts.map(post => {
             const pPrefix = post.prefix || '자유수다';
             const cmtCount = (post.comments || []).length;
-            const locTag = sido === 'all' ? `<span style="font-size:11px; color:#64748b; margin-right:4px;">[${post.sido || ''} ${post.sigungu || ''}]</span>` : '';
+            const locTag = sido === 'all' ? `<span style="font-size:10px; color:#64748b; margin-right:3px;">[${post.sido || ''} ${post.sigungu || ''}]</span>` : '';
             return `
               <tr onclick="openBoardPostDetail('${post.id}')">
                 <td class="col-prefix"><span class="${getPrefixPillClass(pPrefix)}">${pPrefix}</span></td>
@@ -3124,8 +3145,8 @@
       }
 
       area.innerHTML = `
-        <div style="font-size:12px; color:#475569; margin-bottom:6px; display:flex; justify-content:space-between;">
-          <span>📍 <strong>${regionLabel}</strong> 카페 게시판 · 전체 <strong>${filteredPosts.length}</strong>건</span>
+        <div style="font-size:11px; color:#475569; margin-bottom:6px; display:flex; justify-content:space-between;">
+          <span>📍 <strong>${regionLabel}</strong> · 전체 <strong>${filteredPosts.length}</strong>건</span>
           ${filteredPosts.length > POSTS_PER_PAGE ? `<span><strong>${currentBoardPage}</strong> / ${totalPages} 페이지</span>` : ''}
         </div>
         <div class="cafe-table-wrap">
@@ -3133,7 +3154,7 @@
             <thead>
               <tr>
                 <th class="col-prefix">말머리</th>
-                <th style="text-align:left; padding-left:10px;">제목</th>
+                <th style="text-align:left; padding-left:8px;">제목</th>
                 <th class="col-author">작성자</th>
                 <th class="col-date">작성일</th>
                 <th class="col-views">조회</th>
@@ -3150,7 +3171,6 @@
       `;
     };
 
-    /* 채팅방 */
     window.renderChatMessages = function () {
       const box = document.getElementById('chat-messages-box');
       const subEl = document.getElementById('chat-room-subtitle');
@@ -3167,7 +3187,7 @@
       });
 
       if (regionMsgs.length === 0) {
-        box.innerHTML = `<div style="text-align:center; color:#475569; font-size:13px; margin:auto 0;"><strong>${regionLabel}</strong> 대화방의 첫 메시지를 남겨보세요!</div>`;
+        box.innerHTML = `<div style="text-align:center; color:#475569; font-size:12px; margin:auto 0;"><strong>${regionLabel}</strong> 대화방의 첫 메시지를 남겨보세요!</div>`;
         return;
       }
       box.innerHTML = '';
@@ -3180,7 +3200,7 @@
           <div class="chat-bubble-top">
             <strong>${msg.authorNickname}${msg.dong ? ' · ' + msg.dong : ''}${locTxt}</strong>
             <div>
-              <span style="font-size:11px; color:#64748b;">${msg.timeLabel || ''}</span>
+              <span style="font-size:10px; color:#64748b;">${msg.timeLabel || ''}</span>
               ${isMine ? `<button type="button" class="chat-del-btn" onclick="deleteChatMessage('${msg.id}')">삭제</button>` : ''}
             </div>
           </div>
@@ -3233,7 +3253,6 @@
       }
     };
 
-    /* 물품 피드 / 등록 / 수정 / 삭제 / 상세 / 대여신청 / 인계·인수·반납 확인 */
     function formatWon(num) { return Number(num || 0).toLocaleString('ko-KR') + '원'; }
     function formatNowTime() {
       const d = new Date();
@@ -3475,12 +3494,12 @@
       });
 
       if (countEl) {
-        countEl.innerHTML = `<span>총 <strong>${filtered.length}</strong>개의 대여 물품이 있습니다.</span><span>♥ 찜 <strong>${wishlistIds.length}</strong>개</span>`;
+        countEl.innerHTML = `<span>총 <strong>${filtered.length}</strong>개의 대여 물품</span><span>♥ 찜 <strong>${wishlistIds.length}</strong>개</span>`;
       }
       if (!feedEl) return;
 
       if (filtered.length === 0) {
-        feedEl.innerHTML = `<div style="text-align:center; padding:28px; color:#6b7280;">선택한 조건에 맞는 물품이 없습니다.</div>`;
+        feedEl.innerHTML = `<div style="text-align:center; padding:24px; color:#6b7280;">선택한 조건에 맞는 물품이 없습니다.</div>`;
         return;
       }
 
@@ -3490,9 +3509,7 @@
           ? `<img src="${item.photoData}" alt="${item.title}" />`
           : `<span>${getCategoryEmoji(item.category)}</span>`;
         const st = getTradeStateInfo(item);
-        const statusBadge = st
-          ? `<span class="badge ${st.badgeClass}">${st.label}</span>`
-          : '';
+        const statusBadge = st ? `<span class="badge ${st.badgeClass}">${st.label}</span>` : '';
         const isWished = wishlistIds.includes(item.id);
         const completedCnt = getCompletedTradeCountForOwner(item.owner);
         const tradeBadge = completedCnt > 0 ? ` · 🏅거래 ${completedCnt}회` : '';
@@ -3517,10 +3534,6 @@
         `;
       }).join('');
     };
-
-    function getHandoverForItem(item) {
-      return item.handover || localHandoverState[item.id] || null;
-    }
 
     window.openDetailModal = function (itemId) {
       const item = items.find(i => i.id === itemId);
@@ -3562,7 +3575,7 @@
                    : ((h.giverConfirmed && h.receiverConfirmed) ? '거래중 · 양측 인수 완료' : '거래대기 · 상대방 확인 대기')
                }</span>
              </div>
-             <div style="font-size:13px; color:#1f2937; margin-bottom:8px;">
+             <div style="font-size:12px; color:#1f2937; margin-bottom:6px;">
                기간: <strong>${h.startStr} ~ ${h.endStr} (${h.days}일)</strong> · 총 ${formatWon(h.total)}<br />
                인계자: <strong>${h.giverName || item.owner || '등록자'}</strong> (${h.giverConfirmed ? '✅ 확인 완료' : '⏳ 대기'}) /
                인수자: <strong>${h.receiverName || '신청자'}</strong> (${h.receiverConfirmed ? '✅ 확인 완료' : '⏳ 대기'}) /
@@ -3580,7 +3593,7 @@
 
       panel.innerHTML = `
         <div class="modal-header">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
             <span class="badge">${item.categoryLabel || getCategoryLabel(item.category)} · 📍 ${loc}</span>
             ${st ? `<span class="badge ${st.badgeClass}">${st.label}</span>` : ''}
           </div>
@@ -3596,13 +3609,13 @@
           ${ownerActionsHtml}
         </div>
         <div class="price">1일 ${formatWon(item.dailyPrice)} <span class="deposit">· 보증금 ${formatWon(item.deposit)}</span></div>
-        <div style="font-size:12px; color:#6b7280;">인계자(등록자): <strong>${item.owner || '기본 등록 물품'}</strong> ${completedCnt > 0 ? `<span class="badge done">🏅 거래완료 ${completedCnt}회</span>` : ''}</div>
+        <div style="font-size:11px; color:#6b7280;">인계자(등록자): <strong>${item.owner || '기본 등록 물품'}</strong> ${completedCnt > 0 ? `<span class="badge done">🏅 거래완료 ${completedCnt}회</span>` : ''}</div>
         ${bookedNoticeHtml}
         <p class="components-text"><strong>구성품:</strong> ${item.components || '-'}</p>
         <div class="desc-box">${item.description || ''}</div>
 
         <div class="safety-box">
-          <div style="font-size:13px; font-weight:bold; color:#92400e;">✅ 거래 전 필수 확인 체크리스트</div>
+          <div style="font-size:12px; font-weight:bold; color:#92400e;">✅ 거래 전 필수 확인 체크리스트</div>
           <ul class="checklist">
             <li><label><input type="checkbox" class="chk-item" onchange="updateRentalSummary('${item.id}')" /><span>대여 금지 품목(면허·인허가·위생·안전 제한 품목)이 아님을 확인했습니다.</span></label></li>
             <li><label><input type="checkbox" class="chk-item" onchange="updateRentalSummary('${item.id}')" /><span>직거래 시 구성품·외관 작동 상태를 함께 확인하고 파손/분실 시 보증금 정산 기준에 동의합니다.</span></label></li>
@@ -3612,12 +3625,12 @@
 
         <div class="rental-box">
           <div class="date-row">
-            <label style="font-size:13px;">시작일 <input type="date" id="start-date-${item.id}" value="${todayStr}" onchange="updateRentalSummary('${item.id}')" /></label>
-            <label style="font-size:13px;">종료일 <input type="date" id="end-date-${item.id}" value="${tomorrowStr}" onchange="updateRentalSummary('${item.id}')" /></label>
+            <label style="font-size:12px;">시작일 <input type="date" id="start-date-${item.id}" value="${todayStr}" onchange="updateRentalSummary('${item.id}')" /></label>
+            <label style="font-size:12px;">종료일 <input type="date" id="end-date-${item.id}" value="${tomorrowStr}" onchange="updateRentalSummary('${item.id}')" /></label>
             <span class="days-badge" id="days-badge-${item.id}">2일</span>
           </div>
-          <div id="rental-summary-${item.id}" style="font-size:13px; margin-bottom:10px;"></div>
-          <div class="error-msg" id="rental-error-${item.id}" style="margin-bottom:8px;"></div>
+          <div id="rental-summary-${item.id}" style="font-size:12px; margin-bottom:8px;"></div>
+          <div class="error-msg" id="rental-error-${item.id}" style="margin-bottom:6px;"></div>
           <button type="button" class="apply-btn" onclick="submitRentalApplication('${item.id}')">대여 신청하기</button>
           <div class="status-msg" id="rental-status-${item.id}"></div>
         </div>
@@ -3707,6 +3720,7 @@
       } else {
         localHandoverState[item.id] = handoverData;
         window.openDetailModal(item.id);
+        window.renderFeed();
       }
       if (statusEl) statusEl.textContent = '대여 신청이 접수되었습니다! 아래에서 인계·인수 확인을 진행해 주세요.';
     };
@@ -3727,6 +3741,7 @@
       } else {
         localHandoverState[item.id] = nextH;
         window.openDetailModal(item.id);
+        window.renderFeed();
       }
     };
 
@@ -3745,6 +3760,7 @@
       } else {
         localHandoverState[item.id] = nextH;
         window.openDetailModal(item.id);
+        window.renderFeed();
       }
     };
 
@@ -3756,10 +3772,10 @@
       } else {
         delete localHandoverState[item.id];
         window.openDetailModal(item.id);
+        window.renderFeed();
       }
     };
 
-    /* Firestore 실시간 구독 */
     onSnapshot(query(itemsCollection, orderBy('createdAt', 'desc')), snapshot => {
       const customItems = snapshot.docs.map(d => ({ id: d.id, ...d.data(), isCustom: true }));
       items = [...customItems, ...defaultItems];

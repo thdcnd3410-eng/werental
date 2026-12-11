@@ -140,7 +140,7 @@
     }
     .back-home-btn:hover { background-color: #dbeafe; }
 
-    /* 지역 + 카테고리 필터 패널 */
+    /* 지역 + 키워드 + 대여가능 + 카테고리 필터 패널 */
     .filter-panel {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
@@ -152,7 +152,36 @@
       display: grid;
       grid-template-columns: 1fr 1fr 1.2fr;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+    .search-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .search-filter-row input {
+      flex: 1;
+      min-width: 180px;
+    }
+    .available-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #1e3a8a;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .available-toggle-label input {
+      width: auto;
+      margin: 0;
     }
     .region-3step-grid {
       display: grid;
@@ -248,6 +277,18 @@
       font-size: 13px;
       margin-bottom: 12px;
     }
+    .prohibited-warn-box {
+      display: none;
+      margin-top: 10px;
+      background-color: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-left: 4px solid #dc2626;
+      color: #991b1b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -329,6 +370,11 @@
       font-weight: 600;
       margin-bottom: 8px;
       padding: 0 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     .feed-list {
       display: flex;
@@ -374,8 +420,15 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: space-between;
       gap: 6px;
       margin-bottom: 4px;
+    }
+    .feed-meta-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
     }
     .badge {
       display: inline-block;
@@ -388,7 +441,23 @@
     }
     .badge.custom { background-color: #d1fae5; color: #065f46; }
     .badge.rented { background-color: #fef3c7; color: #92400e; }
+    .badge.done { background-color: #e0e7ff; color: #3730a3; }
     .feed-region { font-size: 12px; color: #475569; }
+    .wish-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #475569;
+      cursor: pointer;
+    }
+    .wish-btn.active {
+      background: #fff1f2;
+      border-color: #fda4af;
+      color: #e11d48;
+    }
     .feed-title {
       margin: 0 0 5px 0;
       font-size: 16px;
@@ -473,6 +542,21 @@
       border-bottom: 1px solid #dbeafe;
       padding-bottom: 10px;
       margin-bottom: 14px;
+    }
+    .modal-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .report-btn {
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
     }
     .modal-close-btn {
       background-color: #eff6ff;
@@ -951,6 +1035,16 @@
       color: #1d4ed8;
       margin: 10px 0 6px 0;
     }
+    .booked-notice-box {
+      margin-top: 8px;
+      background-color: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+    }
     .desc-box {
       background-color: #ffffff;
       border: 1px solid #cbd5e1;
@@ -1026,6 +1120,7 @@
       padding: 14px;
     }
     .handover-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .handover-title { font-size: 14px; font-weight: bold; color: #065f46; }
     .handover-status-pill {
       font-size: 12px;
       font-weight: bold;
@@ -1047,6 +1142,22 @@
       color: #15803d;
     }
     .handover-role-btn.confirmed { background-color: #16a34a; color: #ffffff; }
+    .return-confirm-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      border: 1px solid #2563eb;
+      background-color: #eff6ff;
+      color: #1d4ed8;
+    }
+    .return-confirm-btn.confirmed {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
     .reset-handover-btn {
       margin-top: 8px;
       background: none;
@@ -1206,6 +1317,14 @@
           <input type="text" id="filter-dong" placeholder="동 단위 검색 (예: 평동, 수완동)" oninput="renderFeed()" />
         </div>
 
+        <div class="search-filter-row">
+          <input type="text" id="filter-keyword" placeholder="물품명 · 구성품 · 닉네임 키워드 검색 (예: 스위치, 텐트, 릴)" oninput="renderFeed()" />
+          <label class="available-toggle-label">
+            <input type="checkbox" id="filter-available-only" onchange="renderFeed()" />
+            <span>대여 가능만 보기</span>
+          </label>
+        </div>
+
         <div class="filter-bar">
           <button type="button" class="filter-btn active" data-filter="all" onclick="setCategoryFilter('all', this)">전체</button>
           <button type="button" class="filter-btn" data-filter="console" onclick="setCategoryFilter('console', this)">콘솔 게임기</button>
@@ -1250,7 +1369,7 @@
 
           <div class="form-group full">
             <label for="reg-title">물품명 *</label>
-            <input type="text" id="reg-title" placeholder="예: 루어 낚싯대 + 스피닝 릴 세트" />
+            <input type="text" id="reg-title" placeholder="예: 루어 낚싯대 + 스피닝 릴 세트" oninput="checkProhibitedKeywords()" />
           </div>
 
           <div class="form-group">
@@ -1270,7 +1389,7 @@
 
           <div class="form-group full">
             <label for="reg-description">물품 상세 설명 *</label>
-            <textarea id="reg-description" placeholder="물품 상태, 사용 횟수, 거래 시 주의사항을 자세히 적어주세요."></textarea>
+            <textarea id="reg-description" placeholder="물품 상태, 사용 횟수, 거래 시 주의사항을 자세히 적어주세요." oninput="checkProhibitedKeywords()"></textarea>
           </div>
 
           <div class="form-group full">
@@ -1285,6 +1404,7 @@
           </div>
         </div>
 
+        <div class="prohibited-warn-box" id="prohibited-warn-box"></div>
         <div class="error-msg" id="reg-error" style="margin-top:10px;"></div>
         <div class="form-actions">
           <button type="button" class="submit-item-btn" id="submit-item-btn" onclick="saveItemForm()">위렌트에 등록하기</button>
@@ -1407,7 +1527,7 @@
       </div>
     </section>
 
-    <!-- 5) 내 정보(로그인/회원가입/마이페이지 + 4.내 거래) 화면 뷰 -->
+    <!-- 5) 내 정보(로그인/회원가입/마이페이지 + 찜 + 내 거래) 화면 뷰 -->
     <section class="page-view" id="view-mypage">
       <div class="page-card" id="mypage-view-content"></div>
     </section>
@@ -1427,6 +1547,35 @@
     <div class="modal-panel" id="detail-modal-panel"></div>
   </div>
 
+  <!-- 신고 모달 -->
+  <div class="modal-backdrop" id="report-modal" onclick="handleBackdropClick(event, 'report-modal', closeReportModal)">
+    <div class="modal-panel" style="max-width:460px;">
+      <div class="modal-header">
+        <h2 style="margin:0; font-size:17px; color:#991b1b;">🚨 물품 신고하기</h2>
+        <button type="button" class="modal-close-btn" onclick="closeReportModal()">✕ 닫기</button>
+      </div>
+      <div id="report-target-label" style="font-size:13px; font-weight:bold; color:#1e293b; margin-bottom:10px;"></div>
+      <div class="form-grid" style="grid-template-columns:1fr;">
+        <div class="form-group">
+          <label for="report-reason">신고 사유 *</label>
+          <select id="report-reason">
+            <option value="대여 금지 품목 의심">대여 금지 품목 의심</option>
+            <option value="허위/부정확한 물품 정보">허위/부정확한 물품 정보</option>
+            <option value="거래 매너 위반·비방">거래 매너 위반·비방</option>
+            <option value="기타 주의 필요">기타 주의 필요</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="report-detail">상세 내용 (선택)</label>
+          <textarea id="report-detail" placeholder="확인 필요한 내용을 간단히 적어주세요."></textarea>
+        </div>
+      </div>
+      <div class="error-msg" id="report-error" style="margin-top:8px;"></div>
+      <div class="status-msg" id="report-status"></div>
+      <button type="button" class="apply-btn" style="margin-top:10px; background-color:#dc2626;" onclick="submitItemReport()">신고 접수하기</button>
+    </div>
+  </div>
+
   <!-- 개인정보처리방침 모달 -->
   <div class="modal-backdrop" id="privacy-modal" onclick="handleBackdropClick(event, 'privacy-modal', closePrivacyModal)">
     <div class="modal-panel" style="max-width:480px;">
@@ -1436,7 +1585,7 @@
       </div>
       <div style="font-size:13px; color:#374151; line-height:1.6;">
         <p><strong>1. 개인정보 최소 수집 원칙:</strong> 아이디, 비밀번호, 이름, 닉네임, 전화번호, 기본 활동 지역만 수집합니다.</p>
-        <p><strong>2. 이용 목적:</strong> 회원 식별, 계정 찾기, 이웃 간 대여 중개 및 거래 연락·인수 확인 지원, 커뮤니티 소통에 이용합니다.</p>
+        <p><strong>2. 이용 목적:</strong> 회원 식별, 계정 찾기, 이웃 간 대여 중개 및 거래 연락·인수·반납 확인 지원, 커뮤니티 소통에 이용합니다.</p>
         <p><strong>3. 보유 및 파기:</strong> 회원 탈퇴 또는 삭제 요청 시 지체 없이 삭제합니다.</p>
       </div>
       <button type="button" class="apply-btn" style="margin-top:12px;" onclick="closePrivacyModal()">확인</button>
@@ -1542,6 +1691,7 @@
     const usersCollection = collection(db, 'rental_users');
     const postsCollection = collection(db, 'community_posts');
     const chatCollection = collection(db, 'chat_messages');
+    const reportsCollection = collection(db, 'item_reports');
 
     const KOREA_REGIONS = {
       '서울특별시': {
@@ -1653,7 +1803,13 @@
       }
     };
 
+    const PROHIBITED_KEYWORDS = [
+      '자동차', '이륜차', '오토바이', '전동킥보드', '킥보드', '드론', '무전기',
+      '의료기기', '의약품', '약', '화장품', '식품', '카시트', '유모차'
+    ];
+
     const SESSION_STORAGE_KEY = 'werental_logged_in_user_id';
+    const WISHLIST_STORAGE_KEY = 'werental_wishlist_ids';
     const POSTS_PER_PAGE = 10;
 
     let currentAuthTab = 'login';
@@ -1664,18 +1820,81 @@
     let communityPosts = [];
     let chatMessages = [];
     let currentUser = null;
+    let wishlistIds = loadWishlistIds();
     let selectedPhotoBase64 = '';
     let selectedPostPhotoBase64 = '';
     let editingDocId = null;
     let editingPostId = null;
     let offerTargetPost = null;
     let activeDetailItemId = null;
+    let reportingItemId = null;
     let currentBoardPrefix = 'all';
     let boardSearchKeyword = '';
     let currentBoardPage = 1;
     let activePostId = null;
     let unreadChatCount = 0;
     const localHandoverState = {};
+
+    function loadWishlistIds() {
+      try {
+        const raw = localStorage.getItem(WISHLIST_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveWishlistIds() {
+      try {
+        localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlistIds));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    window.toggleWishlistItem = function (event, itemId) {
+      if (event) event.stopPropagation();
+      if (wishlistIds.includes(itemId)) {
+        wishlistIds = wishlistIds.filter(id => id !== itemId);
+      } else {
+        wishlistIds.push(itemId);
+      }
+      saveWishlistIds();
+      if (window.__pendingViewName === 'home') window.renderFeed();
+      if (window.__pendingViewName === 'mypage') window.renderMypageView();
+    };
+
+    function isItemCurrentlyBooked(item) {
+      const h = getHandoverForItem(item);
+      if (!h || h.returnConfirmed) return false;
+      return !!(h.giverConfirmed && h.receiverConfirmed);
+    }
+
+    function getCompletedTradeCountForOwner(ownerName) {
+      if (!ownerName || ownerName === '기본 등록 물품') return 0;
+      return items.filter(it =>
+        (it.owner || '') === ownerName &&
+        it.handover &&
+        it.handover.returnConfirmed
+      ).length;
+    }
+
+    window.checkProhibitedKeywords = function () {
+      const titleVal = (document.getElementById('reg-title')?.value || '').toLowerCase();
+      const descVal = (document.getElementById('reg-description')?.value || '').toLowerCase();
+      const box = document.getElementById('prohibited-warn-box');
+      if (!box) return;
+      const combined = `${titleVal} ${descVal}`;
+      const matched = PROHIBITED_KEYWORDS.filter(k => combined.includes(k));
+      if (matched.length > 0) {
+        box.style.display = 'block';
+        box.innerHTML = `<strong>⚠️ 대여 금지 품목 주의 알림:</strong> 입력하신 내용에 <strong>${matched.join(', ')}</strong> 관련 단어가 포함되어 있습니다. 면허·인허가 대상이나 위생·안전 제한 품목은 거래가 불가하니 다시 확인해 주세요.`;
+      } else {
+        box.style.display = 'none';
+        box.innerHTML = '';
+      }
+    };
 
     const defaultItems = [
       {
@@ -1869,7 +2088,9 @@
       if (!statusEl) return;
       if (currentUser) {
         const regionStr = [currentUser.sido, currentUser.sigungu, currentUser.dong].filter(Boolean).join(' ');
-        statusEl.innerHTML = `<strong>${currentUser.nickname}</strong> (${currentUser.userId})님 로그인 중 · 📍 ${regionStr}`;
+        const completedCnt = getCompletedTradeCountForOwner(currentUser.nickname);
+        const badgeTxt = completedCnt > 0 ? ` · 🏅 거래완료 ${completedCnt}회` : '';
+        statusEl.innerHTML = `<strong>${currentUser.nickname}</strong> (${currentUser.userId})님 로그인 중${badgeTxt} · 📍 ${regionStr}`;
       } else {
         statusEl.innerHTML = `비회원 둘러보기 중 · 하단 <strong>[내 정보]</strong>에서 로그인/회원가입 가능`;
       }
@@ -1878,7 +2099,7 @@
     function normalizePhone(phone) { return (phone || '').replace(/[^0-9]/g, ''); }
     function normalizeUserId(userId) { return (userId || '').trim().toLowerCase(); }
 
-    /* 둘러보기 허브 (대여요청 · 후기 · 인기물품 묶음) */
+    /* 둘러보기 허브 */
     window.switchExploreHub = function (hubKey, btnEl) {
       currentExploreHub = hubKey;
       document.querySelectorAll('.hub-tab-btn').forEach(b => b.classList.remove('active'));
@@ -1944,17 +2165,20 @@
       }
 
       const popularItems = [...items].sort((a, b) => {
-        const scoreA = (a.handover ? 2 : 0) + (a.isCustom ? 1 : 0);
-        const scoreB = (b.handover ? 2 : 0) + (b.isCustom ? 1 : 0);
+        const wishA = wishlistIds.includes(a.id) ? 2 : 0;
+        const wishB = wishlistIds.includes(b.id) ? 2 : 0;
+        const scoreA = wishA + (a.handover ? 2 : 0) + (a.isCustom ? 1 : 0);
+        const scoreB = wishB + (b.handover ? 2 : 0) + (b.isCustom ? 1 : 0);
         return scoreB - scoreA;
       });
 
       box.innerHTML = popularItems.map(item => {
         const loc = [item.sido, item.sigungu, item.dong].filter(Boolean).join(' ');
+        const isWished = wishlistIds.includes(item.id);
         return `
           <div class="my-item-row" style="cursor:pointer;" onclick="openDetailModal('${item.id}')">
             <div>
-              <div><span class="badge">${item.categoryLabel || getCategoryLabel(item.category)}</span> <strong>${item.title}</strong></div>
+              <div><span class="badge">${item.categoryLabel || getCategoryLabel(item.category)}</span> <strong>${item.title}</strong> ${isWished ? '<span style="color:#e11d48; font-size:12px;">♥ 찜함</span>' : ''}</div>
               <div style="font-size:12px; color:#6b7280; margin-top:3px;">📍 ${loc} · 1일 ${formatWon(item.dailyPrice)} (보증금 ${formatWon(item.deposit)})</div>
             </div>
             <button type="button" class="link-open-btn">보기</button>
@@ -1963,7 +2187,7 @@
       }).join('');
     };
 
-    /* 내 정보(로그인/회원가입/찾기/마이페이지 + 4.내 거래) */
+    /* 내 정보(로그인/회원가입/찾기/마이페이지 + 찜 + 내 거래) */
     window.renderMypageView = function () {
       const container = document.getElementById('mypage-view-content');
       if (!container) return;
@@ -1978,12 +2202,23 @@
           `<option value="${sg}" ${sg === currentUser.sigungu ? 'selected' : ''}>${sg}</option>`
         ).join('');
 
+        const wishedItems = items.filter(i => wishlistIds.includes(i.id));
         const myListedItems = items.filter(i => i.isCustom && i.ownerUserId === currentUser.id);
         const myRentals = items.filter(i => i.handover && i.handover.receiverUserId === currentUser.id);
         const myTrades = items.filter(i => i.handover && (
           i.handover.receiverUserId === currentUser.id ||
           (i.isCustom && i.ownerUserId === currentUser.id)
         ));
+        const completedCnt = getCompletedTradeCountForOwner(currentUser.nickname);
+
+        const wishedHtml = wishedItems.length === 0
+          ? '<div style="font-size:13px; color:#6b7280;">찜한 물품이 없습니다. 홈 피드에서 ♥ 찜을 눌러 저장해 보세요.</div>'
+          : wishedItems.map(item => `
+              <div class="my-item-row">
+                <div><strong>${item.title}</strong> · 1일 ${formatWon(item.dailyPrice)}</div>
+                <button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">보기</button>
+              </div>
+            `).join('');
 
         const myListedHtml = myListedItems.length === 0
           ? '<div style="font-size:13px; color:#6b7280;">아직 등록한 물품이 없습니다.</div>'
@@ -2007,12 +2242,15 @@
           ? '<div style="font-size:13px; color:#6b7280;">진행 중이거나 완료된 거래 내역이 없습니다.</div>'
           : myTrades.map(item => {
               const h = item.handover;
+              const isReturned = !!h.returnConfirmed;
               const isBothDone = !!(h.giverConfirmed && h.receiverConfirmed);
+              const statusText = isReturned ? '반납 완료' : (isBothDone ? '대여 진행 중' : '인수 확인 대기');
+              const badgeCls = isReturned ? 'done' : (isBothDone ? 'custom' : 'rented');
               const roleLabel = (item.isCustom && item.ownerUserId === currentUser.id) ? '인계자(등록자)' : '인수자(대여자)';
               return `
                 <div class="my-item-row">
                   <div>
-                    <div><strong>${item.title}</strong> <span class="badge ${isBothDone ? 'custom' : 'rented'}">${isBothDone ? '거래 진행/완료' : '인수 확인 대기'}</span></div>
+                    <div><strong>${item.title}</strong> <span class="badge ${badgeCls}">${statusText}</span></div>
                     <div style="font-size:12px; color:#6b7280; margin-top:3px;">내 역할: ${roleLabel} · ${h.startStr} ~ ${h.endStr} (${h.days}일, 총 ${formatWon(h.total)})</div>
                   </div>
                   <button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">거래관리</button>
@@ -2022,7 +2260,7 @@
 
         container.innerHTML = `
           <div class="page-top-bar">
-            <h2>👤 내 정보 (${currentUser.nickname})</h2>
+            <h2>👤 내 정보 (${currentUser.nickname}) ${completedCnt > 0 ? `<span class="badge done">🏅 거래완료 ${completedCnt}회</span>` : ''}</h2>
             <button type="button" class="back-home-btn" onclick="switchPageView('home')">🏠 홈으로</button>
           </div>
 
@@ -2044,6 +2282,11 @@
             <div class="error-msg" id="mp-error" style="margin-top:8px;"></div>
             <div class="status-msg" id="mp-status"></div>
             <button type="button" class="apply-btn" style="margin-top:8px; background-color:#059669;" onclick="saveMypageInfo()">내 정보 저장하기</button>
+          </div>
+
+          <div class="mypage-section">
+            <h3>♥ 찜한 물품 (${wishedItems.length}개)</h3>
+            ${wishedHtml}
           </div>
 
           <div class="mypage-section">
@@ -2069,6 +2312,19 @@
         return;
       }
 
+      const wishedItems = items.filter(i => wishlistIds.includes(i.id));
+      const guestWishHtml = wishedItems.length > 0
+        ? `<div class="mypage-section">
+             <h3>♥ 찜한 물품 (${wishedItems.length}개)</h3>
+             ${wishedItems.map(item => `
+               <div class="my-item-row">
+                 <div><strong>${item.title}</strong> · 1일 ${formatWon(item.dailyPrice)}</div>
+                 <button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">보기</button>
+               </div>
+             `).join('')}
+           </div>`
+        : '';
+
       const signupSidoOptions = Object.keys(KOREA_REGIONS).map(s =>
         `<option value="${s}" ${s === '광주광역시' ? 'selected' : ''}>${s}</option>`
       ).join('');
@@ -2081,6 +2337,8 @@
           <h2 id="auth-view-title">위렌트 로그인 / 회원가입</h2>
           <button type="button" class="back-home-btn" onclick="switchPageView('home')">🏠 홈으로</button>
         </div>
+
+        ${guestWishHtml}
 
         <div class="auth-tabs" id="auth-main-tabs">
           <button type="button" class="auth-tab-btn ${currentAuthTab === 'login' ? 'active' : ''}" onclick="switchAuthViewTab('login')">로그인</button>
@@ -2119,7 +2377,7 @@
           <div class="privacy-box">
             <strong>[개인정보보호법 안내 · 필수 동의]</strong><br />
             • 수집 항목: 아이디, 비밀번호, 이름, 닉네임, 전화번호, 기본 활동 지역<br />
-            • 이용 목적: 회원 식별, 계정 찾기, 이웃 간 대여 중개 및 거래 연락·인수 확인 지원
+            • 이용 목적: 회원 식별, 계정 찾기, 이웃 간 대여 중개 및 거래 연락·인수·반납 확인 지원
           </div>
           <label class="privacy-agree-row">
             <input type="checkbox" id="signup-privacy-agree" />
@@ -2337,6 +2595,53 @@
     window.openPrivacyModal = function () { document.getElementById('privacy-modal').classList.add('open'); };
     window.closePrivacyModal = function () { document.getElementById('privacy-modal').classList.remove('open'); };
 
+    /* 신고 모달 */
+    window.openReportModal = function (itemId) {
+      const item = items.find(i => i.id === itemId);
+      if (!item) return;
+      reportingItemId = itemId;
+      document.getElementById('report-target-label').textContent = `대상 물품: ${item.title} (${item.owner || '이웃'})`;
+      document.getElementById('report-detail').value = '';
+      document.getElementById('report-error').textContent = '';
+      document.getElementById('report-status').textContent = '';
+      document.getElementById('report-modal').classList.add('open');
+    };
+
+    window.closeReportModal = function () {
+      reportingItemId = null;
+      document.getElementById('report-modal').classList.remove('open');
+    };
+
+    window.submitItemReport = async function () {
+      if (!reportingItemId) return;
+      const item = items.find(i => i.id === reportingItemId);
+      const reason = document.getElementById('report-reason').value;
+      const detail = document.getElementById('report-detail').value.trim();
+      const errEl = document.getElementById('report-error');
+      const statusEl = document.getElementById('report-status');
+
+      try {
+        errEl.textContent = '';
+        await addDoc(reportsCollection, {
+          itemId: reportingItemId,
+          itemTitle: item ? item.title : '',
+          targetOwner: item ? (item.owner || '') : '',
+          reason,
+          detail,
+          reporterNickname: currentUser ? currentUser.nickname : '이웃 손님',
+          reporterUserId: currentUser ? currentUser.id : '',
+          timeLabel: formatNowTime(),
+          createdAt: serverTimestamp()
+        });
+        statusEl.textContent = '신고가 접수되었습니다. 안전한 거래 환경 유지를 위해 검토하겠습니다.';
+        setTimeout(() => {
+          window.closeReportModal();
+        }, 900);
+      } catch (err) {
+        errEl.textContent = '신고 접수 중 오류가 발생했습니다.';
+      }
+    };
+
     /* 커뮤니티 게시판 */
     window.setBoardPrefixFilter = function (prefix, btnEl) {
       currentBoardPrefix = prefix;
@@ -2523,6 +2828,7 @@
       window.onRegSidoChange(post.sigungu);
       document.getElementById('reg-dong').value = post.dong || '';
       document.getElementById('reg-description').value = `'${post.authorNickname}'님의 "${post.title}" 글에 맞춰 대여 제안드립니다.\n`;
+      window.checkProhibitedKeywords();
       card.scrollIntoView({ behavior: 'smooth' });
     };
 
@@ -2815,7 +3121,7 @@
       }
     };
 
-    /* 물품 피드 / 등록 / 수정 / 삭제 / 상세 / 대여신청 / 인계인수확인 */
+    /* 물품 피드 / 등록 / 수정 / 삭제 / 상세 / 대여신청 / 인계·인수·반납 확인 */
     function formatWon(num) { return Number(num || 0).toLocaleString('ko-KR') + '원'; }
     function formatNowTime() {
       const d = new Date();
@@ -2828,6 +3134,10 @@
       if (!startStr || !endStr) return null;
       const diff = Math.round((new Date(endStr + 'T00:00:00') - new Date(startStr + 'T00:00:00')) / 86400000);
       return diff < 0 ? -1 : diff + 1;
+    }
+    function hasDateOverlap(startA, endA, startB, endB) {
+      if (!startA || !endA || !startB || !endB) return false;
+      return startA <= endB && endA >= startB;
     }
     function getCategoryLabel(cat) {
       if (cat === 'console') return '콘솔 게임기';
@@ -2906,6 +3216,7 @@
       document.getElementById('reg-components').value = '';
       document.getElementById('reg-description').value = '';
       window.clearSelectedPhoto();
+      window.checkProhibitedKeywords();
       card.scrollIntoView({ behavior: 'smooth' });
     };
 
@@ -2913,6 +3224,8 @@
       editingDocId = null;
       offerTargetPost = null;
       document.getElementById('register-card').classList.remove('open', 'edit-mode', 'offer-mode');
+      const warnBox = document.getElementById('prohibited-warn-box');
+      if (warnBox) { warnBox.style.display = 'none'; warnBox.innerHTML = ''; }
     };
 
     window.openEditForm = function (docId) {
@@ -2945,6 +3258,7 @@
       } else {
         window.clearSelectedPhoto();
       }
+      window.checkProhibitedKeywords();
       card.scrollIntoView({ behavior: 'smooth' });
     };
 
@@ -2964,6 +3278,13 @@
       if (!dong || !title || Number.isNaN(dailyPrice) || dailyPrice < 0 || Number.isNaN(deposit) || deposit < 0 || !components || !description) {
         errEl.textContent = '동 단위, 물품명, 1일 대여료, 보증금, 구성품, 상세 설명을 모두 입력해 주세요.';
         return;
+      }
+
+      const lowerText = `${title} ${description}`.toLowerCase();
+      const matchedProhibited = PROHIBITED_KEYWORDS.filter(k => lowerText.includes(k));
+      if (matchedProhibited.length > 0) {
+        const ok = confirm(`입력 내용에 대여 금지 품목 키워드(${matchedProhibited.join(', ')})가 포함되어 있습니다. 금지 품목이 아님을 확인하셨나요?`);
+        if (!ok) return;
       }
 
       try {
@@ -3024,16 +3345,26 @@
       const sido = document.getElementById('filter-sido').value;
       const sigungu = document.getElementById('filter-sigungu').value;
       const dong = document.getElementById('filter-dong').value.trim().toLowerCase();
+      const keyword = (document.getElementById('filter-keyword')?.value || '').trim().toLowerCase();
+      const availableOnly = !!document.getElementById('filter-available-only')?.checked;
 
       const filtered = items.filter(item => {
         const matchCat = currentCategory === 'all' || item.category === currentCategory;
         const matchSido = sido === 'all' || item.sido === sido;
         const matchSigungu = sigungu === 'all' || item.sigungu === sigungu;
         const matchDong = !dong || (item.dong || '').toLowerCase().includes(dong);
-        return matchCat && matchSido && matchSigungu && matchDong;
+        const matchKeyword = !keyword ||
+          (item.title || '').toLowerCase().includes(keyword) ||
+          (item.components || '').toLowerCase().includes(keyword) ||
+          (item.description || '').toLowerCase().includes(keyword) ||
+          (item.owner || '').toLowerCase().includes(keyword);
+        const matchAvailable = !availableOnly || !isItemCurrentlyBooked(item);
+        return matchCat && matchSido && matchSigungu && matchDong && matchKeyword && matchAvailable;
       });
 
-      if (countEl) countEl.textContent = `총 ${filtered.length}개의 대여 물품이 있습니다.`;
+      if (countEl) {
+        countEl.innerHTML = `<span>총 <strong>${filtered.length}</strong>개의 대여 물품이 있습니다.</span><span>♥ 찜 <strong>${wishlistIds.length}</strong>개</span>`;
+      }
       if (!feedEl) return;
 
       if (filtered.length === 0) {
@@ -3046,22 +3377,36 @@
         const thumbHtml = item.photoData
           ? `<img src="${item.photoData}" alt="${item.title}" />`
           : `<span>${getCategoryEmoji(item.category)}</span>`;
-        const h = item.handover;
-        const statusBadge = h
-          ? `<span class="badge rented">${(h.giverConfirmed && h.receiverConfirmed) ? '대여 중' : '인수 확인 대기'}</span>`
-          : '';
+        const h = getHandoverForItem(item);
+        let statusBadge = '';
+        if (h) {
+          if (h.returnConfirmed) {
+            statusBadge = `<span class="badge done">반납 완료</span>`;
+          } else if (h.giverConfirmed && h.receiverConfirmed) {
+            statusBadge = `<span class="badge rented">대여 중 (${h.startStr}~${h.endStr})</span>`;
+          } else {
+            statusBadge = `<span class="badge rented">인수 확인 대기</span>`;
+          }
+        }
+        const isWished = wishlistIds.includes(item.id);
+        const completedCnt = getCompletedTradeCountForOwner(item.owner);
+        const tradeBadge = completedCnt > 0 ? ` · 🏅거래 ${completedCnt}회` : '';
+
         return `
           <div class="feed-card" onclick="openDetailModal('${item.id}')">
             <div class="feed-thumb">${thumbHtml}</div>
             <div class="feed-body">
               <div class="feed-meta-top">
-                <span class="badge ${item.isCustom ? 'custom' : ''}">${item.categoryLabel || getCategoryLabel(item.category)}</span>
-                ${statusBadge}
-                <span class="feed-region">📍 ${loc}</span>
+                <div class="feed-meta-left">
+                  <span class="badge ${item.isCustom ? 'custom' : ''}">${item.categoryLabel || getCategoryLabel(item.category)}</span>
+                  ${statusBadge}
+                  <span class="feed-region">📍 ${loc}</span>
+                </div>
+                <button type="button" class="wish-btn ${isWished ? 'active' : ''}" onclick="toggleWishlistItem(event, '${item.id}')">${isWished ? '♥ 찜함' : '♡ 찜'}</button>
               </div>
               <h3 class="feed-title">${item.title}</h3>
               <div class="feed-price-row">1일 ${formatWon(item.dailyPrice)} <span class="deposit">· 보증금 ${formatWon(item.deposit)}</span></div>
-              <div class="feed-sub-info">구성품: ${item.components || '-'} · 등록: ${item.owner || '이웃'}</div>
+              <div class="feed-sub-info">구성품: ${item.components || '-'} · 등록: ${item.owner || '이웃'}${tradeBadge}</div>
             </div>
           </div>
         `;
@@ -3083,6 +3428,8 @@
       const tomorrowStr = toInputDateString(tomorrow);
       const h = getHandoverForItem(item);
       const loc = [item.sido, item.sigungu, item.dong].filter(Boolean).join(' ');
+      const isWished = wishlistIds.includes(item.id);
+      const completedCnt = getCompletedTradeCountForOwner(item.owner);
 
       const ownerActionsHtml = item.isCustom
         ? `<div class="owner-actions">
@@ -3091,29 +3438,43 @@
            </div>`
         : '';
 
+      const bookedNoticeHtml = (h && !h.returnConfirmed)
+        ? `<div class="booked-notice-box">📅 현재 예약/대여 중인 기간: <strong>${h.startStr} ~ ${h.endStr}</strong> (${h.days}일) — 해당 기간과 겹치는 날짜는 대여 신청 시 안내됩니다.</div>`
+        : '';
+
       const handoverHtml = h
         ? `<div class="handover-box">
              <div class="handover-header">
-               <span class="handover-title">🤝 대여 신청 및 인계·인수 확인</span>
-               <span class="handover-status-pill ${(h.giverConfirmed && h.receiverConfirmed) ? 'complete' : ''}">${(h.giverConfirmed && h.receiverConfirmed) ? '양측 인수 완료 · 대여 진행 중' : '상대방 확인 대기 중'}</span>
+               <span class="handover-title">🤝 대여 신청 및 인계·인수·반납 확인</span>
+               <span class="handover-status-pill ${(h.returnConfirmed || (h.giverConfirmed && h.receiverConfirmed)) ? 'complete' : ''}">${
+                 h.returnConfirmed
+                   ? '반납 완료 · 거래 종료'
+                   : ((h.giverConfirmed && h.receiverConfirmed) ? '양측 인수 완료 · 대여 진행 중' : '상대방 확인 대기 중')
+               }</span>
              </div>
              <div style="font-size:13px; color:#1f2937; margin-bottom:8px;">
                기간: <strong>${h.startStr} ~ ${h.endStr} (${h.days}일)</strong> · 총 ${formatWon(h.total)}<br />
                인계자: <strong>${h.giverName || item.owner || '등록자'}</strong> (${h.giverConfirmed ? '✅ 확인 완료' : '⏳ 대기'}) /
-               인수자: <strong>${h.receiverName || '신청자'}</strong> (${h.receiverConfirmed ? '✅ 확인 완료' : '⏳ 대기'})
+               인수자: <strong>${h.receiverName || '신청자'}</strong> (${h.receiverConfirmed ? '✅ 확인 완료' : '⏳ 대기'}) /
+               반납 확인: <strong>${h.returnConfirmed ? '✅ 반납 완료' : '⏳ 반납 전'}</strong>
              </div>
              <div class="handover-btn-grid">
                <button type="button" class="handover-role-btn ${h.giverConfirmed ? 'confirmed' : ''}" onclick="confirmHandoverRole('${item.id}', 'giver')">${h.giverConfirmed ? '✅ 인계자 확인됨' : '인계자 물품 인계 확인'}</button>
                <button type="button" class="handover-role-btn ${h.receiverConfirmed ? 'confirmed' : ''}" onclick="confirmHandoverRole('${item.id}', 'receiver')">${h.receiverConfirmed ? '✅ 인수자 확인됨' : '인수자 물품 인수 확인'}</button>
              </div>
-             <button type="button" class="reset-handover-btn" onclick="resetHandover('${item.id}')">인수 확인 초기화</button>
+             <button type="button" class="return-confirm-btn ${h.returnConfirmed ? 'confirmed' : ''}" onclick="confirmReturnItem('${item.id}')">${h.returnConfirmed ? '✅ 반납 완료 확인됨 (보증금 정산 완료)' : '📦 반납 완료 확인하기'}</button>
+             <button type="button" class="reset-handover-btn" onclick="resetHandover('${item.id}')">거래/인수 확인 초기화</button>
            </div>`
         : '';
 
       panel.innerHTML = `
         <div class="modal-header">
           <span class="badge">${item.categoryLabel || getCategoryLabel(item.category)} · 📍 ${loc}</span>
-          <button type="button" class="modal-close-btn" onclick="closeDetailModal()">✕ 닫기</button>
+          <div class="modal-header-actions">
+            <button type="button" class="wish-btn ${isWished ? 'active' : ''}" onclick="toggleWishlistItem(event, '${item.id}'); openDetailModal('${item.id}');">${isWished ? '♥ 찜함' : '♡ 찜'}</button>
+            <button type="button" class="report-btn" onclick="openReportModal('${item.id}')">🚨 신고</button>
+            <button type="button" class="modal-close-btn" onclick="closeDetailModal()">✕ 닫기</button>
+          </div>
         </div>
         ${item.photoData ? `<div class="detail-photo-box"><img src="${item.photoData}" alt="${item.title}" /></div>` : ''}
         <div class="detail-title-row">
@@ -3121,7 +3482,8 @@
           ${ownerActionsHtml}
         </div>
         <div class="price">1일 ${formatWon(item.dailyPrice)} <span class="deposit">· 보증금 ${formatWon(item.deposit)}</span></div>
-        <div style="font-size:12px; color:#6b7280;">인계자(등록자): <strong>${item.owner || '기본 등록 물품'}</strong></div>
+        <div style="font-size:12px; color:#6b7280;">인계자(등록자): <strong>${item.owner || '기본 등록 물품'}</strong> ${completedCnt > 0 ? `<span class="badge done">🏅 거래완료 ${completedCnt}회</span>` : ''}</div>
+        ${bookedNoticeHtml}
         <p class="components-text"><strong>구성품:</strong> ${item.components || '-'}</p>
         <div class="desc-box">${item.description || ''}</div>
 
@@ -3167,6 +3529,7 @@
       const sumEl = document.getElementById(`rental-summary-${itemId}`);
       const errEl = document.getElementById(`rental-error-${itemId}`);
       const days = calculateDays(startStr, endStr);
+      const h = getHandoverForItem(item);
 
       if (days === null) {
         if (badgeEl) badgeEl.textContent = '날짜 선택';
@@ -3177,7 +3540,11 @@
         if (errEl) errEl.textContent = '종료일은 시작일 이후여야 합니다.';
         return;
       }
-      if (errEl) errEl.textContent = '';
+      if (h && !h.returnConfirmed && hasDateOverlap(startStr, endStr, h.startStr, h.endStr)) {
+        if (errEl) errEl.textContent = `선택한 기간이 기존 예약(${h.startStr} ~ ${h.endStr})과 겹칩니다.`;
+      } else {
+        if (errEl) errEl.textContent = '';
+      }
       if (badgeEl) badgeEl.textContent = `${days}일`;
       const rentalFee = days * Number(item.dailyPrice || 0);
       const total = rentalFee + Number(item.deposit || 0);
@@ -3195,9 +3562,14 @@
       const statusEl = document.getElementById(`rental-status-${itemId}`);
       const checks = Array.from(document.querySelectorAll('#detail-modal .chk-item'));
       const days = calculateDays(startStr, endStr);
+      const h = getHandoverForItem(item);
 
       if (!days || days < 1) {
         errEl.textContent = '올바른 대여 기간을 선택해 주세요.';
+        return;
+      }
+      if (h && !h.returnConfirmed && hasDateOverlap(startStr, endStr, h.startStr, h.endStr)) {
+        errEl.textContent = `기존 예약 기간(${h.startStr} ~ ${h.endStr})과 겹쳐 신청할 수 없습니다. 다른 날짜를 선택해 주세요.`;
         return;
       }
       if (!checks.every(c => c.checked)) {
@@ -3212,7 +3584,8 @@
         giverName: item.owner || '기본 등록 물품',
         receiverName: currentUser ? currentUser.nickname : '이웃 신청자',
         receiverUserId: currentUser ? currentUser.id : '',
-        giverConfirmed: false, receiverConfirmed: false, updatedAt: formatNowTime()
+        giverConfirmed: false, receiverConfirmed: false, returnConfirmed: false,
+        updatedAt: formatNowTime()
       };
 
       if (item.isCustom) {
@@ -3243,6 +3616,24 @@
       }
     };
 
+    window.confirmReturnItem = async function (itemId) {
+      const item = items.find(i => i.id === itemId);
+      if (!item) return;
+      const currentH = getHandoverForItem(item);
+      if (!currentH) return;
+      const nextH = {
+        ...currentH,
+        returnConfirmed: !currentH.returnConfirmed,
+        updatedAt: formatNowTime()
+      };
+      if (item.isCustom) {
+        await updateDoc(doc(db, 'rental_items', item.id), { handover: nextH });
+      } else {
+        localHandoverState[item.id] = nextH;
+        window.openDetailModal(item.id);
+      }
+    };
+
     window.resetHandover = async function (itemId) {
       const item = items.find(i => i.id === itemId);
       if (!item) return;
@@ -3258,9 +3649,10 @@
     onSnapshot(query(itemsCollection, orderBy('createdAt', 'desc')), snapshot => {
       const customItems = snapshot.docs.map(d => ({ id: d.id, ...d.data(), isCustom: true }));
       items = [...customItems, ...defaultItems];
+      renderAuthBar();
       if (window.__pendingViewName === 'home') window.renderFeed();
       if (window.__pendingViewName === 'explore') window.renderExploreHub();
-      if (window.__pendingViewName === 'mypage' && currentUser) window.renderMypageView();
+      if (window.__pendingViewName === 'mypage') window.renderMypageView();
       if (activeDetailItemId) {
         const stillExists = items.some(i => i.id === activeDetailItemId);
         if (stillExists) window.openDetailModal(activeDetailItemId);

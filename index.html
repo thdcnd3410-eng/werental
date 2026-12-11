@@ -38,7 +38,7 @@
       opacity: 0.95;
     }
 
-    /* 상단 간단 회원 바 */
+    /* 상단 회원 + 수다방 바 */
     .auth-bar {
       background-color: white;
       border: 1px solid #e5e7eb;
@@ -58,6 +58,7 @@
     }
     .auth-btn-group {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
     }
     .auth-btn {
@@ -85,6 +86,14 @@
       background-color: #ecfdf5;
       color: #047857;
       border-color: #6ee7b7;
+    }
+    .auth-btn.chat {
+      background-color: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    .auth-btn.chat:hover {
+      background-color: #fde68a;
     }
 
     /* 상단 3단계 지역 필터 + 카테고리 필터 + 등록 버튼 */
@@ -311,7 +320,7 @@
       align-items: center;
     }
 
-    /* 당근마켓 벤치마킹 목록형 카드 */
+    /* 목록형 카드 */
     .feed-list {
       display: flex;
       flex-direction: column;
@@ -459,7 +468,7 @@
       position: relative;
     }
     .modal-panel.narrow {
-      max-width: 480px;
+      max-width: 500px;
     }
     .modal-header {
       display: flex;
@@ -514,7 +523,7 @@
       background-color: #e5e7eb;
     }
 
-    /* 회원 탭 / 동의 박스 / 마이페이지 */
+    /* 회원 탭 / 찾기 링크 / 동의 박스 / 마이페이지 */
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -535,6 +544,34 @@
       background-color: #2563eb;
       color: white;
       border-color: #2563eb;
+    }
+    .find-account-links {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+    .find-link-btn {
+      background: none;
+      border: none;
+      color: #2563eb;
+      text-decoration: underline;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 0;
+    }
+    .find-result-box {
+      margin-top: 10px;
+      background-color: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      line-height: 1.5;
     }
     .privacy-box {
       background-color: #f8fafc;
@@ -599,6 +636,101 @@
       font-weight: bold;
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    /* 지역별 수다방 스타일 */
+    .chat-region-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+      background-color: #fffbeb;
+      border: 1px solid #fde68a;
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .chat-region-bar select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #f59e0b;
+      background-color: white;
+      font-size: 13px;
+      font-weight: bold;
+      color: #92400e;
+    }
+    .chat-messages-box {
+      height: 320px;
+      overflow-y: auto;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .chat-bubble {
+      background-color: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .chat-bubble.mine {
+      background-color: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .chat-bubble-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+    .chat-author {
+      font-weight: bold;
+      color: #111827;
+    }
+    .chat-time {
+      color: #6b7280;
+      font-size: 11px;
+    }
+    .chat-del-btn {
+      background: none;
+      border: none;
+      color: #dc2626;
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .chat-send-btn {
+      background-color: #f59e0b;
+      color: white;
+      border: none;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chat-send-btn:hover {
+      background-color: #d97706;
     }
 
     .detail-photo-box {
@@ -934,7 +1066,8 @@
       .region-filter-row,
       .region-3step-grid,
       .form-grid,
-      .handover-btn-grid {
+      .handover-btn-grid,
+      .chat-region-bar {
         grid-template-columns: 1fr;
       }
       .toggle-form-btn {
@@ -962,12 +1095,13 @@
       <p>물품을 눌러 상세 설명·체크리스트·인수 확인을 보고, 이웃과 안전하게 대여해 보세요!</p>
     </div>
 
-    <!-- 상단 간단 회원 바 -->
+    <!-- 상단 회원 + 지역별 수다방 바 -->
     <div class="auth-bar" id="auth-bar">
       <div class="auth-status" id="auth-status-text">
         비회원 둘러보기 중 · <strong>회원가입/로그인</strong> 시 닉네임·동네·내 정보가 자동 연결됩니다.
       </div>
       <div class="auth-btn-group" id="auth-btn-group">
+        <button type="button" class="auth-btn chat" onclick="openChatModal()">💬 지역별 수다방</button>
         <button type="button" class="auth-btn" onclick="openAuthModal('login')">로그인</button>
         <button type="button" class="auth-btn primary" onclick="openAuthModal('signup')">회원가입</button>
       </div>
@@ -1100,38 +1234,51 @@
     <div class="modal-panel" id="detail-modal-panel"></div>
   </div>
 
-  <!-- 회원가입 / 로그인 모달 -->
+  <!-- 회원가입 / 로그인 / 아이디·비밀번호 찾기 모달 -->
   <div class="modal-backdrop" id="auth-modal" onclick="handleBackdropClick(event, 'auth-modal', closeAuthModal)">
     <div class="modal-panel narrow" id="auth-modal-panel">
       <div class="modal-header">
-        <h2 id="auth-modal-title">간단 회원가입 / 로그인</h2>
+        <h2 id="auth-modal-title">로그인 / 회원가입</h2>
         <button type="button" class="modal-close-btn" onclick="closeAuthModal()">✕ 닫기</button>
       </div>
 
-      <div class="auth-tabs">
+      <div class="auth-tabs" id="auth-main-tabs">
         <button type="button" class="auth-tab-btn active" id="tab-login" onclick="switchAuthTab('login')">로그인</button>
         <button type="button" class="auth-tab-btn" id="tab-signup" onclick="switchAuthTab('signup')">회원가입</button>
       </div>
 
-      <!-- 로그인 폼 -->
+      <!-- 로그인 폼 (아이디 + 비밀번호) -->
       <div id="login-form-box">
         <div class="form-grid" style="grid-template-columns: 1fr;">
           <div class="form-group">
-            <label for="login-phone">전화번호 *</label>
-            <input type="tel" id="login-phone" placeholder="예: 010-1234-5678">
+            <label for="login-userid">아이디 *</label>
+            <input type="text" id="login-userid" placeholder="가입한 아이디 입력">
           </div>
           <div class="form-group">
             <label for="login-password">비밀번호 *</label>
-            <input type="password" id="login-password" placeholder="가입 시 설정한 비밀번호">
+            <input type="password" id="login-password" placeholder="비밀번호 입력">
           </div>
         </div>
         <div class="error-msg" id="login-error" style="margin-top: 10px;"></div>
         <button type="button" class="apply-btn" style="margin-top: 8px;" onclick="handleLogin()">로그인하기</button>
+
+        <div class="find-account-links">
+          <button type="button" class="find-link-btn" onclick="switchAuthTab('find-id')">전화번호로 아이디 찾기</button>
+          <button type="button" class="find-link-btn" onclick="switchAuthTab('find-pw')">전화번호로 비밀번호 찾기</button>
+        </div>
       </div>
 
-      <!-- 간단 회원가입 폼 (이름 / 닉네임 / 지역 / 전화번호) -->
+      <!-- 회원가입 폼 -->
       <div id="signup-form-box" style="display: none;">
         <div class="form-grid">
+          <div class="form-group">
+            <label for="signup-userid">아이디 (영문/숫자 4자 이상) *</label>
+            <input type="text" id="signup-userid" placeholder="예: hobby01">
+          </div>
+          <div class="form-group">
+            <label for="signup-password">비밀번호 (4자 이상) *</label>
+            <input type="password" id="signup-password" placeholder="비밀번호 입력">
+          </div>
           <div class="form-group">
             <label for="signup-name">이름 *</label>
             <input type="text" id="signup-name" placeholder="예: 홍길동">
@@ -1140,13 +1287,9 @@
             <label for="signup-nickname">닉네임 *</label>
             <input type="text" id="signup-nickname" placeholder="예: 평동 캠퍼">
           </div>
-          <div class="form-group">
-            <label for="signup-phone">전화번호 *</label>
+          <div class="form-group full">
+            <label for="signup-phone">전화번호 (아이디/비밀번호 찾기용) *</label>
             <input type="tel" id="signup-phone" placeholder="예: 010-1234-5678">
-          </div>
-          <div class="form-group">
-            <label for="signup-password">비밀번호 (4자 이상) *</label>
-            <input type="password" id="signup-password" placeholder="간편 비밀번호 입력">
           </div>
           <div class="form-group full">
             <label>기본 활동 지역 (시/도 · 시/군/구 · 동) *</label>
@@ -1160,8 +1303,8 @@
 
         <div class="privacy-box">
           <strong>[개인정보보호법 안내 · 필수 동의]</strong><br>
-          • <strong>수집 항목:</strong> 이름, 닉네임, 전화번호, 기본 활동 지역(시/도·시/군/구·동), 비밀번호<br>
-          • <strong>이용 목적:</strong> 회원 식별, 이웃 간 물품 대여 중개 및 거래 연락·인수 확인 지원<br>
+          • <strong>수집 항목:</strong> 아이디, 비밀번호, 이름, 닉네임, 전화번호, 기본 활동 지역(시/도·시/군/구·동)<br>
+          • <strong>이용 목적:</strong> 회원 식별, 계정 찾기, 이웃 간 물품 대여 중개 및 거래 연락·인수 확인 지원<br>
           • <strong>보유 및 이용 기간:</strong> 회원 탈퇴 또는 삭제 요청 시까지 보관 후 파기 (프로토타입 환경으로 주민등록번호·본인인증 등 민감정보는 수집하지 않습니다.)
         </div>
 
@@ -1172,6 +1315,81 @@
 
         <div class="error-msg" id="signup-error" style="margin-top: 10px;"></div>
         <button type="button" class="apply-btn" style="margin-top: 8px; background-color: #10b981;" onclick="handleSignup()">간편 회원가입 완료</button>
+      </div>
+
+      <!-- 전화번호로 아이디 찾기 폼 -->
+      <div id="find-id-box" style="display: none;">
+        <p style="font-size:13px; color:#4b5563; margin:0 0 12px 0;">가입 시 등록한 <strong>이름</strong>과 <strong>전화번호</strong>를 입력해 주세요.</p>
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+          <div class="form-group">
+            <label for="find-id-name">이름 *</label>
+            <input type="text" id="find-id-name" placeholder="예: 홍길동">
+          </div>
+          <div class="form-group">
+            <label for="find-id-phone">전화번호 *</label>
+            <input type="tel" id="find-id-phone" placeholder="예: 010-1234-5678">
+          </div>
+        </div>
+        <div class="error-msg" id="find-id-error" style="margin-top:10px;"></div>
+        <div class="find-result-box" id="find-id-result" style="display:none;"></div>
+        <button type="button" class="apply-btn" style="margin-top:8px;" onclick="handleFindId()">아이디 찾기</button>
+        <div class="find-account-links">
+          <button type="button" class="find-link-btn" onclick="switchAuthTab('login')">로그인으로 돌아가기</button>
+          <button type="button" class="find-link-btn" onclick="switchAuthTab('find-pw')">비밀번호 찾기</button>
+        </div>
+      </div>
+
+      <!-- 전화번호로 비밀번호 찾기/재설정 폼 -->
+      <div id="find-pw-box" style="display: none;">
+        <p style="font-size:13px; color:#4b5563; margin:0 0 12px 0;"><strong>아이디</strong>, <strong>이름</strong>, <strong>전화번호</strong>가 일치하면 새 비밀번호로 바로 변경할 수 있습니다.</p>
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+          <div class="form-group">
+            <label for="find-pw-userid">아이디 *</label>
+            <input type="text" id="find-pw-userid" placeholder="가입한 아이디">
+          </div>
+          <div class="form-group">
+            <label for="find-pw-name">이름 *</label>
+            <input type="text" id="find-pw-name" placeholder="가입한 이름">
+          </div>
+          <div class="form-group">
+            <label for="find-pw-phone">전화번호 *</label>
+            <input type="tel" id="find-pw-phone" placeholder="예: 010-1234-5678">
+          </div>
+          <div class="form-group">
+            <label for="find-pw-new">새 비밀번호 (4자 이상) *</label>
+            <input type="password" id="find-pw-new" placeholder="새 비밀번호 입력">
+          </div>
+        </div>
+        <div class="error-msg" id="find-pw-error" style="margin-top:10px;"></div>
+        <div class="find-result-box" id="find-pw-result" style="display:none;"></div>
+        <button type="button" class="apply-btn" style="margin-top:8px; background-color:#059669;" onclick="handleResetPassword()">새 비밀번호 설정</button>
+        <div class="find-account-links">
+          <button type="button" class="find-link-btn" onclick="switchAuthTab('login')">로그인으로 돌아가기</button>
+          <button type="button" class="find-link-btn" onclick="switchAuthTab('find-id')">아이디 찾기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 지역별 수다방 모달 -->
+  <div class="modal-backdrop" id="chat-modal" onclick="handleBackdropClick(event, 'chat-modal', closeChatModal)">
+    <div class="modal-panel" id="chat-modal-panel">
+      <div class="modal-header">
+        <h2>💬 지역별 수다방</h2>
+        <button type="button" class="modal-close-btn" onclick="closeChatModal()">✕ 닫기</button>
+      </div>
+
+      <div class="chat-region-bar">
+        <select id="chat-sido" onchange="onChatSidoChange()"></select>
+        <select id="chat-sigungu" onchange="renderChatMessages()"></select>
+      </div>
+
+      <div class="chat-messages-box" id="chat-messages-box"></div>
+
+      <div class="error-msg" id="chat-error" style="margin-bottom:6px;"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="이웃과 대여 팁이나 동네 소식을 나눠보세요..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+        <button type="button" class="chat-send-btn" onclick="sendChatMessage()">전송</button>
       </div>
     </div>
   </div>
@@ -1190,9 +1408,9 @@
       </div>
       <div style="font-size: 13px; color: #374151; line-height: 1.6;">
         <p><strong>1. 개인정보 최소 수집 원칙</strong><br>
-        본 서비스는 개인 간(P2P) 취미 물품 대여 중개 시연 및 운영에 필요한 최소한의 정보(이름, 닉네임, 전화번호, 기본 활동 지역)만 수집합니다. 현재 테스트 단계에서는 주민등록번호 등 고유식별정보는 수집하지 않습니다.</p>
+        본 서비스는 개인 간(P2P) 취미 물품 대여 중개 시연 및 운영에 필요한 최소한의 정보(아이디, 비밀번호, 이름, 닉네임, 전화번호, 기본 활동 지역)만 수집합니다. 현재 테스트 단계에서는 주민등록번호 등 고유식별정보는 수집하지 않습니다.</p>
         <p><strong>2. 개인정보의 이용 목적</strong><br>
-        회원 계정 식별, 물품 등록·대여 신청 및 인계·인수 확인 내역 제공, 거래 당사자 간 원활한 대여 진행을 위해 이용합니다.</p>
+        회원 계정 식별, 전화번호 기반 아이디·비밀번호 찾기, 물품 등록·대여 신청 및 인계·인수 확인 내역 제공, 지역별 이웃 소통을 위해 이용합니다.</p>
         <p><strong>3. 보유 및 이용 기간과 파기</strong><br>
         회원 탈퇴 또는 정보 삭제 요청 시 지체 없이 삭제합니다. 단, 추후 정식 상용 서비스 전환 시 별도 본인확인 절차 및 강화된 보안·처리방침이 적용될 수 있습니다.</p>
         <p><strong>4. 이용자의 권리</strong><br>
@@ -1231,6 +1449,7 @@
     const db = getFirestore(app);
     const itemsCollection = collection(db, 'rental_items');
     const usersCollection = collection(db, 'rental_users');
+    const chatCollection = collection(db, 'chat_messages');
 
     const KOREA_REGIONS = {
       '서울특별시': {
@@ -1500,6 +1719,7 @@
     let currentCategory = 'all';
     let items = [];
     let registeredUsers = [];
+    let chatMessages = [];
     let currentUser = null;
     let selectedPhotoBase64 = '';
     let editingDocId = null;
@@ -1600,9 +1820,10 @@
       const filterSido = document.getElementById('filter-sido');
       const regSido = document.getElementById('reg-sido');
       const signupSido = document.getElementById('signup-sido');
+      const chatSido = document.getElementById('chat-sido');
 
       Object.keys(KOREA_REGIONS).forEach(function (sido) {
-        [filterSido, regSido, signupSido].forEach(function (sel) {
+        [filterSido, regSido, signupSido, chatSido].forEach(function (sel) {
           const opt = document.createElement('option');
           opt.value = sido;
           opt.textContent = sido;
@@ -1615,6 +1836,9 @@
 
       signupSido.value = '광주광역시';
       window.onSignupSidoChange('광산구');
+
+      chatSido.value = '광주광역시';
+      window.onChatSidoChange('광산구');
     }
 
     window.onFilterSidoChange = function () {
@@ -1643,6 +1867,12 @@
       populateSigunguSelect(document.getElementById('signup-sigungu'), sido, selectedSigungu);
     };
 
+    window.onChatSidoChange = function (selectedSigungu) {
+      const sido = document.getElementById('chat-sido').value;
+      populateSigunguSelect(document.getElementById('chat-sigungu'), sido, selectedSigungu);
+      window.renderChatMessages();
+    };
+
     function renderAuthBar() {
       const statusEl = document.getElementById('auth-status-text');
       const btnGroupEl = document.getElementById('auth-btn-group');
@@ -1650,9 +1880,10 @@
       if (currentUser) {
         const regionStr = [currentUser.sido, currentUser.sigungu, currentUser.dong].filter(Boolean).join(' ');
         statusEl.innerHTML = `
-          <strong>${currentUser.nickname}</strong> (${currentUser.name})님 로그인 중 · 📍 ${regionStr}
+          <strong>${currentUser.nickname}</strong> (${currentUser.userId})님 로그인 중 · 📍 ${regionStr}
         `;
         btnGroupEl.innerHTML = `
+          <button type="button" class="auth-btn chat" onclick="openChatModal()">💬 지역별 수다방</button>
           <button type="button" class="auth-btn mypage" onclick="openMypageModal()">👤 내 정보</button>
           <button type="button" class="auth-btn" onclick="handleLogout()">로그아웃</button>
         `;
@@ -1661,6 +1892,7 @@
           비회원 둘러보기 중 · <strong>회원가입/로그인</strong> 시 닉네임·동네·내 정보가 자동 연결됩니다.
         `;
         btnGroupEl.innerHTML = `
+          <button type="button" class="auth-btn chat" onclick="openChatModal()">💬 지역별 수다방</button>
           <button type="button" class="auth-btn" onclick="openAuthModal('login')">로그인</button>
           <button type="button" class="auth-btn primary" onclick="openAuthModal('signup')">회원가입</button>
         `;
@@ -1671,6 +1903,10 @@
       window.switchAuthTab(tabName || 'login');
       document.getElementById('login-error').textContent = '';
       document.getElementById('signup-error').textContent = '';
+      document.getElementById('find-id-error').textContent = '';
+      document.getElementById('find-pw-error').textContent = '';
+      document.getElementById('find-id-result').style.display = 'none';
+      document.getElementById('find-pw-result').style.display = 'none';
       document.getElementById('auth-modal').classList.add('open');
     };
 
@@ -1679,39 +1915,81 @@
     };
 
     window.switchAuthTab = function (tabName) {
+      const mainTabs = document.getElementById('auth-main-tabs');
+      const titleEl = document.getElementById('auth-modal-title');
+      const loginBox = document.getElementById('login-form-box');
+      const signupBox = document.getElementById('signup-form-box');
+      const findIdBox = document.getElementById('find-id-box');
+      const findPwBox = document.getElementById('find-pw-box');
+
+      loginBox.style.display = 'none';
+      signupBox.style.display = 'none';
+      findIdBox.style.display = 'none';
+      findPwBox.style.display = 'none';
+
+      if (tabName === 'find-id') {
+        mainTabs.style.display = 'none';
+        titleEl.textContent = '전화번호로 아이디 찾기';
+        findIdBox.style.display = 'block';
+        document.getElementById('find-id-error').textContent = '';
+        document.getElementById('find-id-result').style.display = 'none';
+        return;
+      }
+
+      if (tabName === 'find-pw') {
+        mainTabs.style.display = 'none';
+        titleEl.textContent = '전화번호로 비밀번호 찾기';
+        findPwBox.style.display = 'block';
+        document.getElementById('find-pw-error').textContent = '';
+        document.getElementById('find-pw-result').style.display = 'none';
+        return;
+      }
+
+      mainTabs.style.display = 'grid';
+      titleEl.textContent = '로그인 / 회원가입';
       const isSignup = tabName === 'signup';
       document.getElementById('tab-login').classList.toggle('active', !isSignup);
       document.getElementById('tab-signup').classList.toggle('active', isSignup);
-      document.getElementById('login-form-box').style.display = isSignup ? 'none' : 'block';
-      document.getElementById('signup-form-box').style.display = isSignup ? 'block' : 'none';
+      loginBox.style.display = isSignup ? 'none' : 'block';
+      signupBox.style.display = isSignup ? 'block' : 'none';
     };
 
     function normalizePhone(phone) {
       return (phone || '').replace(/[^0-9]/g, '');
     }
 
+    function normalizeUserId(userId) {
+      return (userId || '').trim().toLowerCase();
+    }
+
     window.handleSignup = async function () {
+      const userIdRaw = document.getElementById('signup-userid').value.trim();
+      const userId = normalizeUserId(userIdRaw);
+      const password = document.getElementById('signup-password').value;
       const name = document.getElementById('signup-name').value.trim();
       const nickname = document.getElementById('signup-nickname').value.trim();
       const phoneRaw = document.getElementById('signup-phone').value.trim();
       const phoneDigits = normalizePhone(phoneRaw);
-      const password = document.getElementById('signup-password').value;
       const sido = document.getElementById('signup-sido').value;
       const sigungu = document.getElementById('signup-sigungu').value;
       const dong = document.getElementById('signup-dong').value.trim();
       const agreed = document.getElementById('signup-privacy-agree').checked;
       const errorEl = document.getElementById('signup-error');
 
-      if (!name || !nickname || !phoneDigits || !dong) {
-        errorEl.textContent = '이름, 닉네임, 전화번호, 동 단위 지역을 모두 입력해 주세요.';
+      if (!userId || !name || !nickname || !phoneDigits || !dong) {
+        errorEl.textContent = '아이디, 이름, 닉네임, 전화번호, 동 단위 지역을 모두 입력해 주세요.';
         return;
       }
-      if (phoneDigits.length < 9) {
-        errorEl.textContent = '올바른 전화번호를 입력해 주세요.';
+      if (!/^[a-z0-9_]{4,20}$/.test(userId)) {
+        errorEl.textContent = '아이디는 영문 소문자, 숫자, 밑줄(_) 4~20자로 입력해 주세요.';
         return;
       }
       if (!password || password.length < 4) {
         errorEl.textContent = '비밀번호는 4자 이상 입력해 주세요.';
+        return;
+      }
+      if (phoneDigits.length < 9) {
+        errorEl.textContent = '올바른 전화번호를 입력해 주세요.';
         return;
       }
       if (!agreed) {
@@ -1719,19 +1997,26 @@
         return;
       }
 
-      const duplicate = registeredUsers.find(u => normalizePhone(u.phone) === phoneDigits);
-      if (duplicate) {
-        errorEl.textContent = '이미 가입된 전화번호입니다. 로그인 탭을 이용해 주세요.';
+      const duplicateId = registeredUsers.find(u => normalizeUserId(u.userId) === userId);
+      if (duplicateId) {
+        errorEl.textContent = '이미 사용 중인 아이디입니다. 다른 아이디를 입력해 주세요.';
+        return;
+      }
+
+      const duplicatePhone = registeredUsers.find(u => normalizePhone(u.phone) === phoneDigits);
+      if (duplicatePhone) {
+        errorEl.textContent = '이미 가입된 전화번호입니다. 로그인 탭에서 아이디 찾기를 이용해 주세요.';
         return;
       }
 
       try {
         errorEl.textContent = '';
         const docRef = await addDoc(usersCollection, {
+          userId: userId,
+          password: password,
           name: name,
           nickname: nickname,
           phone: phoneRaw,
-          password: password,
           sido: sido,
           sigungu: sigungu,
           dong: dong,
@@ -1739,17 +2024,17 @@
           createdAt: serverTimestamp()
         });
 
-        const createdUser = {
+        currentUser = {
           id: docRef.id,
+          userId,
+          password,
           name,
           nickname,
           phone: phoneRaw,
-          password,
           sido,
           sigungu,
           dong
         };
-        currentUser = createdUser;
         localStorage.setItem(SESSION_STORAGE_KEY, docRef.id);
         renderAuthBar();
         window.closeAuthModal();
@@ -1760,21 +2045,21 @@
     };
 
     window.handleLogin = function () {
-      const phoneDigits = normalizePhone(document.getElementById('login-phone').value.trim());
+      const userId = normalizeUserId(document.getElementById('login-userid').value);
       const password = document.getElementById('login-password').value;
       const errorEl = document.getElementById('login-error');
 
-      if (!phoneDigits || !password) {
-        errorEl.textContent = '전화번호와 비밀번호를 입력해 주세요.';
+      if (!userId || !password) {
+        errorEl.textContent = '아이디와 비밀번호를 입력해 주세요.';
         return;
       }
 
       const found = registeredUsers.find(
-        u => normalizePhone(u.phone) === phoneDigits && u.password === password
+        u => normalizeUserId(u.userId) === userId && u.password === password
       );
 
       if (!found) {
-        errorEl.textContent = '전화번호 또는 비밀번호가 일치하지 않습니다.';
+        errorEl.textContent = '아이디 또는 비밀번호가 일치하지 않습니다.';
         return;
       }
 
@@ -1785,6 +2070,80 @@
       window.closeAuthModal();
     };
 
+    window.handleFindId = function () {
+      const name = document.getElementById('find-id-name').value.trim();
+      const phoneDigits = normalizePhone(document.getElementById('find-id-phone').value.trim());
+      const errorEl = document.getElementById('find-id-error');
+      const resultEl = document.getElementById('find-id-result');
+
+      errorEl.textContent = '';
+      resultEl.style.display = 'none';
+
+      if (!name || !phoneDigits) {
+        errorEl.textContent = '이름과 전화번호를 모두 입력해 주세요.';
+        return;
+      }
+
+      const matched = registeredUsers.find(
+        u => (u.name || '').trim() === name && normalizePhone(u.phone) === phoneDigits
+      );
+
+      if (!matched) {
+        errorEl.textContent = '입력하신 이름과 전화번호로 등록된 회원을 찾을 수 없습니다.';
+        return;
+      }
+
+      resultEl.style.display = 'block';
+      resultEl.innerHTML = `가입된 아이디를 찾았습니다.<br>아이디: <strong>${matched.userId}</strong>`;
+      document.getElementById('login-userid').value = matched.userId;
+    };
+
+    window.handleResetPassword = async function () {
+      const userId = normalizeUserId(document.getElementById('find-pw-userid').value);
+      const name = document.getElementById('find-pw-name').value.trim();
+      const phoneDigits = normalizePhone(document.getElementById('find-pw-phone').value.trim());
+      const newPassword = document.getElementById('find-pw-new').value;
+      const errorEl = document.getElementById('find-pw-error');
+      const resultEl = document.getElementById('find-pw-result');
+
+      errorEl.textContent = '';
+      resultEl.style.display = 'none';
+
+      if (!userId || !name || !phoneDigits) {
+        errorEl.textContent = '아이디, 이름, 전화번호를 모두 입력해 주세요.';
+        return;
+      }
+      if (!newPassword || newPassword.length < 4) {
+        errorEl.textContent = '새 비밀번호는 4자 이상 입력해 주세요.';
+        return;
+      }
+
+      const matched = registeredUsers.find(
+        u => normalizeUserId(u.userId) === userId &&
+             (u.name || '').trim() === name &&
+             normalizePhone(u.phone) === phoneDigits
+      );
+
+      if (!matched) {
+        errorEl.textContent = '아이디, 이름, 전화번호가 일치하는 계정을 찾을 수 없습니다.';
+        return;
+      }
+
+      try {
+        await updateDoc(doc(db, 'rental_users', matched.id), {
+          password: newPassword,
+          updatedAt: serverTimestamp()
+        });
+        resultEl.style.display = 'block';
+        resultEl.innerHTML = '새 비밀번호가 설정되었습니다. 로그인 탭에서 새 비밀번호로 로그인해 주세요.';
+        document.getElementById('login-userid').value = matched.userId;
+        document.getElementById('login-password').value = '';
+      } catch (err) {
+        errorEl.textContent = '비밀번호 변경 중 오류가 발생했습니다.';
+        console.error(err);
+      }
+    };
+
     window.handleLogout = function () {
       currentUser = null;
       localStorage.removeItem(SESSION_STORAGE_KEY);
@@ -1792,6 +2151,123 @@
       window.closeMypageModal();
     };
 
+    /* 지역별 수다방 */
+    window.openChatModal = function () {
+      const chatSido = document.getElementById('chat-sido');
+      const filterSido = document.getElementById('filter-sido').value;
+      const filterSigungu = document.getElementById('filter-sigungu').value;
+
+      let targetSido = '광주광역시';
+      let targetSigungu = '광산구';
+
+      if (currentUser && KOREA_REGIONS[currentUser.sido]) {
+        targetSido = currentUser.sido;
+        targetSigungu = currentUser.sigungu;
+      } else if (filterSido !== 'all' && KOREA_REGIONS[filterSido]) {
+        targetSido = filterSido;
+        targetSigungu = filterSigungu !== 'all' ? filterSigungu : Object.keys(KOREA_REGIONS[filterSido])[0];
+      }
+
+      chatSido.value = targetSido;
+      window.onChatSidoChange(targetSigungu);
+      document.getElementById('chat-error').textContent = '';
+      document.getElementById('chat-modal').classList.add('open');
+    };
+
+    window.closeChatModal = function () {
+      document.getElementById('chat-modal').classList.remove('open');
+    };
+
+    window.renderChatMessages = function () {
+      const box = document.getElementById('chat-messages-box');
+      if (!box) return;
+
+      const sido = document.getElementById('chat-sido').value;
+      const sigungu = document.getElementById('chat-sigungu').value;
+
+      const regionMsgs = chatMessages.filter(
+        m => m.sido === sido && m.sigungu === sigungu
+      );
+
+      if (regionMsgs.length === 0) {
+        box.innerHTML = `<div style="text-align:center; color:#6b7280; font-size:13px; margin:auto 0;">
+          <strong>${sido} ${sigungu}</strong> 수다방의 첫 메시지를 남겨보세요!
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = '';
+      regionMsgs.forEach(function (msg) {
+        const isMine = currentUser && msg.authorUserId === currentUser.id;
+        const bubble = document.createElement('div');
+        bubble.className = 'chat-bubble' + (isMine ? ' mine' : '');
+
+        const delBtnHtml = isMine
+          ? `<button type="button" class="chat-del-btn" onclick="deleteChatMessage('${msg.id}')">삭제</button>`
+          : '';
+
+        bubble.innerHTML = `
+          <div class="chat-bubble-top">
+            <span class="chat-author">${msg.authorNickname}${msg.dong ? ' · ' + msg.dong : ''}</span>
+            <div>
+              <span class="chat-time">${msg.timeLabel || ''}</span>
+              ${delBtnHtml}
+            </div>
+          </div>
+          <div>${msg.text}</div>
+        `;
+        box.appendChild(bubble);
+      });
+
+      box.scrollTop = box.scrollHeight;
+    };
+
+    window.sendChatMessage = async function () {
+      const inputEl = document.getElementById('chat-input');
+      const errorEl = document.getElementById('chat-error');
+      const text = inputEl.value.trim();
+
+      if (!text) {
+        errorEl.textContent = '메시지 내용을 입력해 주세요.';
+        return;
+      }
+
+      const sido = document.getElementById('chat-sido').value;
+      const sigungu = document.getElementById('chat-sigungu').value;
+      const authorNickname = currentUser ? currentUser.nickname : '이웃 손님';
+      const authorUserId = currentUser ? currentUser.id : '';
+      const dong = currentUser ? (currentUser.dong || '') : '';
+
+      errorEl.textContent = '';
+      inputEl.value = '';
+
+      try {
+        await addDoc(chatCollection, {
+          sido,
+          sigungu,
+          dong,
+          authorNickname,
+          authorUserId,
+          text,
+          timeLabel: formatNowTime(),
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        errorEl.textContent = '메시지 전송 중 오류가 발생했습니다.';
+        console.error(err);
+      }
+    };
+
+    window.deleteChatMessage = async function (msgId) {
+      try {
+        await deleteDoc(doc(db, 'chat_messages', msgId));
+      } catch (err) {
+        alert('메시지 삭제 중 오류가 발생했습니다.');
+        console.error(err);
+      }
+    };
+
+    /* 마이페이지 */
     window.openMypageModal = function () {
       if (!currentUser) {
         window.openAuthModal('login');
@@ -1848,7 +2324,7 @@
         </div>
 
         <div class="mypage-section">
-          <h3>기본 회원 정보 수정</h3>
+          <h3>기본 회원 정보 수정 (아이디: <strong>${currentUser.userId}</strong>)</h3>
           <div class="form-grid">
             <div class="form-group">
               <label for="mp-name">이름 *</label>
@@ -2621,6 +3097,16 @@
       }
     }, function (err) {
       console.error('회원 목록 구독 오류:', err);
+    });
+
+    const chatQuery = query(chatCollection, orderBy('createdAt', 'asc'));
+    onSnapshot(chatQuery, function (snapshot) {
+      chatMessages = snapshot.docs.map(function (docSnap) {
+        return { id: docSnap.id, ...docSnap.data() };
+      });
+      window.renderChatMessages();
+    }, function (err) {
+      console.error('수다방 구독 오류:', err);
     });
 
     const q = query(itemsCollection, orderBy('createdAt', 'desc'));

@@ -1677,3 +1677,122 @@
         updatedHandover.receiverConfirmed = !updatedHandover.receiverConfirmed;
         updatedHandover.receiverAt = updatedHandover.receiverConfirmed ? nowStr : '';
       }
+
+      if (target.isCustom) {
+        try {
+          await updateDoc(doc(db, 'rental_items', itemId), {
+            handover: updatedHandover
+          });
+        } catch (err) {
+          alert('인수 확인 상태 저장 중 오류가 발생했습니다.');
+          console.error(err);
+        }
+      } else {
+        localHandoverState[itemId] = updatedHandover;
+        target.handover = updatedHandover;
+        window.renderFeed();
+        if (activeDetailItemId === itemId) {
+          window.openDetailModal(itemId);
+        }
+      }
+    };
+
+    window.resetHandover = async function (itemId) {
+      if (!confirm('이 물품의 대여 신청 및 인수 확인 기록을 초기화할까요?')) return;
+      const target = items.find(i => i.id === itemId);
+      if (!target) return;
+
+      if (target.isCustom) {
+        try {
+          await updateDoc(doc(db, 'rental_items', itemId), {
+            handover: null
+          });
+        } catch (err) {
+          alert('초기화 중 오류가 발생했습니다.');
+          console.error(err);
+        }
+      } else {
+        delete localHandoverState[itemId];
+        target.handover = null;
+        window.renderFeed();
+        if (activeDetailItemId === itemId) {
+          window.openDetailModal(itemId);
+        }
+      }
+    };
+
+    window.setCategoryFilter = function (category, clickedBtn) {
+      currentCategory = category;
+      const buttons = document.querySelectorAll('.filter-btn');
+      buttons.forEach(function (btn) {
+        btn.classList.remove('active');
+      });
+      if (clickedBtn) {
+        clickedBtn.classList.add('active');
+      }
+      window.renderFeed();
+    };
+
+    initRegionDropdowns();
+
+    const q = query(itemsCollection, orderBy('createdAt', 'desc'));
+    onSnapshot(q, function (snapshot) {
+      const cloudItems = snapshot.docs.map(function (docSnap) {
+        const data = docSnap.data();
+        return {
+          id: docSnap.id,
+          category: data.category,
+          categoryLabel: data.categoryLabel || getCategoryLabel(data.category),
+          sido: data.sido || '광주광역시',
+          sigungu: data.sigungu || '광산구',
+          dong: data.dong || '',
+          owner: data.owner || '이웃 대여자',
+          title: data.title,
+          dailyPrice: data.dailyPrice,
+          deposit: data.deposit,
+          components: data.components,
+          description: data.description || '',
+          photoData: data.photoData || '',
+          handover: data.handover || null,
+          isCustom: true
+        };
+      });
+
+      const mergedDefaults = defaultItems.map(d => ({
+        ...d,
+        handover: localHandoverState[d.id] || null
+      }));
+
+      items = [...cloudItems, ...mergedDefaults];
+      window.renderFeed();
+
+      // 모달이 열려 있는 상태에서 다른 기기가 인수 확인을 눌렀을 때 실시간 갱신
+      if (activeDetailItemId && items.some(i => i.id === activeDetailItemId)) {
+        const startInput = document.getElementById('modal-start');
+        const endInput = document.getElementById('modal-end');
+        const receiverInput = document.getElementById('modal-receiver');
+        const prevStart = startInput ? startInput.value : null;
+        const prevEnd = endInput ? endInput.value : null;
+        const prevReceiver = receiverInput ? receiverInput.value : null;
+
+        window.openDetailModal(activeDetailItemId);
+
+        if (prevStart && document.getElementById('modal-start')) {
+          document.getElementById('modal-start').value = prevStart;
+        }
+        if (prevEnd && document.getElementById('modal-end')) {
+          document.getElementById('modal-end').value = prevEnd;
+        }
+        if (prevReceiver !== null && document.getElementById('modal-receiver')) {
+          document.getElementById('modal-receiver').value = prevReceiver;
+        }
+        window.updateModalRental(activeDetailItemId);
+      }
+    }, function (error) {
+      console.error('Firestore 구독 오류:', error);
+      items = [...defaultItems];
+      window.renderFeed();
+    });
+  </script>
+</body>
+</html>

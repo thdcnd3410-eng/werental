@@ -1,3396 +1,4 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>위렌트 (WeRent) - 우리 동네 이웃 간 물품 대여</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-      background-color: #f3f4f6;
-      color: #111827;
-      padding-bottom: 84px;
-      overflow-x: hidden;
-    }
-
-    /* 모바일 입력 시 화면 자동 확대 및 과도한 늘어남 방지 */
-    input, select, textarea {
-      font-size: 16px !important;
-      font-family: inherit;
-    }
-    textarea {
-      max-height: 120px;
-      min-height: 64px;
-      resize: vertical;
-    }
-
-    .app-header {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #ffffff;
-      padding: 13px 16px 15px;
-    }
-    .header-inner {
-      max-width: 960px;
-      margin: 0 auto;
-    }
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .app-header h1 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-    }
-    .header-sub {
-      margin: 2px 0 0;
-      font-size: 12px;
-      opacity: 0.92;
-    }
-    .open-reg-btn {
-      background-color: #ffffff;
-      color: #1d4ed8;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px !important;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .auth-strip {
-      margin-top: 9px;
-      padding: 7px 10px;
-      border-radius: 8px;
-      background-color: rgba(255, 255, 255, 0.16);
-      font-size: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .auth-strip-btn {
-      background-color: #ffffff;
-      color: #1e3a8a;
-      border: none;
-      border-radius: 6px;
-      padding: 4px 9px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .container {
-      max-width: 960px;
-      margin: 10px auto 0;
-      padding: 0 12px;
-    }
-    .page-view { display: none; }
-    .page-view.active { display: block; }
-
-    /* 컴팩트 필터 카드 */
-    .filter-card {
-      background-color: #ffffff;
-      border-radius: 12px;
-      padding: 10px 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-      margin-bottom: 10px;
-    }
-    .region-compact-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 7px;
-    }
-    .region-compact-row select,
-    .region-compact-row input {
-      width: 100%;
-      padding: 7px 8px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      background-color: #ffffff;
-      min-width: 0;
-    }
-    .search-compact-row {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 7px;
-    }
-    .search-compact-row input,
-    .search-compact-row select {
-      width: 100%;
-      padding: 7px 9px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      background-color: #ffffff;
-      min-width: 0;
-    }
-
-    .category-bar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .category-bar::-webkit-scrollbar { display: none; }
-    .filter-btn {
-      padding: 6px 11px;
-      border: 1px solid #d1d5db;
-      background-color: #ffffff;
-      color: #374151;
-      border-radius: 999px;
-      font-size: 12px !important;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .filter-btn.active {
-      background-color: #2563eb;
-      color: #ffffff;
-      border-color: #2563eb;
-    }
-
-    /* 컴팩트 물품 등록/수정 폼 */
-    .register-card {
-      display: none;
-      background-color: #ffffff;
-      border-radius: 12px;
-      padding: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-      margin-bottom: 10px;
-      border: 2px solid #2563eb;
-    }
-    .register-card.open { display: block; }
-    .register-card.edit-mode { border-color: #059669; }
-    .register-card.offer-mode { border-color: #7c3aed; }
-    .register-card h2 {
-      margin: 0 0 8px;
-      font-size: 15px;
-      color: #1e3a8a;
-    }
-    .register-card.edit-mode h2 { color: #065f46; }
-    .register-card.offer-mode h2 { color: #5b21b6; }
-
-    .offer-banner {
-      display: none;
-      background-color: #f5f3ff;
-      border: 1px solid #ddd6fe;
-      color: #4c1d95;
-      border-radius: 8px;
-      padding: 7px 9px;
-      font-size: 12px;
-      margin-bottom: 8px;
-    }
-    .prohibited-warn-box {
-      display: none;
-      background-color: #fef2f2;
-      border: 1px solid #fca5a5;
-      color: #991b1b;
-      border-radius: 8px;
-      padding: 7px 9px;
-      font-size: 12px;
-      margin-top: 6px;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
-    }
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .form-group.full { grid-column: 1 / -1; }
-    .form-group label {
-      font-size: 11px;
-      font-weight: 700;
-      color: #374151;
-    }
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width: 100%;
-      padding: 7px 9px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      background-color: #ffffff;
-    }
-
-    .photo-upload-box {
-      border: 1px dashed #9ca3af;
-      border-radius: 8px;
-      padding: 7px 8px;
-      background-color: #f9fafb;
-    }
-    .photo-helper-text {
-      font-size: 11px;
-      color: #6b7280;
-      margin-top: 4px;
-    }
-    .photo-preview-wrap {
-      display: none;
-      margin-top: 6px;
-      text-align: center;
-    }
-    .photo-preview-wrap img {
-      max-width: 100%;
-      max-height: 150px;
-      border-radius: 8px;
-      object-fit: cover;
-      border: 1px solid #e5e7eb;
-    }
-    .remove-photo-btn {
-      margin-top: 5px;
-      background-color: #fee2e2;
-      color: #991b1b;
-      border: none;
-      border-radius: 6px;
-      padding: 4px 9px;
-      font-size: 11px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .form-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .submit-item-btn {
-      flex: 1;
-      background-color: #2563eb;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 9px;
-      font-size: 14px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .register-card.edit-mode .submit-item-btn { background-color: #059669; }
-    .register-card.offer-mode .submit-item-btn { background-color: #7c3aed; }
-    .cancel-item-btn {
-      background-color: #e5e7eb;
-      color: #374151;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 13px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .feed-count-bar {
-      font-size: 12px;
-      color: #4b5563;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 2px;
-    }
-    .feed-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    /* 물품 피드 카드: 왼쪽 사진 + 사진 바로 아래 상태 뱃지 */
-    .feed-card {
-      background-color: #ffffff;
-      border-radius: 12px;
-      padding: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-    .feed-card:hover { border-color: #93c5fd; }
-    .feed-left-col {
-      width: 90px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-    }
-    .feed-thumb {
-      width: 90px;
-      height: 90px;
-      border-radius: 10px;
-      background-color: #eff6ff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32px;
-      overflow: hidden;
-    }
-    .feed-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .feed-under-photo-status {
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      min-height: 20px;
-    }
-    .under-photo-badge {
-      width: 100%;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-    .under-photo-badge.available {
-      background-color: #f3f4f6;
-      color: #4b5563;
-    }
-    .under-photo-badge.pending {
-      background-color: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fcd34d;
-    }
-    .under-photo-badge.trading {
-      background-color: #e0e7ff;
-      color: #3730a3;
-      border: 1px solid #a5b4fc;
-    }
-    .under-photo-badge.done {
-      background-color: #d1fae5;
-      color: #065f46;
-      border: 1px solid #6ee7b7;
-    }
-
-    .feed-body {
-      flex: 1;
-      min-width: 0;
-    }
-    .feed-meta-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-    .feed-meta-left {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-      min-width: 0;
-    }
-
-    .badge {
-      display: inline-block;
-      background-color: #dbeafe;
-      color: #1e40af;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .badge.custom { background-color: #dcfce7; color: #166534; }
-    .badge.pending { background-color: #fef3c7; color: #92400e; }
-    .badge.trading { background-color: #e0e7ff; color: #3730a3; }
-    .badge.done { background-color: #d1fae5; color: #065f46; }
-
-    .feed-region {
-      font-size: 11px;
-      color: #6b7280;
-      white-space: nowrap;
-    }
-    .wish-btn {
-      background: #fff1f2;
-      color: #be123c;
-      border: 1px solid #fecdd3;
-      border-radius: 999px;
-      padding: 3px 8px;
-      font-size: 11px !important;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .wish-btn.active {
-      background: #e11d48;
-      color: #ffffff;
-      border-color: #e11d48;
-    }
-
-    .feed-title {
-      margin: 0 0 4px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #111827;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .feed-price-row {
-      font-size: 14px;
-      font-weight: 700;
-      color: #1d4ed8;
-      margin-bottom: 3px;
-    }
-    .feed-price-row .deposit {
-      font-size: 12px;
-      font-weight: 500;
-      color: #4b5563;
-    }
-    .feed-sub-info {
-      font-size: 12px;
-      color: #6b7280;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* 서브 페이지 카드 */
-    .page-card {
-      background-color: #ffffff;
-      border-radius: 12px;
-      padding: 13px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-      margin-bottom: 12px;
-    }
-    .page-top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #e5e7eb;
-    }
-    .page-top-bar h2 {
-      margin: 0;
-      font-size: 16px;
-      color: #111827;
-    }
-    .back-home-btn {
-      background-color: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* 커뮤니티 게시판 */
-    .comm-region-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .comm-region-bar select {
-      width: 100%;
-      padding: 7px 8px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background-color: #f8fafc;
-    }
-    .cafe-sub-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .prefix-tabs {
-      display: flex;
-      gap: 4px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      max-width: 100%;
-    }
-    .prefix-tab-btn {
-      border: 1px solid #cbd5e1;
-      background-color: #ffffff;
-      color: #334155;
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .prefix-tab-btn.active {
-      background-color: #1e3a8a;
-      color: #ffffff;
-      border-color: #1e3a8a;
-    }
-    .board-write-btn {
-      background-color: #1e3a8a;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .board-write-box {
-      display: none;
-      background-color: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 10px;
-    }
-    .board-write-box.open { display: block; }
-
-    .cafe-table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border-top: 2px solid #1e3a8a;
-      border-bottom: 1px solid #cbd5e1;
-    }
-    .cafe-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    .cafe-table th {
-      background-color: #f1f5f9;
-      color: #334155;
-      font-weight: 700;
-      padding: 8px 5px;
-      border-bottom: 1px solid #cbd5e1;
-      white-space: nowrap;
-    }
-    .cafe-table td {
-      padding: 9px 5px;
-      border-bottom: 1px solid #e2e8f0;
-      color: #1e293b;
-      vertical-align: middle;
-    }
-    .cafe-table tbody tr { cursor: pointer; }
-    .cafe-table tbody tr:hover { background-color: #f8fafc; }
-    .col-prefix { width: 64px; text-align: center; white-space: nowrap; }
-    .col-author { width: 76px; text-align: center; white-space: nowrap; }
-    .col-date { width: 72px; text-align: center; color: #64748b; font-size: 11px; white-space: nowrap; }
-    .col-views { width: 42px; text-align: center; color: #64748b; font-size: 11px; white-space: nowrap; }
-
-    .prefix-pill {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background-color: #e2e8f0;
-      color: #334155;
-    }
-    .prefix-pill.want { background-color: #fef3c7; color: #92400e; }
-    .prefix-pill.review { background-color: #dcfce7; color: #166534; }
-    .prefix-pill.news { background-color: #dbeafe; color: #1e40af; }
-    .cafe-cmt-count { color: #dc2626; font-weight: 700; margin-left: 4px; font-size: 11px; }
-    .cafe-photo-icon { margin-left: 3px; font-size: 11px; }
-
-    .cafe-pagination {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 4px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-    .page-btn {
-      border: 1px solid #cbd5e1;
-      background-color: #ffffff;
-      color: #334155;
-      border-radius: 6px;
-      padding: 5px 9px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .page-btn.active {
-      background-color: #1e3a8a;
-      color: #ffffff;
-      border-color: #1e3a8a;
-    }
-    .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .cafe-search-bar {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid #f1f5f9;
-    }
-    .cafe-search-bar input {
-      flex: 1;
-      max-width: 260px;
-      padding: 7px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-    }
-    .cafe-search-bar button {
-      background-color: #334155;
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      padding: 7px 12px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .board-detail-view {
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 12px;
-      background-color: #ffffff;
-    }
-    .board-detail-header {
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 8px;
-      margin-bottom: 10px;
-    }
-    .board-detail-photo { margin-bottom: 10px; }
-    .board-detail-photo img {
-      max-width: 100%;
-      max-height: 260px;
-      border-radius: 8px;
-      object-fit: cover;
-      border: 1px solid #e2e8f0;
-    }
-    .board-detail-content {
-      font-size: 13px;
-      line-height: 1.6;
-      color: #1e293b;
-      white-space: pre-line;
-      margin-bottom: 12px;
-    }
-    .offer-proposal-box {
-      background-color: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .offer-proposal-btn {
-      background-color: #2563eb;
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .comment-box-wrap {
-      background-color: #f8fafc;
-      border-top: 1px solid #e2e8f0;
-      padding-top: 10px;
-    }
-    .comment-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .comment-item {
-      background-color: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 7px 9px;
-      font-size: 12px;
-    }
-    .comment-item-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: #64748b;
-      font-size: 11px;
-      margin-bottom: 3px;
-    }
-
-    /* 둘러보기 허브 */
-    .hub-tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .hub-tab-btn {
-      flex: 1;
-      padding: 8px 6px;
-      border: 1px solid #cbd5e1;
-      background-color: #f8fafc;
-      color: #334155;
-      border-radius: 8px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .hub-tab-btn.active {
-      background-color: #1d4ed8;
-      color: #ffffff;
-      border-color: #1d4ed8;
-    }
-    .hub-list-card {
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      background-color: #ffffff;
-    }
-
-    /* 채팅방 & 1:1 거래 채팅 */
-    .chat-mode-switch {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .chat-mode-btn {
-      flex: 1;
-      padding: 7px 8px;
-      border: 1px solid #cbd5e1;
-      background-color: #f8fafc;
-      color: #334155;
-      border-radius: 8px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .chat-mode-btn.active {
-      background-color: #ea580c;
-      color: #ffffff;
-      border-color: #ea580c;
-    }
-    .direct-chat-btn {
-      background-color: #fff7ed;
-      color: #c2410c;
-      border: 1px solid #fdba74;
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .direct-chat-btn:hover {
-      background-color: #ffedd5;
-    }
-    .direct-item-summary {
-      background-color: #fff7ed;
-      border: 1px solid #fed7aa;
-      border-radius: 10px;
-      padding: 9px 11px;
-      margin-bottom: 8px;
-      font-size: 12px;
-      color: #7c2d12;
-    }
-    .dm-thread-card {
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      background-color: #ffffff;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .dm-thread-card:hover {
-      border-color: #fb923c;
-      background-color: #fffaf5;
-    }
-
-    .chat-info-banner {
-      background-color: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 12px;
-      margin-bottom: 8px;
-    }
-    .chat-messages-box {
-      height: 270px;
-      overflow-y: auto;
-      background-color: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .chat-bubble {
-      max-width: 82%;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background-color: #ffffff;
-      border: 1px solid #e2e8f0;
-      font-size: 12px;
-    }
-    .chat-bubble.mine {
-      align-self: flex-end;
-      background-color: #dbeafe;
-      border-color: #93c5fd;
-    }
-    .chat-bubble-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      color: #475569;
-      margin-bottom: 3px;
-    }
-    .chat-del-btn {
-      background: none;
-      border: none;
-      color: #dc2626;
-      font-size: 11px !important;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 0 2px;
-    }
-    .chat-input-row {
-      display: flex;
-      gap: 6px;
-    }
-    .chat-input-row input {
-      flex: 1;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      min-width: 0;
-    }
-    .chat-send-btn {
-      background-color: #2563eb;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 13px !important;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* 내 정보 / 로그인 */
-    .auth-tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .auth-tab-btn {
-      flex: 1;
-      padding: 8px;
-      border: 1px solid #d1d5db;
-      background-color: #f9fafb;
-      color: #374151;
-      border-radius: 8px;
-      font-size: 13px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .auth-tab-btn.active {
-      background-color: #1d4ed8;
-      color: #ffffff;
-      border-color: #1d4ed8;
-    }
-    .region-3step-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    .privacy-box {
-      background-color: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-top: 10px;
-      font-size: 11px;
-      color: #334155;
-      line-height: 1.5;
-    }
-    .privacy-agree-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #1e293b;
-      cursor: pointer;
-    }
-    .find-account-links {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 10px;
-      font-size: 12px;
-    }
-    .find-link-btn {
-      background: none;
-      border: none;
-      color: #2563eb;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 0;
-      text-decoration: underline;
-      font-size: 12px !important;
-    }
-    .find-result-box {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background-color: #eff6ff;
-      border: 1px solid #bfdbfe;
-      font-size: 12px;
-      color: #1e3a8a;
-    }
-    .mypage-section {
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-      background-color: #fafafa;
-    }
-    .mypage-section h3 {
-      margin: 0 0 8px;
-      font-size: 14px;
-      color: #111827;
-    }
-    .my-item-row {
-      background-color: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 6px;
-      font-size: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .link-open-btn {
-      background-color: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 11px !important;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* 모달 */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background-color: rgba(17, 24, 39, 0.55);
-      z-index: 1000;
-      padding: 14px;
-      overflow-y: auto;
-      align-items: center;
-      justify-content: center;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-panel {
-      width: 100%;
-      max-width: 640px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background-color: #ffffff;
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-    .modal-header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .report-btn {
-      background-color: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .modal-close-btn {
-      background-color: #f3f4f6;
-      color: #374151;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .detail-photo-box { margin-bottom: 12px; }
-    .detail-photo-box img {
-      width: 100%;
-      max-height: 260px;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid #e5e7eb;
-    }
-    .detail-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    .detail-title {
-      margin: 0 0 6px;
-      font-size: 18px;
-      font-weight: 700;
-    }
-    .owner-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .edit-btn {
-      background-color: #ecfdf5;
-      color: #047857;
-      border: 1px solid #a7f3d0;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .delete-btn {
-      background-color: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .price {
-      font-size: 16px;
-      font-weight: 700;
-      color: #1d4ed8;
-      margin-bottom: 4px;
-    }
-    .price .deposit {
-      font-size: 13px;
-      color: #4b5563;
-      font-weight: 500;
-    }
-    .components-text {
-      font-size: 13px;
-      color: #374151;
-      margin: 8px 0;
-    }
-    .desc-box {
-      background-color: #f9fafb;
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 13px;
-      line-height: 1.5;
-      color: #374151;
-      margin-bottom: 12px;
-      white-space: pre-line;
-    }
-    .booked-notice-box {
-      background-color: #eff6ff;
-      border: 1px solid #93c5fd;
-      color: #1e3a8a;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 12px;
-      margin-bottom: 10px;
-    }
-
-    .safety-box {
-      background-color: #fffbeb;
-      border: 1px solid #fcd34d;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-    }
-    .checklist {
-      list-style: none;
-      margin: 6px 0 8px;
-      padding: 0;
-    }
-    .checklist li {
-      margin-bottom: 6px;
-      font-size: 12px;
-      color: #374151;
-    }
-    .checklist label {
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
-      cursor: pointer;
-    }
-    .checklist input[type="checkbox"] {
-      margin-top: 2px;
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-    }
-    .deposit-note {
-      font-size: 12px;
-      font-weight: 700;
-      color: #b45309;
-    }
-
-    .rental-box {
-      border-top: 1px solid #e5e7eb;
-      padding-top: 12px;
-    }
-    .date-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .date-row input[type="date"] {
-      padding: 6px 8px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-    }
-    .days-badge {
-      background-color: #eff6ff;
-      color: #1d4ed8;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
-    }
-    .apply-btn {
-      width: 100%;
-      background-color: #2563eb;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 14px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .error-msg {
-      color: #dc2626;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .status-msg {
-      margin-top: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #047857;
-    }
-
-    .handover-box {
-      margin-top: 12px;
-      background-color: #f0fdf4;
-      border: 1px solid #86efac;
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-    .handover-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      flex-wrap: wrap;
-    }
-    .handover-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #14532d;
-    }
-    .handover-status-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background-color: #fef3c7;
-      color: #92400e;
-    }
-    .handover-status-pill.complete {
-      background-color: #dcfce7;
-      color: #166534;
-    }
-    .handover-btn-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .handover-role-btn {
-      border: 1px solid #16a34a;
-      background-color: #ffffff;
-      color: #15803d;
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .handover-role-btn.confirmed {
-      background-color: #16a34a;
-      color: #ffffff;
-    }
-    .return-confirm-btn {
-      width: 100%;
-      margin-top: 8px;
-      border: 1px solid #0284c7;
-      background-color: #ffffff;
-      color: #0369a1;
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .return-confirm-btn.confirmed {
-      background-color: #0284c7;
-      color: #ffffff;
-    }
-    .write-review-after-return-btn {
-      width: 100%;
-      margin-top: 8px;
-      border: none;
-      background-color: #7c3aed;
-      color: #ffffff;
-      border-radius: 8px;
-      padding: 9px;
-      font-size: 12px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .reset-handover-btn {
-      margin-top: 8px;
-      background: none;
-      border: none;
-      color: #6b7280;
-      font-size: 11px !important;
-      text-decoration: underline;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .footer-notice {
-      max-width: 960px;
-      margin: 16px auto 0;
-      padding: 0 12px 12px;
-      text-align: center;
-    }
-    .policy-link-btn {
-      background: none;
-      border: none;
-      color: #374151;
-      font-size: 12px !important;
-      font-weight: 700;
-      text-decoration: underline;
-      cursor: pointer;
-      margin-bottom: 6px;
-    }
-    .disclaimer-box {
-      background-color: #e5e7eb;
-      color: #374151;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 11px;
-      line-height: 1.5;
-      text-align: left;
-    }
-
-    /* 하단 고정 플로팅 캡슐 내비게이션 */
-    .bottom-nav-wrap {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 10px;
-      display: flex;
-      justify-content: center;
-      padding: 0 12px;
-      z-index: 900;
-      pointer-events: none;
-    }
-    .bottom-nav {
-      pointer-events: auto;
-      width: 100%;
-      max-width: 540px;
-      background-color: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 999px;
-      padding: 5px 8px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 2px;
-    }
-    .bottom-nav-btn {
-      position: relative;
-      background: none;
-      border: none;
-      border-radius: 999px;
-      padding: 6px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      color: #6b7280;
-      font-size: 11px !important;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .bottom-nav-btn.active {
-      background-color: #eff6ff;
-      color: #1d4ed8;
-    }
-    .bottom-nav-icon {
-      font-size: 16px;
-      line-height: 1;
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .nav-badge {
-      position: absolute;
-      top: -5px;
-      right: -10px;
-      min-width: 16px;
-      height: 16px;
-      padding: 0 4px;
-      border-radius: 999px;
-      background-color: #dc2626;
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    @media (max-width: 600px) {
-      .form-grid { grid-template-columns: 1fr; }
-      .feed-left-col { width: 82px; }
-      .feed-thumb { width: 82px; height: 82px; font-size: 28px; }
-      .col-date, .col-views { display: none; }
-      .col-author { width: 64px; }
-    }
-  </style>
-</head>
-<body>
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="header-top">
-        <div>
-          <h1>위렌트 (WeRent)</h1>
-          <p class="header-sub">우리 동네 이웃 간 비면허 개인 물품 대여</p>
-        </div>
-        <button type="button" class="open-reg-btn" onclick="openCreateForm()">+ 물품 등록</button>
-      </div>
-      <div class="auth-strip">
-        <span id="auth-status-text">비회원 둘러보기 중 · 하단 <strong>[내 정보]</strong>에서 로그인/회원가입 가능</span>
-        <button type="button" class="auth-strip-btn" onclick="switchPageView('mypage')">내 정보/로그인</button>
-      </div>
-    </div>
-  </header>
-
-  <div class="container">
-    <!-- 1) 홈 화면 뷰 -->
-    <section class="page-view active" id="view-home">
-      <section class="filter-card">
-        <div class="region-compact-row">
-          <select id="filter-sido" onchange="onFilterSidoChange()">
-            <option value="all">시/도 전체</option>
-          </select>
-          <select id="filter-sigungu" onchange="renderFeed()">
-            <option value="all">시/군/구 전체</option>
-          </select>
-          <input type="text" id="filter-dong" placeholder="동 입력" oninput="renderFeed()" />
-        </div>
-
-        <div class="search-compact-row">
-          <input type="text" id="filter-keyword" placeholder="물품명·구성품 검색" oninput="renderFeed()" />
-          <select id="filter-trade-state" onchange="renderFeed()">
-            <option value="all">거래상태 전체</option>
-            <option value="available">대여 가능만</option>
-            <option value="pending">거래대기</option>
-            <option value="trading">거래중</option>
-            <option value="done">거래완료</option>
-          </select>
-        </div>
-
-        <div class="category-bar">
-          <button type="button" class="filter-btn active" onclick="setCategoryFilter('all', this)">전체</button>
-          <button type="button" class="filter-btn" onclick="setCategoryFilter('console', this)">콘솔 게임기</button>
-          <button type="button" class="filter-btn" onclick="setCategoryFilter('camping', this)">캠핑·레저</button>
-          <button type="button" class="filter-btn" onclick="setCategoryFilter('fishing', this)">낚시용품</button>
-          <button type="button" class="filter-btn" onclick="setCategoryFilter('toy', this)">장난감</button>
-          <button type="button" class="filter-btn" onclick="setCategoryFilter('etc', this)">기타 취미</button>
-        </div>
-      </section>
-
-      <section class="register-card" id="register-card">
-        <h2 id="form-heading">📦 대여 물품 등록하기</h2>
-        <div class="offer-banner" id="offer-banner"></div>
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="reg-category">카테고리 *</label>
-            <select id="reg-category">
-              <option value="console">콘솔 게임기</option>
-              <option value="camping">캠핑·레저</option>
-              <option value="fishing">낚시용품</option>
-              <option value="toy">장난감</option>
-              <option value="etc">기타 취미</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="reg-owner">등록자(인계자) 닉네임</label>
-            <input type="text" id="reg-owner" placeholder="예: 평동 캠퍼" />
-          </div>
-          <div class="form-group full">
-            <label>거래 지역 (시/도 · 시/군/구 · 동) *</label>
-            <div class="region-3step-grid">
-              <select id="reg-sido" onchange="onRegSidoChange()"></select>
-              <select id="reg-sigungu"></select>
-              <input type="text" id="reg-dong" placeholder="동 입력(예: 평동)" />
-            </div>
-          </div>
-          <div class="form-group full">
-            <label for="reg-title">물품명 *</label>
-            <input type="text" id="reg-title" placeholder="예: 닌텐도 스위치 OLED + 젤다" oninput="checkProhibitedKeywords()" />
-          </div>
-          <div class="form-group">
-            <label for="reg-price">1일 대여료 (원) *</label>
-            <input type="number" id="reg-price" min="0" step="500" placeholder="예: 8000" />
-          </div>
-          <div class="form-group">
-            <label for="reg-deposit">보증금 (원) *</label>
-            <input type="number" id="reg-deposit" min="0" step="1000" placeholder="예: 50000" />
-          </div>
-          <div class="form-group full">
-            <label for="reg-components">구성품 *</label>
-            <input type="text" id="reg-components" placeholder="예: 본체, 조이콘, 충전기, 파우치" />
-          </div>
-          <div class="form-group full">
-            <label for="reg-description">상세 설명 및 거래 유의사항 *</label>
-            <textarea id="reg-description" placeholder="물품 상태, 대여 가능 시간, 직거래 희망 장소 등" oninput="checkProhibitedKeywords()"></textarea>
-          </div>
-          <div class="form-group full">
-            <label for="reg-photo">물품 사진 첨부 (선택)</label>
-            <div class="photo-upload-box">
-              <input type="file" id="reg-photo" accept="image/*" onchange="handlePhotoSelect(event)" />
-              <div class="photo-helper-text">가로 최대 720px로 자동 압축되어 빠르게 올라갑니다.</div>
-              <div class="photo-preview-wrap" id="photo-preview-wrap">
-                <img id="photo-preview-img" src="" alt="미리보기" />
-                <button type="button" class="remove-photo-btn" onclick="clearSelectedPhoto()">사진 지우기</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="prohibited-warn-box" id="prohibited-warn-box"></div>
-        <div class="error-msg" id="reg-error" style="margin-top:6px;"></div>
-        <div class="form-actions">
-          <button type="button" class="submit-item-btn" id="submit-item-btn" onclick="saveItemForm()">위렌트에 등록하기</button>
-          <button type="button" class="cancel-item-btn" onclick="closeRegisterForm()">닫기</button>
-        </div>
-      </section>
-
-      <div class="feed-count-bar" id="feed-count-bar"></div>
-      <div id="item-feed" class="feed-list"></div>
-    </section>
-
-    <!-- 2) 커뮤니티(지역별 카페게시판) 화면 뷰 -->
-    <section class="page-view" id="view-community">
-      <div class="page-card">
-        <div class="page-top-bar">
-          <h2>📋 위렌트 카페 게시판</h2>
-          <button type="button" class="back-home-btn" onclick="switchPageView('home')">🏠 홈으로</button>
-        </div>
-
-        <div class="comm-region-bar">
-          <select id="comm-sido" onchange="onCommSidoChange()"></select>
-          <select id="comm-sigungu" onchange="onCommRegionChanged()"></select>
-        </div>
-
-        <div class="cafe-sub-bar" id="cafe-sub-bar">
-          <div class="prefix-tabs">
-            <button type="button" class="prefix-tab-btn active" onclick="setBoardPrefixFilter('all', this)">전체글</button>
-            <button type="button" class="prefix-tab-btn" onclick="setBoardPrefixFilter('구해요', this)">구해요</button>
-            <button type="button" class="prefix-tab-btn" onclick="setBoardPrefixFilter('후기', this)">후기</button>
-            <button type="button" class="prefix-tab-btn" onclick="setBoardPrefixFilter('동네소식', this)">동네소식</button>
-            <button type="button" class="prefix-tab-btn" onclick="setBoardPrefixFilter('자유수다', this)">자유수다</button>
-          </div>
-          <button type="button" class="board-write-btn" onclick="toggleBoardWriteForm()">✏️ 글쓰기</button>
-        </div>
-
-        <div class="board-write-box" id="board-write-box">
-          <div id="board-write-heading" style="font-size:13px; font-weight:bold; color:#1e3a8a; margin-bottom:7px;">✏️ 새 게시글 작성</div>
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="post-prefix-select">말머리 *</label>
-              <select id="post-prefix-select">
-                <option value="자유수다">자유수다</option>
-                <option value="구해요">구해요 (대여 희망)</option>
-                <option value="후기">후기 (대여 후기)</option>
-                <option value="동네소식">동네소식</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>작성 지역</label>
-              <input type="text" id="post-region-readonly" readonly style="background:#e2e8f0; color:#334155; font-weight:bold;" />
-            </div>
-            <div class="form-group full">
-              <label for="post-title-input">제목 *</label>
-              <input type="text" id="post-title-input" placeholder="제목을 입력해 주세요" />
-            </div>
-            <div class="form-group full">
-              <label for="post-content-input">내용 *</label>
-              <textarea id="post-content-input" placeholder="이웃들과 나누고 싶은 내용을 작성해 주세요."></textarea>
-            </div>
-            <div class="form-group full">
-              <label for="post-photo-input">사진 첨부 (선택)</label>
-              <div class="photo-upload-box">
-                <input type="file" id="post-photo-input" accept="image/*" onchange="handlePostPhotoSelect(event)" />
-                <div class="photo-helper-text">선택 시 자동 압축되어 등록됩니다.</div>
-                <div class="photo-preview-wrap" id="post-photo-preview-wrap">
-                  <img id="post-photo-preview-img" src="" alt="게시글 사진 미리보기" />
-                  <button type="button" class="remove-photo-btn" onclick="clearPostPhoto()">사진 지우기</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="error-msg" id="board-write-error" style="margin-top:6px;"></div>
-          <div style="display:flex; gap:6px; margin-top:8px;">
-            <button type="button" class="board-write-btn" id="board-submit-btn" style="flex:1; padding:8px;" onclick="submitBoardPost()">게시글 등록</button>
-            <button type="button" class="cancel-item-btn" onclick="toggleBoardWriteForm(false)">취소</button>
-          </div>
-        </div>
-
-        <div id="board-content-area"></div>
-      </div>
-    </section>
-
-    <!-- 3) 둘러보기 화면 뷰 -->
-    <section class="page-view" id="view-explore">
-      <div class="page-card">
-        <div class="page-top-bar">
-          <h2>✨ 대여요청 · 후기 · 인기물품</h2>
-          <button type="button" class="back-home-btn" onclick="switchPageView('home')">🏠 홈으로</button>
-        </div>
-
-        <div class="hub-tabs">
-          <button type="button" class="hub-tab-btn active" data-hub="requests" onclick="switchExploreHub('requests', this)">🙋 대여요청</button>
-          <button type="button" class="hub-tab-btn" data-hub="reviews" onclick="switchExploreHub('reviews', this)">📝 후기</button>
-          <button type="button" class="hub-tab-btn" data-hub="popular" onclick="switchExploreHub('popular', this)">🔥 인기물품</button>
-        </div>
-
-        <div id="explore-hub-content"></div>
-      </div>
-    </section>
-
-    <!-- 4) 채팅 화면 뷰 (동네 대화방 + 1:1 거래 대화 목록) -->
-    <section class="page-view" id="view-chat">
-      <div class="page-card">
-        <div class="page-top-bar">
-          <h2>💬 위렌트 채팅</h2>
-          <button type="button" class="back-home-btn" onclick="switchPageView('home')">🏠 홈으로</button>
-        </div>
-
-        <div class="chat-mode-switch">
-          <button type="button" class="chat-mode-btn active" id="chat-mode-public-btn" onclick="switchChatMode('public')">🏘️ 동네 대화방</button>
-          <button type="button" class="chat-mode-btn" id="chat-mode-direct-btn" onclick="switchChatMode('direct')">🤝 1:1 거래 대화</button>
-        </div>
-
-        <div id="public-chat-panel">
-          <div class="comm-region-bar">
-            <select id="chat-sido" onchange="onChatSidoChange()"></select>
-            <select id="chat-sigungu" onchange="window.renderChatMessages()"></select>
-          </div>
-
-          <div class="chat-info-banner" id="chat-room-subtitle"></div>
-          <div class="chat-messages-box" id="chat-messages-box"></div>
-          <div class="error-msg" id="chat-error" style="margin-bottom:6px;"></div>
-          <div class="chat-input-row">
-            <input type="text" id="chat-input" placeholder="동네 대화방 메시지 입력..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
-            <button type="button" class="chat-send-btn" onclick="sendChatMessage()">전송</button>
-          </div>
-        </div>
-
-        <div id="direct-chat-panel" style="display:none;"></div>
-      </div>
-    </section>
-
-    <!-- 5) 내 정보 화면 뷰 -->
-    <section class="page-view" id="view-mypage">
-      <div class="page-card" id="mypage-view-content"></div>
-    </section>
-
-    <footer class="footer-notice">
-      <div>
-        <button type="button" class="policy-link-btn" onclick="openPrivacyModal()">🔒 개인정보처리방침 (최소수집 안내)</button>
-      </div>
-      <div class="disclaimer-box">
-        <strong>위렌트(WeRent) 개인 간(P2P) 대여 중개 면책 고지:</strong> 위렌트는 개인 소유 물품의 대여 정보 안내 및 중개 흐름을 제공하며, 거래 당사자 간 발생하는 분쟁·손해에 대한 일차적 책임은 거래 당사자에게 있습니다.
-      </div>
-    </footer>
-  </div>
-
-  <!-- 거래 전 1:1 채팅 모달 -->
-  <div class="modal-backdrop" id="direct-chat-modal" onclick="handleBackdropClick(event, 'direct-chat-modal', closeDirectChatModal)">
-    <div class="modal-panel" style="max-width:520px;">
-      <div class="modal-header">
-        <h2 id="direct-chat-modal-title" style="margin:0; font-size:16px; color:#9a3412;">🤝 1:1 거래 대화</h2>
-        <button type="button" class="modal-close-btn" onclick="closeDirectChatModal()">✕ 닫기</button>
-      </div>
-      <div class="direct-item-summary" id="direct-chat-item-summary"></div>
-      <div class="chat-messages-box" id="direct-chat-messages-box"></div>
-      <div class="error-msg" id="direct-chat-error" style="margin-bottom:6px;"></div>
-      <div class="chat-input-row">
-        <input type="text" id="direct-chat-input" placeholder="직거래 장소·대여 가능 시간·상태를 물어보세요..." onkeydown="if(event.key==='Enter') sendDirectChatMessage()" />
-        <button type="button" class="chat-send-btn" style="background-color:#ea580c;" onclick="sendDirectChatMessage()">전송</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 물품 상세 모달 -->
-  <div class="modal-backdrop" id="detail-modal" onclick="handleBackdropClick(event, 'detail-modal', closeDetailModal)">
-    <div class="modal-panel" id="detail-modal-panel"></div>
-  </div>
-
-  <!-- 신고 모달 -->
-  <div class="modal-backdrop" id="report-modal" onclick="handleBackdropClick(event, 'report-modal', closeReportModal)">
-    <div class="modal-panel" style="max-width:460px;">
-      <div class="modal-header">
-        <h2 style="margin:0; font-size:16px; color:#991b1b;">🚨 물품 신고하기</h2>
-        <button type="button" class="modal-close-btn" onclick="closeReportModal()">✕ 닫기</button>
-      </div>
-      <div id="report-target-label" style="font-size:12px; font-weight:bold; color:#1e293b; margin-bottom:8px;"></div>
-      <div class="form-grid" style="grid-template-columns:1fr;">
-        <div class="form-group">
-          <label for="report-reason">신고 사유 *</label>
-          <select id="report-reason">
-            <option value="대여 금지 품목 의심">대여 금지 품목 의심</option>
-            <option value="허위/부정확한 물품 정보">허위/부정확한 물품 정보</option>
-            <option value="거래 매너 위반·비방">거래 매너 위반·비방</option>
-            <option value="기타 주의 필요">기타 주의 필요</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="report-detail">상세 내용 (선택)</label>
-          <textarea id="report-detail" placeholder="확인 필요한 내용을 간단히 적어주세요."></textarea>
-        </div>
-      </div>
-      <div class="error-msg" id="report-error" style="margin-top:6px;"></div>
-      <div class="status-msg" id="report-status"></div>
-      <button type="button" class="apply-btn" style="margin-top:8px; background-color:#dc2626;" onclick="submitItemReport()">신고 접수하기</button>
-    </div>
-  </div>
-
-  <!-- 개인정보처리방침 모달 -->
-  <div class="modal-backdrop" id="privacy-modal" onclick="handleBackdropClick(event, 'privacy-modal', closePrivacyModal)">
-    <div class="modal-panel" style="max-width:480px;">
-      <div class="modal-header">
-        <h2 style="margin:0; font-size:16px;">🔒 위렌트 개인정보처리방침 안내</h2>
-        <button type="button" class="modal-close-btn" onclick="closePrivacyModal()">✕ 닫기</button>
-      </div>
-      <div style="font-size:12px; color:#374151; line-height:1.55;">
-        <p><strong>1. 개인정보 최소 수집 원칙:</strong> 아이디, 비밀번호, 이름, 닉네임, 전화번호, 기본 활동 지역만 수집합니다.</p>
-        <p><strong>2. 이용 목적:</strong> 회원 식별, 계정 찾기, 이웃 간 대여 중개 및 거래 연락·인수·반납 확인 지원, 커뮤니티 소통에 이용합니다.</p>
-        <p><strong>3. 보유 및 파기:</strong> 회원 탈퇴 또는 삭제 요청 시 지체 없이 삭제합니다.</p>
-      </div>
-      <button type="button" class="apply-btn" style="margin-top:10px;" onclick="closePrivacyModal()">확인</button>
-    </div>
-  </div>
-
-  <!-- 하단 플로팅 캡슐 내비게이션 -->
-  <nav class="bottom-nav-wrap" aria-label="하단 메인 내비게이션">
-    <div class="bottom-nav">
-      <button type="button" class="bottom-nav-btn active" data-bottom-tab="home" onclick="handleBottomNav('home')">
-        <span class="bottom-nav-icon">🏠</span>
-        <span>홈</span>
-      </button>
-      <button type="button" class="bottom-nav-btn" data-bottom-tab="community" onclick="handleBottomNav('community')">
-        <span class="bottom-nav-icon">👥</span>
-        <span>커뮤니티</span>
-      </button>
-      <button type="button" class="bottom-nav-btn" data-bottom-tab="explore" onclick="handleBottomNav('explore')">
-        <span class="bottom-nav-icon">✨</span>
-        <span>둘러보기</span>
-      </button>
-      <button type="button" class="bottom-nav-btn" data-bottom-tab="chat" onclick="handleBottomNav('chat')">
-        <span class="bottom-nav-icon">💬<span class="nav-badge" id="bottom-chat-badge" style="display:none;">0</span></span>
-        <span>채팅</span>
-      </button>
-      <button type="button" class="bottom-nav-btn" data-bottom-tab="mypage" onclick="handleBottomNav('mypage')">
-        <span class="bottom-nav-icon">👤</span>
-        <span>내 정보</span>
-      </button>
-    </div>
-  </nav>
-
-  <script>
-    window.__pendingViewName = 'home';
-
-    window.setActiveBottomTab = function (tabName) {
-      document.querySelectorAll('.bottom-nav-btn').forEach(function (btn) {
-        btn.classList.toggle('active', btn.dataset.bottomTab === tabName);
-      });
-    };
-
-    window.switchPageView = function (viewName) {
-      window.__pendingViewName = viewName;
-      document.querySelectorAll('.page-view').forEach(function (sec) {
-        sec.classList.remove('active');
-      });
-      var target = document.getElementById('view-' + viewName);
-      if (target) {
-        target.classList.add('active');
-      }
-      window.setActiveBottomTab(viewName);
-      window.scrollTo(0, 0);
-
-      if (viewName === 'home' && typeof window.renderFeed === 'function') {
-        window.renderFeed();
-      } else if (viewName === 'community' && typeof window.renderCommunityBoard === 'function') {
-        window.renderCommunityBoard();
-      } else if (viewName === 'explore' && typeof window.renderExploreHub === 'function') {
-        window.renderExploreHub();
-      } else if (viewName === 'chat') {
-        if (typeof window.clearUnreadChatBadge === 'function') window.clearUnreadChatBadge();
-        if (typeof window.renderChatView === 'function') window.renderChatView();
-        else if (typeof window.renderChatMessages === 'function') window.renderChatMessages();
-      } else if (viewName === 'mypage' && typeof window.renderMypageView === 'function') {
-        window.renderMypageView();
-      }
-    };
-
-    window.handleBottomNav = function (tabName) {
-      window.switchPageView(tabName);
-    };
-  </script>
-
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      updateDoc,
-      deleteDoc,
-      doc,
-      increment,
-      onSnapshot,
-      query,
-      orderBy,
-      serverTimestamp
-    } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCZQ3Hp673F_ExikPKGXvsbVH1hu-ap8Iw",
-      authDomain: "werental-db.firebaseapp.com",
-      projectId: "werental-db",
-      storageBucket: "werental-db.firebasestorage.app",
-      messagingSenderId: "164848833061",
-      appId: "1:164848833061:web:86ce7aff18b02ac02fe5cc",
-      measurementId: "G-PEJENBB842"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const itemsCollection = collection(db, 'rental_items');
-    const usersCollection = collection(db, 'rental_users');
-    const postsCollection = collection(db, 'community_posts');
-    const chatCollection = collection(db, 'chat_messages');
-    const directChatsCollection = collection(db, 'direct_chats');
-    const reportsCollection = collection(db, 'item_reports');
-
-    const KOREA_REGIONS = {
-      '서울특별시': {
-        '종로구': ['청운효자동', '사직동', '종로1·2·3·4가동', '혜화동'],
-        '중구': ['명동', '을지로동', '신당동', '다산동'],
-        '용산구': ['후암동', '이태원1동', '한남동', '청파동'],
-        '성동구': ['성수1가1동', '성수2가1동', '왕십리동', '옥수동'],
-        '광진구': ['화양동', '군자동', '구의1동', '자양1동'],
-        '동대문구': ['용신동', '제기동', '청량리동', '휘경1동'],
-        '중랑구': ['면목동', '상봉동', '중화동', '묵동'],
-        '성북구': ['성북동', '돈암1동', '안암동', '길음1동'],
-        '강북구': ['삼양동', '미아동', '수유1동', '번1동'],
-        '도봉구': ['쌍문1동', '방학1동', '창1동', '도봉1동'],
-        '노원구': ['월계1동', '공릉1동', '중계1동', '상계1동'],
-        '은평구': ['녹번동', '불광1동', '갈현1동', '연신내'],
-        '서대문구': ['충현동', '신촌동', '연희동', '홍제1동'],
-        '마포구': ['공덕동', '서교동', '합정동', '망원1동'],
-        '양천구': ['목1동', '신월1동', '신정1동'],
-        '강서구': ['염창동', '등촌1동', '화곡1동', '마곡동'],
-        '구로구': ['신도림동', '구로1동', '가리봉동', '개봉1동'],
-        '금천구': ['가산동', '독산1동', '시흥1동'],
-        '영등포구': ['영등포동', '여의동', '당산1동', '문래동'],
-        '동작구': ['노량진1동', '상도1동', '사당1동', '흑석동'],
-        '관악구': ['보라매동', '청림동', '신림동', '낙성대동'],
-        '서초구': ['서초1동', '잠원동', '반포1동', '방배1동'],
-        '강남구': ['신사동', '논현1동', '삼성1동', '역삼1동', '대치1동', '청담동'],
-        '송파구': ['풍납1동', '잠실본동', '방이1동', '오금동', '문정1동', '가락1동'],
-        '강동구': ['강일동', '고덕1동', '명일1동', '천호1동', '길동']
-      },
-      '부산광역시': {
-        '중구': ['중앙동', '동광동', '남포동'],
-        '해운대구': ['우1동', '우2동', '중1동', '좌1동', '재송1동'],
-        '수영구': ['남천1동', '수영동', '광안1동', '민락동'],
-        '부산진구': ['부전1동', '전포1동', '당감1동', '가야1동']
-      },
-      '대구광역시': {
-        '중구': ['동인동', '삼덕동', '성내1동'],
-        '수성구': ['범어1동', '만촌1동', '황금1동', '지산1동'],
-        '달서구': ['성당동', '감삼동', '죽전동', '월성1동', '상인1동']
-      },
-      '인천광역시': {
-        '연수구': ['옥련1동', '연수1동', '송도1동'],
-        '남동구': ['구월1동', '간석1동', '만수1동', '논현1동'],
-        '부평구': ['부평1동', '부개1동', '산곡1동', '청천1동']
-      },
-      '광주광역시': {
-        '동구': ['충장동', '동명동', '계림1동', '산수1동', '학동'],
-        '서구': ['양동', '광천동', '치평동', '상무1·2동', '화정1동', '풍암동', '동천동'],
-        '남구': ['양림동', '봉선1·2동', '사직동', '주월1·2동'],
-        '북구': ['중흥1동', '용봉동', '운암1동', '문흥1동', '두암1동', '일곡동', '오치1동'],
-        '광산구': ['송정1·2동', '도산동', '월곡1·2동', '비아동', '첨단1·2동', '하남동', '평동', '수완동']
-      },
-      '대전광역시': {
-        '서구': ['둔산1동', '둔산2동', '갈마1동', '월평1동', '관저1동'],
-        '유성구': ['온천1동', '노은1동', '신성동', '전민동', '관평동']
-      },
-      '울산광역시': {
-        '중구': ['학성동', '성안동', '우정동', '태화동'],
-        '남구': ['신정1동', '달동', '삼산동', '무거동', '옥동']
-      },
-      '세종특별자치시': {
-        '세종시 전체': ['조치원읍', '한솔동', '도담동', '아름동', '종촌동', '고운동', '보람동', '소담동', '다정동']
-      },
-      '경기도': {
-        '수원시': ['장안구 정자1동', '팔달구 인계동', '영통구 영통1동', '영통구 광교1동'],
-        '성남시': ['수정구 위례동', '분당구 서현1동', '분당구 정자1동', '분당구 판교동'],
-        '고양시': ['덕양구 화정1동', '덕양구 행신1동', '일산동구 식사동', '일산동구 백석1동', '일산서구 주엽1동'],
-        '용인시': ['기흥구 보정동', '수지구 풍덕천1동', '수지구 죽전1동', '수지구 상현1동'],
-        '화성시': ['봉담읍', '동탄1동', '동탄4동', '동탄6동', '동탄8동']
-      },
-      '강원특별자치도': {
-        '춘천시': ['후평1동', '효자동', '석사동', '퇴계동'],
-        '원주시': ['단계동', '무실동', '단구동'],
-        '강릉시': ['주문진읍', '교1동', '포남1동', '초당동']
-      },
-      '충청북도': {
-        '청주시': ['상당구 용암1동', '서원구 사창동', '흥덕구 복대1동', '흥덕구 가경동', '청원구 오창읍'],
-        '충주시': ['연수동', '호암·직동']
-      },
-      '충청남도': {
-        '천안시': ['동남구 신방동', '서북구 불당1동', '서북구 불당2동', '서북구 두정동', '서북구 쌍용1동'],
-        '아산시': ['배방읍', '탕정면', '온양1동']
-      },
-      '전북특별자치도': {
-        '전주시': ['완산구 서신동', '완산구 효자1동', '덕진구 인후1동', '덕진구 송천1동', '덕진구 혁신동'],
-        '군산시': ['수송동', '나운1동', '미성동'],
-        '익산시': ['모현동', '영등1동', '어양동', '부송동']
-      },
-      '전라남도': {
-        '목포시': ['하당동', '상동', '옥암동'],
-        '여수시': ['돌산읍', '학동', '쌍봉동', '여서동', '웅천동'],
-        '순천시': ['해룡면', '연향동', '조곡동', '왕조1동'],
-        '나주시': ['남평읍', '빛가람동'],
-        '광양시': ['광양읍', '중마동', '광영동']
-      },
-      '경상북도': {
-        '포항시': ['남구 해도동', '남구 대이동', '북구 죽도동', '북구 두호동', '북구 장량동'],
-        '경주시': ['성건동', '불국동', '황성동'],
-        '구미시': ['송정동', '형곡1동', '인동동', '진미동']
-      },
-      '경상남도': {
-        '창원시': ['의창구 의창동', '성산구 상남동', '성산구 사파동', '마산회원구 내서읍', '진해구 석동'],
-        '진주시': ['충무공동', '하대동', '초장동'],
-        '김해시': ['장유1동', '장유2동', '장유3동', '내외동']
-      },
-      '제주특별자치도': {
-        '제주시': ['이도2동', '노형동', '연동', '애월읍', '조천읍'],
-        '서귀포시': ['중문동', '동홍동', '서귀동']
-      }
-    };
-
-    const PROHIBITED_KEYWORDS = [
-      '자동차', '이륜차', '오토바이', '전동킥보드', '킥보드', '드론', '무전기',
-      '의료기기', '의약품', '약', '화장품', '식품', '카시트', '유모차'
-    ];
-
-    const SESSION_STORAGE_KEY = 'werental_logged_in_user_id';
-    const WISHLIST_STORAGE_KEY = 'werental_wishlist_ids';
-    const LOCAL_REPORTS_STORAGE_KEY = 'werental_local_reports';
-    const POSTS_PER_PAGE = 10;
-
-    let currentAuthTab = 'login';
-    let currentExploreHub = 'requests';
-    let currentChatMode = 'public';
-    let currentCategory = 'all';
-    let items = [];
-    let registeredUsers = [];
-    let communityPosts = [];
-    let chatMessages = [];
-    let directChatMessages = [];
-    let activeDirectItemId = null;
-    let itemReports = loadLocalReports();
-    let currentUser = null;
-    let wishlistIds = loadWishlistIds();
-    let selectedPhotoBase64 = '';
-    let selectedPostPhotoBase64 = '';
-    let editingDocId = null;
-    let editingPostId = null;
-    let offerTargetPost = null;
-    let activeDetailItemId = null;
-    let reportingItemId = null;
-    let currentBoardPrefix = 'all';
-    let boardSearchKeyword = '';
-    let currentBoardPage = 1;
-    let activePostId = null;
-    let unreadChatCount = 0;
-    const localHandoverState = {};
-
-    function loadLocalReports() {
-      try {
-        const raw = localStorage.getItem(LOCAL_REPORTS_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveLocalReports() {
-      try {
-        localStorage.setItem(LOCAL_REPORTS_STORAGE_KEY, JSON.stringify(itemReports));
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    function loadWishlistIds() {
-      try {
-        const raw = localStorage.getItem(WISHLIST_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveWishlistIds() {
-      try {
-        localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlistIds));
-      } catch (e) {
-        console.error(e);
-      }
-    }
-
-    window.toggleWishlistItem = function (event, itemId) {
-      if (event) event.stopPropagation();
-      if (wishlistIds.includes(itemId)) {
-        wishlistIds = wishlistIds.filter(id => id !== itemId);
-      } else {
-        wishlistIds.push(itemId);
-      }
-      saveWishlistIds();
-      if (window.__pendingViewName === 'home') window.renderFeed();
-      if (window.__pendingViewName === 'mypage') window.renderMypageView();
-    };
-
-    function getHandoverForItem(item) {
-      return item.handover || localHandoverState[item.id] || null;
-    }
-
-    /* 거래대기 / 거래중 / 거래완료 상태 계산 */
-    function getTradeStateInfo(item) {
-      const h = getHandoverForItem(item);
-      if (!h) {
-        return { key: 'available', label: '대여 가능', badgeClass: 'available' };
-      }
-      if (h.returnConfirmed) {
-        return { key: 'done', label: '거래완료', badgeClass: 'done' };
-      }
-      if (h.giverConfirmed && h.receiverConfirmed) {
-        return { key: 'trading', label: '거래중', badgeClass: 'trading' };
-      }
-      return { key: 'pending', label: '거래대기', badgeClass: 'pending' };
-    }
-
-    function getCompletedTradeCountForOwner(ownerName) {
-      if (!ownerName || ownerName === '기본 등록 물품') return 0;
-      return items.filter(it =>
-        (it.owner || '') === ownerName &&
-        getHandoverForItem(it)?.returnConfirmed
-      ).length;
-    }
-
-    window.checkProhibitedKeywords = function () {
-      const titleVal = (document.getElementById('reg-title')?.value || '').toLowerCase();
-      const descVal = (document.getElementById('reg-description')?.value || '').toLowerCase();
-      const box = document.getElementById('prohibited-warn-box');
-      if (!box) return;
-      const combined = `${titleVal} ${descVal}`;
-      const matched = PROHIBITED_KEYWORDS.filter(k => combined.includes(k));
-      if (matched.length > 0) {
-        box.style.display = 'block';
-        box.innerHTML = `<strong>⚠️ 대여 금지 품목 주의 알림:</strong> 입력하신 내용에 <strong>${matched.join(', ')}</strong> 관련 단어가 포함되어 있습니다. 면허·인허가 대상이나 위생·안전 제한 품목은 거래가 불가하니 다시 확인해 주세요.`;
-      } else {
-        box.style.display = 'none';
-        box.innerHTML = '';
-      }
-    };
-
-    const defaultItems = [
-      {
-        id: 'default-1',
-        category: 'console',
-        categoryLabel: '콘솔 게임기',
-        sido: '광주광역시',
-        sigungu: '광산구',
-        dong: '평동',
-        owner: '기본 등록 물품',
-        ownerUserId: '',
-        title: '닌텐도 스위치 OLED + 젤다의 전설',
-        dailyPrice: 8000,
-        deposit: 50000,
-        components: '본체, 조이콘 1세트, 독, 충전기, 전용 파우치',
-        description: '깔끔하게 관리한 스위치 OLED 세트입니다. 조이콘 쏠림 없고 액정 보호필름 부착되어 있으며, 젤다의 전설 타이틀 포함입니다.',
-        photoData: '',
-        handover: null,
-        isCustom: false
-      },
-      {
-        id: 'default-2',
-        category: 'camping',
-        categoryLabel: '캠핑·레저',
-        sido: '광주광역시',
-        sigungu: '광산구',
-        dong: '수완동',
-        owner: '기본 등록 물품',
-        ownerUserId: '',
-        title: '원터치 3~4인용 팝업 텐트 세트',
-        dailyPrice: 12000,
-        deposit: 30000,
-        components: '텐트 본체, 방수포, 팩 8개, 전용 가방',
-        description: '주말 피크닉이나 가벼운 캠핑에 빠르게 펼칠 수 있는 팝업 텐트입니다. 사용 후 완전 건조하여 보관 중입니다.',
-        photoData: '',
-        handover: null,
-        isCustom: false
-      },
-      {
-        id: 'default-3',
-        category: 'fishing',
-        categoryLabel: '낚시용품',
-        sido: '광주광역시',
-        sigungu: '광산구',
-        dong: '송정동',
-        owner: '기본 등록 물품',
-        ownerUserId: '',
-        title: '입문용 루어 낚싯대 + 스피닝 릴 세트',
-        dailyPrice: 9000,
-        deposit: 25000,
-        components: '2절 루어대, 스피닝 릴, 소형 루어 케이스',
-        description: '가벼운 캐스팅 연습이나 낚시 체험용으로 좋은 세트입니다. 사용 후 바늘·라인 정리 및 세척 상태 확인 후 반납해 주세요.',
-        photoData: '',
-        handover: null,
-        isCustom: false
-      },
-      {
-        id: 'default-4',
-        category: 'toy',
-        categoryLabel: '장난감',
-        sido: '경기도',
-        sigungu: '고양시',
-        dong: '일산동구 식사동',
-        owner: '기본 등록 물품',
-        ownerUserId: '',
-        title: '자석 블록 120피스 풀세트 (수납함 포함)',
-        dailyPrice: 6000,
-        deposit: 20000,
-        components: '자석 블록 120피스, 바퀴·관람차 파츠, 정리함 2개',
-        description: '아이 창의력 놀이에 좋은 자석 블록 세트입니다. 피스 누락 방지를 위해 대여 전후 수량 사진을 함께 확인합니다.',
-        photoData: '',
-        handover: null,
-        isCustom: false
-      }
-    ];
-
-    function updateChatBadge(count) {
-      const badge = document.getElementById('bottom-chat-badge');
-      if (!badge) return;
-      if (count > 0) {
-        badge.textContent = count > 99 ? '99+' : String(count);
-        badge.style.display = 'inline-flex';
-      } else {
-        badge.style.display = 'none';
-      }
-    }
-
-    window.clearUnreadChatBadge = function () {
-      unreadChatCount = 0;
-      updateChatBadge(0);
-    };
-
-    window.handleBackdropClick = function (event, modalId, closeFn) {
-      if (event.target && event.target.id === modalId && typeof closeFn === 'function') {
-        closeFn();
-      }
-    };
-
-    function populateSigunguSelect(selectEl, sido, selectedSigungu, includeAllOption = false) {
-      selectEl.innerHTML = '';
-      if (includeAllOption) {
-        const allOpt = document.createElement('option');
-        allOpt.value = 'all';
-        allOpt.textContent = sido === 'all' ? '전체' : `${sido} 전체`;
-        selectEl.appendChild(allOpt);
-      }
-      if (sido === 'all') {
-        selectEl.value = 'all';
-        return;
-      }
-      const sigunguObj = KOREA_REGIONS[sido] || {};
-      const list = Object.keys(sigunguObj);
-      list.forEach(sg => {
-        const opt = document.createElement('option');
-        opt.value = sg;
-        opt.textContent = sg;
-        selectEl.appendChild(opt);
-      });
-      if (selectedSigungu && (list.includes(selectedSigungu) || (includeAllOption && selectedSigungu === 'all'))) {
-        selectEl.value = selectedSigungu;
-      }
-    }
-
-    function initRegionDropdowns() {
-      const filterSido = document.getElementById('filter-sido');
-      const regSido = document.getElementById('reg-sido');
-      const commSido = document.getElementById('comm-sido');
-      const chatSido = document.getElementById('chat-sido');
-
-      const allCommOpt = document.createElement('option');
-      allCommOpt.value = 'all';
-      allCommOpt.textContent = '전체(전국)';
-      commSido.appendChild(allCommOpt);
-
-      Object.keys(KOREA_REGIONS).forEach(sido => {
-        [filterSido, regSido, commSido, chatSido].forEach(sel => {
-          const opt = document.createElement('option');
-          opt.value = sido;
-          opt.textContent = sido;
-          sel.appendChild(opt);
-        });
-      });
-
-      regSido.value = '광주광역시';
-      window.onRegSidoChange('광산구');
-
-      commSido.value = 'all';
-      populateSigunguSelect(document.getElementById('comm-sigungu'), 'all', 'all', true);
-
-      chatSido.value = 'all';
-      populateSigunguSelect(document.getElementById('chat-sigungu'), 'all', 'all', true);
-    }
-
-    window.onFilterSidoChange = function () {
-      const sido = document.getElementById('filter-sido').value;
-      populateSigunguSelect(document.getElementById('filter-sigungu'), sido, 'all', true);
-      window.renderFeed();
-    };
-
-    window.onRegSidoChange = function (selectedSigungu) {
-      populateSigunguSelect(document.getElementById('reg-sigungu'), document.getElementById('reg-sido').value, selectedSigungu, false);
-    };
-
-    window.onCommSidoChange = function (selectedSigungu) {
-      const sido = document.getElementById('comm-sido').value;
-      populateSigunguSelect(document.getElementById('comm-sigungu'), sido, selectedSigungu || 'all', true);
-      activePostId = null;
-      editingPostId = null;
-      currentBoardPage = 1;
-      window.onCommRegionChanged();
-    };
-
-    window.onCommRegionChanged = function () {
-      activePostId = null;
-      editingPostId = null;
-      currentBoardPage = 1;
-      const sido = document.getElementById('comm-sido').value;
-      const sigungu = document.getElementById('comm-sigungu').value;
-      const readonlyInput = document.getElementById('post-region-readonly');
-      if (readonlyInput) {
-        if (sido === 'all') readonlyInput.value = '전체(전국)';
-        else if (sigungu === 'all') readonlyInput.value = `${sido} 전체`;
-        else readonlyInput.value = `${sido} ${sigungu}`;
-      }
-      window.renderCommunityBoard();
-    };
-
-    window.onChatSidoChange = function (selectedSigungu) {
-      const sido = document.getElementById('chat-sido').value;
-      populateSigunguSelect(document.getElementById('chat-sigungu'), sido, selectedSigungu || 'all', true);
-      window.renderChatMessages();
-    };
-
-    /* 1:1 거래 채팅 기능 */
-    function getSenderLabel() {
-      return currentUser ? currentUser.nickname : '이웃 손님';
-    }
-
-    function getSenderId() {
-      return currentUser ? currentUser.id : '';
-    }
-
-    window.openDirectChatModal = function (itemId) {
-      const item = items.find(i => i.id === itemId);
-      if (!item) return;
-      activeDirectItemId = itemId;
-      window.closeDetailModal();
-
-      const loc = [item.sido, item.sigungu, item.dong].filter(Boolean).join(' ');
-      document.getElementById('direct-chat-modal-title').textContent = `🤝 ${item.owner || '이웃'}님과 1:1 거래 대화`;
-      document.getElementById('direct-chat-item-summary').innerHTML = `
-        <strong>📦 ${item.title}</strong> · 📍 ${loc}<br />
-        1일 <strong>${formatWon(item.dailyPrice)}</strong> · 보증금 <strong>${formatWon(item.deposit)}</strong>
-      `;
-      document.getElementById('direct-chat-error').textContent = '';
-      document.getElementById('direct-chat-input').value = '';
-      document.getElementById('direct-chat-modal').classList.add('open');
-      renderDirectChatModalMessages();
-    };
-
-    window.closeDirectChatModal = function () {
-      activeDirectItemId = null;
-      document.getElementById('direct-chat-modal').classList.remove('open');
-    };
-
-    function renderDirectChatModalMessages() {
-      const box = document.getElementById('direct-chat-messages-box');
-      if (!box || !activeDirectItemId) return;
-      const msgs = directChatMessages.filter(m => m.itemId === activeDirectItemId);
-      if (msgs.length === 0) {
-        box.innerHTML = `<div style="text-align:center; color:#6b7280; font-size:12px; margin:auto 0;">아직 1:1 메시지가 없습니다. 거래 희망 시간이나 직거래 위치를 먼저 물어보세요!</div>`;
-        return;
-      }
-      box.innerHTML = '';
-      msgs.forEach(m => {
-        const isMine = (getSenderId() && m.senderId === getSenderId()) || (!getSenderId() && m.senderNickname === getSenderLabel());
-        const bubble = document.createElement('div');
-        bubble.className = 'chat-bubble' + (isMine ? ' mine' : '');
-        bubble.innerHTML = `
-          <div class="chat-bubble-top">
-            <strong>${m.senderNickname || '이웃'}</strong>
-            <div>
-              <span style="font-size:10px; color:#64748b;">${m.timeLabel || ''}</span>
-              ${isMine ? `<button type="button" class="chat-del-btn" onclick="deleteDirectChatMessage('${m.id}')">삭제</button>` : ''}
-            </div>
-          </div>
-          <div>${m.text}</div>
-        `;
-        box.appendChild(bubble);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
-    window.sendDirectChatMessage = async function () {
-      if (!activeDirectItemId) return;
-      const item = items.find(i => i.id === activeDirectItemId);
-      const inputEl = document.getElementById('direct-chat-input');
-      const errEl = document.getElementById('direct-chat-error');
-      const text = (inputEl?.value || '').trim();
-      if (!text) {
-        if (errEl) errEl.textContent = '메시지를 입력해 주세요.';
-        return;
-      }
-      if (errEl) errEl.textContent = '';
-      inputEl.value = '';
-
-      try {
-        await addDoc(directChatsCollection, {
-          itemId: activeDirectItemId,
-          itemTitle: item ? item.title : '',
-          itemOwner: item ? (item.owner || '') : '',
-          senderNickname: getSenderLabel(),
-          senderId: getSenderId(),
-          text,
-          timeLabel: formatNowTime(),
-          createdAt: serverTimestamp()
-        });
-      } catch (err) {
-        if (errEl) errEl.textContent = '전송 중 오류가 발생했습니다.';
-      }
-    };
-
-    window.deleteDirectChatMessage = async function (msgId) {
-      try {
-        await deleteDoc(doc(db, 'direct_chats', msgId));
-      } catch (err) {
-        console.error(err);
-      }
-    };
-
-    window.switchChatMode = function (mode) {
-      currentChatMode = mode;
-      document.getElementById('chat-mode-public-btn')?.classList.toggle('active', mode === 'public');
-      document.getElementById('chat-mode-direct-btn')?.classList.toggle('active', mode === 'direct');
-      document.getElementById('public-chat-panel').style.display = mode === 'public' ? 'block' : 'none';
-      document.getElementById('direct-chat-panel').style.display = mode === 'direct' ? 'block' : 'none';
-      window.renderChatView();
-    };
-
-    window.renderChatView = function () {
-      if (currentChatMode === 'public') {
-        window.renderChatMessages();
-        return;
-      }
-      const panel = document.getElementById('direct-chat-panel');
-      if (!panel) return;
-
-      const grouped = new Map();
-      directChatMessages.forEach(msg => {
-        if (!msg.itemId) return;
-        const prev = grouped.get(msg.itemId);
-        if (!prev) {
-          grouped.set(msg.itemId, { itemId: msg.itemId, lastMsg: msg, count: 1 });
-        } else {
-          prev.lastMsg = msg;
-          prev.count += 1;
-        }
-      });
-
-      const list = Array.from(grouped.values());
-      if (list.length === 0) {
-        panel.innerHTML = `
-          <div style="text-align:center; padding:24px; color:#6b7280; font-size:12px;">
-            아직 진행 중인 <strong>1:1 거래 대화</strong>가 없습니다.<br />
-            홈에서 물품을 선택한 뒤 <strong>[💬 1:1 거래 문의]</strong>로 대화를 시작해 보세요.
-          </div>
-        `;
-        return;
-      }
-
-      panel.innerHTML = list.map(entry => {
-        const foundItem = items.find(i => i.id === entry.itemId);
-        const title = foundItem ? foundItem.title : (entry.lastMsg.itemTitle || '거래 물품');
-        const owner = foundItem ? (foundItem.owner || '이웃') : (entry.lastMsg.itemOwner || '이웃');
-        return `
-          <div class="dm-thread-card" onclick="openDirectChatModal('${entry.itemId}')">
-            <div>
-              <div style="font-size:13px; font-weight:700; color:#111827;">📦 ${title}</div>
-              <div style="font-size:11px; color:#6b7280; margin-top:2px;">
-                등록자: ${owner} · 최근: <strong>${entry.lastMsg.senderNickname || '이웃'}</strong>: ${entry.lastMsg.text}
-              </div>
-            </div>
-            <span class="badge pending">대화 ${entry.count}개</span>
-          </div>
-        `;
-      }).join('');
-    };
-
-    function renderAuthBar() {
-      const statusEl = document.getElementById('auth-status-text');
-      if (!statusEl) return;
-      if (currentUser) {
-        const regionStr = [currentUser.sido, currentUser.sigungu, currentUser.dong].filter(Boolean).join(' ');
-        const completedCnt = getCompletedTradeCountForOwner(currentUser.nickname);
-        const badgeTxt = completedCnt > 0 ? ` · 🏅 거래완료 ${completedCnt}회` : '';
-        statusEl.innerHTML = `<strong>${currentUser.nickname}</strong> (${currentUser.userId})님 로그인 중${badgeTxt} · 📍 ${regionStr}`;
-      } else {
-        statusEl.innerHTML = `비회원 둘러보기 중 · 하단 <strong>[내 정보]</strong>에서 로그인/회원가입 가능`;
-      }
-    }
-
-    function normalizePhone(phone) { return (phone || '').replace(/[^0-9]/g, ''); }
-    function normalizeUserId(userId) { return (userId || '').trim().toLowerCase(); }
-
-    window.openWriteReviewForItem = function (itemId) {
-      const item = items.find(i => i.id === itemId);
-      if (!item) return;
-      window.closeDetailModal();
-      window.switchPageView('community');
-      if (item.sido && KOREA_REGIONS[item.sido]) {
-        document.getElementById('comm-sido').value = item.sido;
-        populateSigunguSelect(document.getElementById('comm-sigungu'), item.sido, item.sigungu || 'all', true);
-      }
-      window.toggleBoardWriteForm(true);
-      document.getElementById('post-prefix-select').value = '후기';
-      document.getElementById('post-title-input').value = `[대여 후기] ${item.title}`;
-      document.getElementById('post-content-input').value = `물품: ${item.title}\n대여 지역: ${[item.sido, item.sigungu, item.dong].filter(Boolean).join(' ')}\n거래 상대: ${item.owner || '이웃'}\n\n물품 상태와 거래 경험을 남겨주세요:\n`;
-      document.getElementById('post-title-input').focus();
-    };
-
-    window.switchExploreHub = function (hubKey, btnEl) {
-      currentExploreHub = hubKey;
-      document.querySelectorAll('.hub-tab-btn').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-      window.renderExploreHub();
-    };
-
-    window.renderExploreHub = function () {
-      const box = document.getElementById('explore-hub-content');
-      if (!box) return;
-
-      if (currentExploreHub === 'requests') {
-        const wantPosts = communityPosts.filter(p => (p.prefix || '') === '구해요');
-        if (wantPosts.length === 0) {
-          box.innerHTML = `
-            <div style="text-align:center; padding:24px; color:#6b7280;">
-              등록된 <strong>대여요청(구해요)</strong> 글이 없습니다.<br />
-              <button type="button" class="board-write-btn" style="margin-top:10px;" onclick="switchPageView('community'); toggleBoardWriteForm(true);">구해요 글 쓰러 가기</button>
-            </div>
-          `;
-          return;
-        }
-        box.innerHTML = wantPosts.map(p => `
-          <div class="hub-list-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-              <span class="prefix-pill want">구해요</span>
-              <span style="font-size:11px; color:#6b7280;">📍 ${[p.sido, p.sigungu, p.dong].filter(Boolean).join(' ')} · ${p.timeLabel || ''}</span>
-            </div>
-            <div style="font-size:14px; font-weight:bold; margin-bottom:4px;">${p.title}</div>
-            <div style="font-size:12px; color:#374151; margin-bottom:8px;">${p.content}</div>
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:12px; color:#4b5563;">작성자: <strong>${p.authorNickname}</strong></span>
-              <button type="button" class="offer-proposal-btn" onclick="proposeRentalFromWantPost('${p.id}')">🎁 대여 제안하기</button>
-            </div>
-          </div>
-        `).join('');
-        return;
-      }
-
-      if (currentExploreHub === 'reviews') {
-        const reviewPosts = communityPosts.filter(p => (p.prefix || '') === '후기');
-        if (reviewPosts.length === 0) {
-          box.innerHTML = `
-            <div style="text-align:center; padding:24px; color:#6b7280;">
-              아직 등록된 <strong>대여 후기</strong>가 없습니다.<br />
-              <button type="button" class="board-write-btn" style="margin-top:10px;" onclick="switchPageView('community'); toggleBoardWriteForm(true);">후기 남기러 가기</button>
-            </div>
-          `;
-          return;
-        }
-        box.innerHTML = reviewPosts.map(p => `
-          <div class="hub-list-card" style="cursor:pointer;" onclick="switchPageView('community'); openBoardPostDetail('${p.id}')">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
-              <span class="prefix-pill review">후기</span>
-              <span style="font-size:11px; color:#6b7280;">📍 ${[p.sido, p.sigungu, p.dong].filter(Boolean).join(' ')} · ${p.timeLabel || ''}</span>
-            </div>
-            <div style="font-size:14px; font-weight:bold; margin-bottom:4px;">${p.title}</div>
-            <div style="font-size:12px; color:#374151; margin-bottom:6px;">${p.content}</div>
-            <div style="font-size:11px; color:#4b5563;">작성자: <strong>${p.authorNickname}</strong> · 댓글 ${(p.comments || []).length}개</div>
-          </div>
-        `).join('');
-        return;
-      }
-
-      const popularItems = [...items].sort((a, b) => {
-        const wishA = wishlistIds.includes(a.id) ? 2 : 0;
-        const wishB = wishlistIds.includes(b.id) ? 2 : 0;
-        const scoreA = wishA + (getHandoverForItem(a) ? 2 : 0) + (a.isCustom ? 1 : 0);
-        const scoreB = wishB + (getHandoverForItem(b) ? 2 : 0) + (b.isCustom ? 1 : 0);
-        return scoreB - scoreA;
-      });
-
-      box.innerHTML = popularItems.map(item => {
-        const loc = [item.sido, item.sigungu, item.dong].filter(Boolean).join(' ');
-        const isWished = wishlistIds.includes(item.id);
-        const st = getTradeStateInfo(item);
-        const statusTag = st.key !== 'available' ? `<span class="badge ${st.badgeClass}">${st.label}</span>` : '';
-        return `
-          <div class="my-item-row" style="cursor:pointer;" onclick="openDetailModal('${item.id}')">
-            <div>
-              <div>
-                <span class="badge">${item.categoryLabel || getCategoryLabel(item.category)}</span>
-                ${statusTag}
-                <strong>${item.title}</strong>
-                ${isWished ? '<span style="color:#e11d48; font-size:11px;">♥ 찜함</span>' : ''}
-              </div>
-              <div style="font-size:11px; color:#6b7280; margin-top:2px;">📍 ${loc} · 1일 ${formatWon(item.dailyPrice)} (보증금 ${formatWon(item.deposit)})</div>
-            </div>
-            <button type="button" class="link-open-btn">보기</button>
-          </div>
-        `;
-      }).join('');
-    };
-
-    function getMyReportsList() {
-      if (currentUser) {
-        return itemReports.filter(r =>
-          (r.reporterUserId && r.reporterUserId === currentUser.id) ||
-          (!r.reporterUserId && r.reporterNickname === currentUser.nickname)
-        );
-      }
-      return itemReports.filter(r => !r.reporterUserId);
-    }
-
-    window.renderMypageView = function () {
-      const container = document.getElementById('mypage-view-content');
-      if (!container) return;
-
-      const myReports = getMyReportsList();
-      const myReportsHtml = myReports.length === 0
-        ? '<div style="font-size:12px; color:#6b7280;">접수한 신고 내역이 없습니다.</div>'
-        : myReports.map(r => `
-            <div class="my-item-row" style="flex-direction:column; align-items:flex-start;">
-              <div style="width:100%; display:flex; justify-content:space-between; gap:8px;">
-                <strong>🚨 ${r.itemTitle || '신고 물품'}</strong>
-                <span class="badge pending">${r.reason}</span>
-              </div>
-              <div style="font-size:11px; color:#475569; margin-top:3px;">
-                대상: ${r.targetOwner || '이웃'} · 접수일시: ${r.timeLabel || '-'}
-                ${r.detail ? `<br />내용: ${r.detail}` : ''}
-              </div>
-            </div>
-          `).join('');
-
-      if (currentUser) {
-        const sidoVal = KOREA_REGIONS[currentUser.sido] ? currentUser.sido : '광주광역시';
-        const sigunguList = Object.keys(KOREA_REGIONS[sidoVal] || {});
-        const sidoOptionsHtml = Object.keys(KOREA_REGIONS).map(s =>
-          `<option value="${s}" ${s === sidoVal ? 'selected' : ''}>${s}</option>`
-        ).join('');
-        const sigunguOptionsHtml = sigunguList.map(sg =>
-          `<option value="${sg}" ${sg === currentUser.sigungu ? 'selected' : ''}>${sg}</option>`
-        ).join('');
-
-        const wishedItems = items.filter(i => wishlistIds.includes(i.id));
-        const myListedItems = items.filter(i => i.isCustom && i.ownerUserId === currentUser.id);
-        const myRentals = items.filter(i => {
-          const h = getHandoverForItem(i);
-          return h && h.receiverUserId === currentUser.id;
-        });
-        const myTrades = items.filter(i => {
-          const h = getHandoverForItem(i);
-          return h && (
-            h.receiverUserId === currentUser.id ||
-            (i.isCustom && i.ownerUserId === currentUser.id)
-          );
-        });
-        const completedCnt = getCompletedTradeCountForOwner(currentUser.nickname);
-
-        const wishedHtml = wishedItems.length === 0
-          ? '<div style="font-size:12px; color:#6b7280;">찜한 물품이 없습니다. 홈 피드에서 ♥ 찜을 눌러 저장해 보세요.</div>'
-          : wishedItems.map(item => `
-              <div class="my-item-row">
-                <div><strong>${item.title}</strong> · 1일 ${formatWon(item.dailyPrice)}</div>
-                <button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">보기</button>
-              </div>
-            `).join('');
-
-        const myListedHtml = myListedItems.length === 0
-          ? '<div style="font-size:12px; color:#6b7280;">아직 등록한 물품이 없습니다.</div>'
-          : myListedItems.map(item => `
-              <div class="my-item-row">
-                <div><strong>${item.title}</strong> · 1일 ${formatWon(item.dailyPrice)}</div>
-                <button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">보기</button>
-              </div>
-            `).join('');
-
-        const myRentalsHtml = myRentals.length === 0
-          ? '<div style="font-size:12px; color:#6b7280;">진행 중인 대여 내역이 없습니다.</div>'
-          : myRentals.map(item => {
-              const h = getHandoverForItem(item);
-              return `
-                <div class="my-item-row">
-                  <div><strong>${item.title}</strong> (${h.startStr} ~ ${h.endStr})</div>
-                  <button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">상세</button>
-                </div>
-              `;
-            }).join('');
-
-        const myTradesHtml = myTrades.length === 0
-          ? '<div style="font-size:12px; color:#6b7280;">진행 중이거나 완료된 거래 내역이 없습니다.</div>'
-          : myTrades.map(item => {
-              const h = getHandoverForItem(item);
-              const st = getTradeStateInfo(item);
-              const roleLabel = (item.isCustom && item.ownerUserId === currentUser.id) ? '인계자(등록자)' : '인수자(대여자)';
-              return `
-                <div class="my-item-row">
-                  <div>
-                    <div><strong>${item.title}</strong> <span class="badge ${st.badgeClass}">${st.label}</span></div>
-                    <div style="font-size:11px; color:#6b7280; margin-top:2px;">내 역할: ${roleLabel} · ${h.startStr} ~ ${h.endStr} (${h.days}일, 총 ${formatWon(h.total)})</div>
-                  </div>
-                  <button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">거래관리</button>
-                </div>
-              `;
-            }).join('');
-
-        container.innerHTML = `
-          <div class="page-top-bar">
-            <h2>👤 내 정보 (${currentUser.nickname}) ${completedCnt > 0 ? `<span class="badge done">🏅 거래완료 ${completedCnt}회</span>` : ''}</h2>
-            <button type="button" class="back-home-btn" onclick="switchPageView('home')">🏠 홈으로</button>
-          </div>
-
-          <div class="mypage-section">
-            <h3>1. 회원 정보 수정 (아이디: <strong>${currentUser.userId}</strong>)</h3>
-            <div class="form-grid">
-              <div class="form-group"><label>이름 *</label><input type="text" id="mp-name" value="${currentUser.name}" /></div>
-              <div class="form-group"><label>닉네임 *</label><input type="text" id="mp-nickname" value="${currentUser.nickname}" /></div>
-              <div class="form-group full"><label>전화번호 *</label><input type="tel" id="mp-phone" value="${currentUser.phone}" /></div>
-              <div class="form-group full">
-                <label>기본 활동 지역 *</label>
-                <div class="region-3step-grid">
-                  <select id="mp-sido" onchange="onMypageSidoChange()">${sidoOptionsHtml}</select>
-                  <select id="mp-sigungu">${sigunguOptionsHtml}</select>
-                  <input type="text" id="mp-dong" value="${currentUser.dong || ''}" placeholder="동 입력" />
-                </div>
-              </div>
-            </div>
-            <div class="error-msg" id="mp-error" style="margin-top:6px;"></div>
-            <div class="status-msg" id="mp-status"></div>
-            <button type="button" class="apply-btn" style="margin-top:8px; background-color:#059669;" onclick="saveMypageInfo()">내 정보 저장하기</button>
-          </div>
-
-          <div class="mypage-section">
-            <h3>♥ 찜한 물품 (${wishedItems.length}개)</h3>
-            ${wishedHtml}
-          </div>
-
-          <div class="mypage-section">
-            <h3>2. 내가 등록한 물품 (${myListedItems.length}개)</h3>
-            ${myListedHtml}
-          </div>
-
-          <div class="mypage-section">
-            <h3>3. 내가 신청한 대여 내역 (${myRentals.length}건)</h3>
-            ${myRentalsHtml}
-          </div>
-
-          <div class="mypage-section">
-            <h3>4. 내 거래 (${myTrades.length}건)</h3>
-            ${myTradesHtml}
-          </div>
-
-          <div class="mypage-section">
-            <h3>🚨 내 신고 내역 (${myReports.length}건)</h3>
-            ${myReportsHtml}
-          </div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <button type="button" class="modal-close-btn" onclick="handleLogout()">로그아웃</button>
-            <button type="button" class="delete-btn" onclick="withdrawMember()">회원 탈퇴</button>
-          </div>
-        `;
-        return;
-      }
-
-      const wishedItems = items.filter(i => wishlistIds.includes(i.id));
-      const guestWishHtml = wishedItems.length > 0
-        ? `<div class="mypage-section">
-             <h3>♥ 찜한 물품 (${wishedItems.length}개)</h3>
-             ${wishedItems.map(item => `
-               <div class="my-item-row">
-                 <div><strong>${item.title}</strong> · 1일 ${formatWon(item.dailyPrice)}</div>
-                 <button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">보기</button>
-               </div>
-             `).join('')}
-           </div>`
-        : '';
-
-      const guestReportSectionHtml = `
-        <div class="mypage-section">
-          <h3>🚨 내 신고 내역 (${myReports.length}건)</h3>
-          ${myReportsHtml}
-        </div>
-      `;
-
-      const signupSidoOptions = Object.keys(KOREA_REGIONS).map(s =>
-        `<option value="${s}" ${s === '광주광역시' ? 'selected' : ''}>${s}</option>`
-      ).join('');
-      const defaultSigunguOptions = Object.keys(KOREA_REGIONS['광주광역시']).map(sg =>
-        `<option value="${sg}" ${sg === '광산구' ? 'selected' : ''}>${sg}</option>`
-      ).join('');
-
-      container.innerHTML = `
-        <div class="page-top-bar">
-          <h2 id="auth-view-title">위렌트 로그인 / 회원가입</h2>
-          <button type="button" class="back-home-btn" onclick="switchPageView('home')">🏠 홈으로</button>
-        </div>
-
-        ${guestWishHtml}
-        ${guestReportSectionHtml}
-
-        <div class="auth-tabs" id="auth-main-tabs">
-          <button type="button" class="auth-tab-btn ${currentAuthTab === 'login' ? 'active' : ''}" onclick="switchAuthViewTab('login')">로그인</button>
-          <button type="button" class="auth-tab-btn ${currentAuthTab === 'signup' ? 'active' : ''}" onclick="switchAuthViewTab('signup')">회원가입</button>
-        </div>
-
-        <div id="login-form-box" style="display:${currentAuthTab === 'login' ? 'block' : 'none'};">
-          <div class="form-grid" style="grid-template-columns:1fr;">
-            <div class="form-group"><label for="login-userid">아이디 *</label><input type="text" id="login-userid" placeholder="가입한 아이디 입력" /></div>
-            <div class="form-group"><label for="login-password">비밀번호 *</label><input type="password" id="login-password" placeholder="비밀번호 입력" /></div>
-          </div>
-          <div class="error-msg" id="login-error" style="margin-top:6px;"></div>
-          <button type="button" class="apply-btn" style="margin-top:8px;" onclick="handleLogin()">로그인하기</button>
-          <div class="find-account-links">
-            <button type="button" class="find-link-btn" onclick="switchAuthViewTab('find-id')">전화번호로 아이디 찾기</button>
-            <button type="button" class="find-link-btn" onclick="switchAuthViewTab('find-pw')">전화번호로 비밀번호 찾기</button>
-          </div>
-        </div>
-
-        <div id="signup-form-box" style="display:${currentAuthTab === 'signup' ? 'block' : 'none'};">
-          <div class="form-grid">
-            <div class="form-group"><label for="signup-userid">아이디 (영문/숫자 4~20자) *</label><input type="text" id="signup-userid" placeholder="예: werent01" /></div>
-            <div class="form-group"><label for="signup-password">비밀번호 (4자 이상) *</label><input type="password" id="signup-password" placeholder="비밀번호 입력" /></div>
-            <div class="form-group"><label for="signup-name">이름 *</label><input type="text" id="signup-name" placeholder="예: 홍길동" /></div>
-            <div class="form-group"><label for="signup-nickname">닉네임 *</label><input type="text" id="signup-nickname" placeholder="예: 평동 캠퍼" /></div>
-            <div class="form-group full"><label for="signup-phone">전화번호 *</label><input type="tel" id="signup-phone" placeholder="예: 010-1234-5678" /></div>
-            <div class="form-group full">
-              <label>기본 활동 지역 (시/도 · 시/군/구 · 동) *</label>
-              <div class="region-3step-grid">
-                <select id="signup-sido" onchange="onSignupSidoChange()">${signupSidoOptions}</select>
-                <select id="signup-sigungu">${defaultSigunguOptions}</select>
-                <input type="text" id="signup-dong" placeholder="동 입력(예: 평동)" />
-              </div>
-            </div>
-          </div>
-          <div class="privacy-box">
-            <strong>[개인정보보호법 안내 · 필수 동의]</strong><br />
-            • 수집 항목: 아이디, 비밀번호, 이름, 닉네임, 전화번호, 기본 활동 지역<br />
-            • 이용 목적: 회원 식별, 계정 찾기, 이웃 간 대여 중개 및 거래 연락·인수·반납 확인 지원
-          </div>
-          <label class="privacy-agree-row">
-            <input type="checkbox" id="signup-privacy-agree" />
-            <span>개인정보 수집 및 이용 목적을 확인하였으며 이에 동의합니다. (필수)</span>
-          </label>
-          <div class="error-msg" id="signup-error" style="margin-top:6px;"></div>
-          <button type="button" class="apply-btn" style="margin-top:8px; background-color:#10b981;" onclick="handleSignup()">간편 회원가입 완료</button>
-        </div>
-
-        <div id="find-id-box" style="display:${currentAuthTab === 'find-id' ? 'block' : 'none'};">
-          <div class="form-grid" style="grid-template-columns:1fr;">
-            <div class="form-group"><label for="find-id-name">이름 *</label><input type="text" id="find-id-name" placeholder="가입한 이름" /></div>
-            <div class="form-group"><label for="find-id-phone">전화번호 *</label><input type="tel" id="find-id-phone" placeholder="가입한 전화번호" /></div>
-          </div>
-          <div class="error-msg" id="find-id-error" style="margin-top:6px;"></div>
-          <div class="find-result-box" id="find-id-result" style="display:none;"></div>
-          <button type="button" class="apply-btn" style="margin-top:8px;" onclick="handleFindId()">아이디 찾기</button>
-          <div class="find-account-links">
-            <button type="button" class="find-link-btn" onclick="switchAuthViewTab('login')">로그인으로</button>
-            <button type="button" class="find-link-btn" onclick="switchAuthViewTab('find-pw')">비밀번호 찾기</button>
-          </div>
-        </div>
-
-        <div id="find-pw-box" style="display:${currentAuthTab === 'find-pw' ? 'block' : 'none'};">
-          <div class="form-grid" style="grid-template-columns:1fr;">
-            <div class="form-group"><label for="find-pw-userid">아이디 *</label><input type="text" id="find-pw-userid" placeholder="가입한 아이디" /></div>
-            <div class="form-group"><label for="find-pw-name">이름 *</label><input type="text" id="find-pw-name" placeholder="가입한 이름" /></div>
-            <div class="form-group"><label for="find-pw-phone">전화번호 *</label><input type="tel" id="find-pw-phone" placeholder="가입한 전화번호" /></div>
-            <div class="form-group"><label for="find-pw-new">새 비밀번호 (4자 이상) *</label><input type="password" id="find-pw-new" placeholder="새 비밀번호 입력" /></div>
-          </div>
-          <div class="error-msg" id="find-pw-error" style="margin-top:6px;"></div>
-          <div class="find-result-box" id="find-pw-result" style="display:none;"></div>
-          <button type="button" class="apply-btn" style="margin-top:8px; background-color:#059669;" onclick="handleResetPassword()">새 비밀번호 설정</button>
-          <div class="find-account-links">
-            <button type="button" class="find-link-btn" onclick="switchAuthViewTab('login')">로그인으로</button>
-            <button type="button" class="find-link-btn" onclick="switchAuthViewTab('find-id')">아이디 찾기</button>
-          </div>
-        </div>
-      `;
-    };
-
-    window.switchAuthViewTab = function (tabName) {
-      currentAuthTab = tabName;
-      window.renderMypageView();
-    };
-
-    window.onSignupSidoChange = function (selectedSigungu) {
-      populateSigunguSelect(document.getElementById('signup-sigungu'), document.getElementById('signup-sido').value, selectedSigungu, false);
-    };
-
-    window.handleSignup = async function () {
-      const userId = normalizeUserId(document.getElementById('signup-userid').value);
-      const password = document.getElementById('signup-password').value;
-      const name = document.getElementById('signup-name').value.trim();
-      const nickname = document.getElementById('signup-nickname').value.trim();
-      const phoneRaw = document.getElementById('signup-phone').value.trim();
-      const phoneDigits = normalizePhone(phoneRaw);
-      const sido = document.getElementById('signup-sido').value;
-      const sigungu = document.getElementById('signup-sigungu').value;
-      const dong = document.getElementById('signup-dong').value.trim();
-      const agreed = document.getElementById('signup-privacy-agree').checked;
-      const errorEl = document.getElementById('signup-error');
-
-      if (!userId || !name || !nickname || !phoneDigits || !dong) {
-        errorEl.textContent = '아이디, 이름, 닉네임, 전화번호, 동 단위 지역을 모두 입력해 주세요.';
-        return;
-      }
-      if (!/^[a-z0-9_]{4,20}$/.test(userId)) {
-        errorEl.textContent = '아이디는 영문 소문자, 숫자, 밑줄(_) 4~20자로 입력해 주세요.';
-        return;
-      }
-      if (!password || password.length < 4) {
-        errorEl.textContent = '비밀번호는 4자 이상 입력해 주세요.';
-        return;
-      }
-      if (!agreed) {
-        errorEl.textContent = '개인정보 수집 및 이용 동의에 체크해 주세요.';
-        return;
-      }
-      if (registeredUsers.some(u => normalizeUserId(u.userId) === userId)) {
-        errorEl.textContent = '이미 사용 중인 아이디입니다.';
-        return;
-      }
-      if (registeredUsers.some(u => normalizePhone(u.phone) === phoneDigits)) {
-        errorEl.textContent = '이미 가입된 전화번호입니다.';
-        return;
-      }
-
-      try {
-        errorEl.textContent = '';
-        const docRef = await addDoc(usersCollection, {
-          userId, password, name, nickname, phone: phoneRaw, sido, sigungu, dong,
-          privacyAgreed: true, createdAt: serverTimestamp()
-        });
-        currentUser = { id: docRef.id, userId, password, name, nickname, phone: phoneRaw, sido, sigungu, dong };
-        localStorage.setItem(SESSION_STORAGE_KEY, docRef.id);
-        renderAuthBar();
-        window.renderMypageView();
-      } catch (err) {
-        errorEl.textContent = '회원가입 중 오류가 발생했습니다.';
-      }
-    };
-
-    window.handleLogin = function () {
-      const userId = normalizeUserId(document.getElementById('login-userid').value);
-      const password = document.getElementById('login-password').value;
-      const errorEl = document.getElementById('login-error');
-      const found = registeredUsers.find(u => normalizeUserId(u.userId) === userId && u.password === password);
-      if (!found) {
-        errorEl.textContent = '아이디 또는 비밀번호가 일치하지 않습니다.';
-        return;
-      }
-      errorEl.textContent = '';
-      currentUser = found;
-      localStorage.setItem(SESSION_STORAGE_KEY, found.id);
-      renderAuthBar();
-      window.renderMypageView();
-    };
-
-    window.handleFindId = function () {
-      const name = document.getElementById('find-id-name').value.trim();
-      const phoneDigits = normalizePhone(document.getElementById('find-id-phone').value.trim());
-      const errorEl = document.getElementById('find-id-error');
-      const resultEl = document.getElementById('find-id-result');
-      errorEl.textContent = '';
-      resultEl.style.display = 'none';
-      const matched = registeredUsers.find(u => (u.name || '').trim() === name && normalizePhone(u.phone) === phoneDigits);
-      if (!matched) {
-        errorEl.textContent = '일치하는 회원 정보를 찾을 수 없습니다.';
-        return;
-      }
-      resultEl.style.display = 'block';
-      resultEl.innerHTML = `가입된 아이디: <strong>${matched.userId}</strong>`;
-    };
-
-    window.handleResetPassword = async function () {
-      const userId = normalizeUserId(document.getElementById('find-pw-userid').value);
-      const name = document.getElementById('find-pw-name').value.trim();
-      const phoneDigits = normalizePhone(document.getElementById('find-pw-phone').value.trim());
-      const newPassword = document.getElementById('find-pw-new').value;
-      const errorEl = document.getElementById('find-pw-error');
-      const resultEl = document.getElementById('find-pw-result');
-      errorEl.textContent = '';
-      resultEl.style.display = 'none';
-
-      if (!newPassword || newPassword.length < 4) {
-        errorEl.textContent = '새 비밀번호는 4자 이상 입력해 주세요.';
-        return;
-      }
-      const matched = registeredUsers.find(u =>
-        normalizeUserId(u.userId) === userId &&
-        (u.name || '').trim() === name &&
-        normalizePhone(u.phone) === phoneDigits
-      );
-      if (!matched) {
-        errorEl.textContent = '입력 정보가 일치하는 계정이 없습니다.';
-        return;
-      }
-      try {
-        await updateDoc(doc(db, 'rental_users', matched.id), { password: newPassword, updatedAt: serverTimestamp() });
-        resultEl.style.display = 'block';
-        resultEl.innerHTML = '새 비밀번호가 변경되었습니다. 로그인 탭에서 로그인해 주세요.';
-      } catch (err) {
-        errorEl.textContent = '비밀번호 변경 중 오류가 발생했습니다.';
-      }
-    };
-
-    window.handleLogout = function () {
-      currentUser = null;
-      currentAuthTab = 'login';
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-      renderAuthBar();
-      window.renderMypageView();
-    };
-
-    window.onMypageSidoChange = function () {
-      populateSigunguSelect(document.getElementById('mp-sigungu'), document.getElementById('mp-sido').value, null, false);
-    };
-
-    window.saveMypageInfo = async function () {
-      if (!currentUser) return;
-      const name = document.getElementById('mp-name').value.trim();
-      const nickname = document.getElementById('mp-nickname').value.trim();
-      const phone = document.getElementById('mp-phone').value.trim();
-      const sido = document.getElementById('mp-sido').value;
-      const sigungu = document.getElementById('mp-sigungu').value;
-      const dong = document.getElementById('mp-dong').value.trim();
-      const errorEl = document.getElementById('mp-error');
-      const statusEl = document.getElementById('mp-status');
-      if (!name || !nickname || !normalizePhone(phone) || !dong) {
-        errorEl.textContent = '모든 필수 항목을 입력해 주세요.';
-        return;
-      }
-      try {
-        errorEl.textContent = '';
-        await updateDoc(doc(db, 'rental_users', currentUser.id), { name, nickname, phone, sido, sigungu, dong, updatedAt: serverTimestamp() });
-        currentUser = { ...currentUser, name, nickname, phone, sido, sigungu, dong };
-        renderAuthBar();
-        statusEl.textContent = '내 정보가 저장되었습니다.';
-      } catch (err) {
-        errorEl.textContent = '저장 중 오류가 발생했습니다.';
-      }
-    };
-
-    window.withdrawMember = async function () {
-      if (!currentUser || !confirm('정말 회원 탈퇴할까요?')) return;
-      try {
-        await deleteDoc(doc(db, 'rental_users', currentUser.id));
-        window.handleLogout();
-      } catch (err) {
-        alert('탈퇴 처리 중 오류가 발생했습니다.');
-      }
-    };
-
-    window.openPrivacyModal = function () { document.getElementById('privacy-modal').classList.add('open'); };
-    window.closePrivacyModal = function () { document.getElementById('privacy-modal').classList.remove('open'); };
-
-    window.openReportModal = function (itemId) {
-      const item = items.find(i => i.id === itemId);
-      if (!item) return;
-      reportingItemId = itemId;
-      document.getElementById('report-target-label').textContent = `대상 물품: ${item.title} (${item.owner || '이웃'})`;
-      document.getElementById('report-detail').value = '';
-      document.getElementById('report-error').textContent = '';
-      document.getElementById('report-status').textContent = '';
-      document.getElementById('report-modal').classList.add('open');
-    };
-
-    window.closeReportModal = function () {
-      reportingItemId = null;
-      document.getElementById('report-modal').classList.remove('open');
-    };
-
-    window.submitItemReport = async function () {
-      if (!reportingItemId) return;
-      const item = items.find(i => i.id === reportingItemId);
-      const reason = document.getElementById('report-reason').value;
-      const detail = document.getElementById('report-detail').value.trim();
-      const errEl = document.getElementById('report-error');
-      const statusEl = document.getElementById('report-status');
-      const nowLabel = formatNowTime();
-      const reportRecord = {
-        id: 'rep-' + Date.now(),
-        itemId: reportingItemId,
-        itemTitle: item ? item.title : '',
-        targetOwner: item ? (item.owner || '') : '',
-        reason,
-        detail,
-        reporterNickname: currentUser ? currentUser.nickname : '이웃 손님',
-        reporterUserId: currentUser ? currentUser.id : '',
-        timeLabel: nowLabel
-      };
-
-      try {
-        errEl.textContent = '';
-        await addDoc(reportsCollection, { ...reportRecord, createdAt: serverTimestamp() });
-        itemReports = [reportRecord, ...itemReports.filter(r => r.id !== reportRecord.id)];
-        saveLocalReports();
-        if (window.__pendingViewName === 'mypage') window.renderMypageView();
-        statusEl.textContent = '신고가 접수되었습니다. [내 정보]에서 신고 내역을 확인할 수 있습니다.';
-        setTimeout(() => { window.closeReportModal(); }, 900);
-      } catch (err) {
-        itemReports = [reportRecord, ...itemReports];
-        saveLocalReports();
-        if (window.__pendingViewName === 'mypage') window.renderMypageView();
-        statusEl.textContent = '신고가 접수되었습니다. [내 정보]에서 신고 내역을 확인할 수 있습니다.';
-        setTimeout(() => { window.closeReportModal(); }, 900);
-      }
-    };
-
-    window.setBoardPrefixFilter = function (prefix, btnEl) {
-      currentBoardPrefix = prefix;
-      activePostId = null;
-      editingPostId = null;
-      currentBoardPage = 1;
-      document.querySelectorAll('.prefix-tab-btn').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
-      window.renderCommunityBoard();
-    };
-
-    window.goToBoardPage = function (pageNum) {
-      currentBoardPage = pageNum;
-      window.renderCommunityBoard();
-    };
-
-    window.applyBoardSearch = function () {
-      const inputEl = document.getElementById('cafe-search-input');
-      boardSearchKeyword = inputEl ? inputEl.value.trim().toLowerCase() : '';
-      activePostId = null;
-      editingPostId = null;
-      currentBoardPage = 1;
-      window.renderCommunityBoard();
-    };
-
-    window.handlePostPhotoSelect = async function (event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      try {
-        selectedPostPhotoBase64 = await compressImageToBase64(file);
-        document.getElementById('post-photo-preview-img').src = selectedPostPhotoBase64;
-        document.getElementById('post-photo-preview-wrap').style.display = 'block';
-      } catch (err) {
-        console.error(err);
-      }
-    };
-
-    window.clearPostPhoto = function () {
-      selectedPostPhotoBase64 = '';
-      const fi = document.getElementById('post-photo-input');
-      if (fi) fi.value = '';
-      const wrap = document.getElementById('post-photo-preview-wrap');
-      if (wrap) wrap.style.display = 'none';
-    };
-
-    window.toggleBoardWriteForm = function (forceOpen) {
-      const box = document.getElementById('board-write-box');
-      const nextState = typeof forceOpen === 'boolean' ? forceOpen : !box.classList.contains('open');
-      box.classList.toggle('open', nextState);
-      if (nextState) {
-        editingPostId = null;
-        document.getElementById('board-write-heading').textContent = '✏️ 새 게시글 작성';
-        document.getElementById('board-submit-btn').textContent = '게시글 등록';
-        document.getElementById('post-prefix-select').value = '자유수다';
-        document.getElementById('post-title-input').value = '';
-        document.getElementById('post-content-input').value = '';
-        window.clearPostPhoto();
-        document.getElementById('board-write-error').textContent = '';
-        window.onCommRegionChanged();
-      } else {
-        editingPostId = null;
-        window.clearPostPhoto();
-      }
-    };
-
-    window.openEditBoardPost = function (postId) {
-      const post = communityPosts.find(p => p.id === postId);
-      if (!post) return;
-      editingPostId = postId;
-      const box = document.getElementById('board-write-box');
-      box.classList.add('open');
-      document.getElementById('board-write-heading').textContent = '✏️ 게시글 수정';
-      document.getElementById('board-submit-btn').textContent = '수정 내용 저장';
-      document.getElementById('post-prefix-select').value = post.prefix || '자유수다';
-      document.getElementById('post-region-readonly').value = [post.sido, post.sigungu].filter(v => v && v !== 'all').join(' ') || '전체(전국)';
-      document.getElementById('post-title-input').value = post.title || '';
-      document.getElementById('post-content-input').value = post.content || '';
-      if (post.photoData) {
-        selectedPostPhotoBase64 = post.photoData;
-        document.getElementById('post-photo-preview-img').src = post.photoData;
-        document.getElementById('post-photo-preview-wrap').style.display = 'block';
-      } else {
-        window.clearPostPhoto();
-      }
-    };
-
-    window.submitBoardPost = async function () {
-      const prefix = document.getElementById('post-prefix-select').value;
-      const title = document.getElementById('post-title-input').value.trim();
-      const content = document.getElementById('post-content-input').value.trim();
-      const errorEl = document.getElementById('board-write-error');
-      if (!title || !content) {
-        errorEl.textContent = '게시글 제목과 내용을 모두 입력해 주세요.';
-        return;
-      }
-      try {
-        errorEl.textContent = '';
-        if (editingPostId) {
-          await updateDoc(doc(db, 'community_posts', editingPostId), {
-            prefix, title, content, photoData: selectedPostPhotoBase64 || '', updatedAt: serverTimestamp()
-          });
-          editingPostId = null;
-          window.clearPostPhoto();
-          document.getElementById('board-write-box').classList.remove('open');
-          window.renderCommunityBoard();
-          return;
-        }
-
-        const selectedSido = document.getElementById('comm-sido').value;
-        const selectedSigungu = document.getElementById('comm-sigungu').value;
-        const postSido = selectedSido !== 'all' ? selectedSido : (currentUser?.sido || '광주광역시');
-        const postSigungu = (selectedSido !== 'all' && selectedSigungu !== 'all')
-          ? selectedSigungu
-          : (selectedSido === 'all' ? (currentUser?.sigungu || '광산구') : '전체');
-
-        await addDoc(postsCollection, {
-          sido: postSido,
-          sigungu: postSigungu,
-          dong: currentUser ? (currentUser.dong || '') : '',
-          prefix,
-          authorNickname: currentUser ? currentUser.nickname : '이웃 손님',
-          authorUserId: currentUser ? currentUser.id : '',
-          title,
-          content,
-          photoData: selectedPostPhotoBase64 || '',
-          views: 0,
-          comments: [],
-          timeLabel: formatNowTime(),
-          createdAt: serverTimestamp()
-        });
-        document.getElementById('post-title-input').value = '';
-        document.getElementById('post-content-input').value = '';
-        currentBoardPage = 1;
-        window.clearPostPhoto();
-        window.toggleBoardWriteForm(false);
-      } catch (err) {
-        errorEl.textContent = '게시글 저장 중 오류가 발생했습니다.';
-      }
-    };
-
-    window.openBoardPostDetail = async function (postId) {
-      activePostId = postId;
-      editingPostId = null;
-      window.renderCommunityBoard();
-      try {
-        await updateDoc(doc(db, 'community_posts', postId), { views: increment(1) });
-      } catch (err) {
-        console.error(err);
-      }
-    };
-
-    window.backToBoardList = function () {
-      activePostId = null;
-      editingPostId = null;
-      document.getElementById('board-write-box').classList.remove('open');
-      window.renderCommunityBoard();
-    };
-
-    window.deleteBoardPost = async function (postId) {
-      if (!confirm('이 게시글을 삭제할까요?')) return;
-      try {
-        await deleteDoc(doc(db, 'community_posts', postId));
-        if (activePostId === postId) activePostId = null;
-      } catch (err) {
-        alert('삭제 중 오류가 발생했습니다.');
-      }
-    };
-
-    window.proposeRentalFromWantPost = function (postId) {
-      const post = communityPosts.find(p => p.id === postId);
-      if (!post) return;
-      window.switchPageView('home');
-      editingDocId = null;
-      offerTargetPost = post;
-      const card = document.getElementById('register-card');
-      card.classList.remove('edit-mode');
-      card.classList.add('open', 'offer-mode');
-      document.getElementById('form-heading').textContent = `🎁 '${post.authorNickname}'님께 물품 대여 제안하기`;
-      document.getElementById('offer-banner').style.display = 'block';
-      document.getElementById('offer-banner').innerHTML = `<strong>📌 연결된 '구해요' 글:</strong> [${post.sido} ${post.sigungu}${post.dong ? ' ' + post.dong : ''}] <strong>${post.title}</strong>`;
-      document.getElementById('submit-item-btn').textContent = '제안 물품 등록하기';
-      document.getElementById('reg-owner').value = currentUser ? currentUser.nickname : '';
-      document.getElementById('reg-sido').value = KOREA_REGIONS[post.sido] ? post.sido : '광주광역시';
-      window.onRegSidoChange(post.sigungu);
-      document.getElementById('reg-dong').value = post.dong || '';
-      document.getElementById('reg-description').value = `'${post.authorNickname}'님의 "${post.title}" 글에 맞춰 대여 제안드립니다.\n`;
-      window.checkProhibitedKeywords();
-      card.scrollIntoView({ behavior: 'smooth' });
-    };
-
-    window.addBoardComment = async function (postId) {
-      const post = communityPosts.find(p => p.id === postId);
-      if (!post) return;
-      const inputEl = document.getElementById('comment-input');
-      const errorEl = document.getElementById('comment-error');
-      const text = inputEl ? inputEl.value.trim() : '';
-      if (!text) {
-        if (errorEl) errorEl.textContent = '댓글 내용을 입력해 주세요.';
-        return;
-      }
-      const nextComments = [...(post.comments || []), {
-        id: 'cmt-' + Date.now(),
-        authorNickname: currentUser ? currentUser.nickname : '이웃 손님',
-        authorUserId: currentUser ? currentUser.id : '',
-        dong: currentUser ? (currentUser.dong || '') : '',
-        text,
-        timeLabel: formatNowTime()
-      }];
-      try {
-        if (errorEl) errorEl.textContent = '';
-        await updateDoc(doc(db, 'community_posts', postId), { comments: nextComments });
-      } catch (err) {
-        console.error(err);
-      }
-    };
-
-    window.deleteBoardComment = async function (postId, commentId) {
-      const post = communityPosts.find(p => p.id === postId);
-      if (!post) return;
-      try {
-        await updateDoc(doc(db, 'community_posts', postId), {
-          comments: (post.comments || []).filter(c => c.id !== commentId)
-        });
-      } catch (err) {
-        console.error(err);
-      }
-    };
-
-    function getPrefixPillClass(prefix) {
-      if (prefix === '구해요') return 'prefix-pill want';
-      if (prefix === '후기') return 'prefix-pill review';
-      if (prefix === '동네소식') return 'prefix-pill news';
-      return 'prefix-pill';
-    }
-
-    function getRegionLabel(sido, sigungu) {
-      if (sido === 'all') return '전체(전국)';
-      if (sigungu === 'all') return `${sido} 전체`;
-      return `${sido} ${sigungu}`;
-    }
-
-    window.renderCommunityBoard = function () {
-      const area = document.getElementById('board-content-area');
-      const subBar = document.getElementById('cafe-sub-bar');
-      if (!area) return;
-
-      const sido = document.getElementById('comm-sido').value;
-      const sigungu = document.getElementById('comm-sigungu').value;
-      const regionLabel = getRegionLabel(sido, sigungu);
-
-      const regionPosts = communityPosts.filter(p => {
-        const matchSido = sido === 'all' || p.sido === sido;
-        const matchSigungu = sigungu === 'all' || p.sigungu === sigungu;
-        return matchSido && matchSigungu;
-      });
-
-      if (activePostId) {
-        const post = regionPosts.find(p => p.id === activePostId);
-        if (post) {
-          if (subBar) subBar.style.display = 'none';
-          const isPostOwner = currentUser && post.authorUserId === currentUser.id;
-          const postActionsHtml = isPostOwner
-            ? `<div style="display:flex; gap:6px;">
-                 <button type="button" class="edit-btn" onclick="openEditBoardPost('${post.id}')">수정</button>
-                 <button type="button" class="delete-btn" onclick="deleteBoardPost('${post.id}')">삭제</button>
-               </div>`
-            : '';
-          const postPhotoHtml = post.photoData ? `<div class="board-detail-photo"><img src="${post.photoData}" alt="첨부 이미지" /></div>` : '';
-          const prefixLabel = post.prefix || '자유수다';
-          const wantOfferBoxHtml = prefixLabel === '구해요'
-            ? `<div class="offer-proposal-box">
-                 <div style="font-size:12px; color:#1e3a8a;"><strong>${post.authorNickname}</strong>님이 찾는 물품을 가지고 계신가요?</div>
-                 <button type="button" class="offer-proposal-btn" onclick="proposeRentalFromWantPost('${post.id}')">🎁 대여 제안하기</button>
-               </div>`
-            : '';
-          const comments = post.comments || [];
-          const commentsHtml = comments.length === 0
-            ? '<div style="font-size:12px; color:#6b7280;">첫 댓글을 남겨보세요.</div>'
-            : comments.map(c => {
-                const isCmtOwner = currentUser && c.authorUserId === currentUser.id;
-                return `
-                  <div class="comment-item">
-                    <div class="comment-item-top">
-                      <span><strong>${c.authorNickname}</strong>${c.dong ? ' · ' + c.dong : ''}</span>
-                      <span>${c.timeLabel || ''} ${isCmtOwner ? `<button type="button" class="chat-del-btn" onclick="deleteBoardComment('${post.id}', '${c.id}')">삭제</button>` : ''}</span>
-                    </div>
-                    <div>${c.text}</div>
-                  </div>
-                `;
-              }).join('');
-
-          area.innerHTML = `
-            <div class="board-detail-view">
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <button type="button" class="modal-close-btn" onclick="backToBoardList()">≡ 목록</button>
-                ${postActionsHtml}
-              </div>
-              <div class="board-detail-header">
-                <div style="margin-bottom:4px;">
-                  <span class="${getPrefixPillClass(prefixLabel)}">${prefixLabel}</span>
-                  <span style="font-size:11px; color:#2563eb; font-weight:bold; margin-left:6px;">📍 ${[post.sido, post.sigungu].filter(Boolean).join(' ')}</span>
-                </div>
-                <h3 style="margin:0 0 4px 0; font-size:16px;">${post.title}</h3>
-                <div style="font-size:11px; color:#6b7280; display:flex; justify-content:space-between;">
-                  <span><strong>${post.authorNickname}</strong>${post.dong ? ' (' + post.dong + ')' : ''}</span>
-                  <span>${post.timeLabel || ''} · 조회 ${post.views || 0}</span>
-                </div>
-              </div>
-              ${postPhotoHtml}
-              <div class="board-detail-content">${post.content}</div>
-              ${wantOfferBoxHtml}
-              <div class="comment-box-wrap">
-                <div style="font-size:12px; font-weight:bold; margin-bottom:6px;">댓글 <span style="color:#2563eb;">${comments.length}</span></div>
-                <div class="comment-list">${commentsHtml}</div>
-                <div class="error-msg" id="comment-error" style="margin-bottom:6px;"></div>
-                <div class="chat-input-row">
-                  <input type="text" id="comment-input" placeholder="댓글을 남겨보세요" onkeydown="if(event.key==='Enter') addBoardComment('${post.id}')" />
-                  <button type="button" class="board-write-btn" onclick="addBoardComment('${post.id}')">등록</button>
-                </div>
-              </div>
+</div>
             </div>
           `;
           return;
@@ -3402,9 +10,7 @@
 
       const filteredPosts = regionPosts.filter(p => {
         const matchPrefix = currentBoardPrefix === 'all' || (p.prefix || '자유수다') === currentBoardPrefix;
-        const matchSearch = !boardSearchKeyword ||
-          (p.title || '').toLowerCase().includes(boardSearchKeyword) ||
-          (p.authorNickname || '').toLowerCase().includes(boardSearchKeyword);
+        const matchSearch = !boardSearchKeyword || (p.title || '').toLowerCase().includes(boardSearchKeyword) || (p.authorNickname || '').toLowerCase().includes(boardSearchKeyword);
         return matchPrefix && matchSearch;
       });
 
@@ -3433,9 +39,7 @@
       let paginationHtml = '';
       if (filteredPosts.length > POSTS_PER_PAGE) {
         let btns = `<button type="button" class="page-btn" ${currentBoardPage <= 1 ? 'disabled' : ''} onclick="goToBoardPage(${currentBoardPage - 1})">이전</button>`;
-        for (let p = 1; p <= totalPages; p++) {
-          btns += `<button type="button" class="page-btn ${p === currentBoardPage ? 'active' : ''}" onclick="goToBoardPage(${p})">${p}</button>`;
-        }
+        for (let p = 1; p <= totalPages; p++) btns += `<button type="button" class="page-btn ${p === currentBoardPage ? 'active' : ''}" onclick="goToBoardPage(${p})">${p}</button>`;
         btns += `<button type="button" class="page-btn" ${currentBoardPage >= totalPages ? 'disabled' : ''} onclick="goToBoardPage(${currentBoardPage + 1})">다음</button>`;
         paginationHtml = `<div class="cafe-pagination">${btns}</div>`;
       }
@@ -3475,9 +79,7 @@
       const sigungu = document.getElementById('chat-sigungu').value;
       const regionLabel = getRegionLabel(sido, sigungu);
       const senderLabel = currentUser ? `${currentUser.nickname}님` : '이웃 손님';
-      if (subEl) {
-        subEl.innerHTML = `📍 <strong>${regionLabel}</strong> 대화방 · 현재 <strong>${senderLabel}</strong>으로 참여 중`;
-      }
+      if (subEl) subEl.innerHTML = `📍 <strong>${regionLabel}</strong> 대화방 · 현재 <strong>${senderLabel}</strong>으로 참여 중`;
 
       const regionMsgs = chatMessages.filter(m => {
         const matchSido = sido === 'all' || m.sido === sido;
@@ -3514,52 +116,31 @@
       const inputEl = document.getElementById('chat-input');
       const errorEl = document.getElementById('chat-error');
       const text = inputEl.value.trim();
-      if (!text) {
-        errorEl.textContent = '메시지 내용을 입력해 주세요.';
-        return;
-      }
+      if (!text) { errorEl.textContent = '메시지 내용을 입력해 주세요.'; return; }
       errorEl.textContent = '';
       inputEl.value = '';
-
       const selectedSido = document.getElementById('chat-sido').value;
       const selectedSigungu = document.getElementById('chat-sigungu').value;
       const chatSido = selectedSido !== 'all' ? selectedSido : (currentUser?.sido || '광주광역시');
-      const chatSigungu = (selectedSido !== 'all' && selectedSigungu !== 'all')
-        ? selectedSigungu
-        : (selectedSido === 'all' ? (currentUser?.sigungu || '광산구') : '전체');
+      const chatSigungu = (selectedSido !== 'all' && selectedSigungu !== 'all') ? selectedSigungu : (selectedSido === 'all' ? (currentUser?.sigungu || '광산구') : '전체');
 
       try {
         await addDoc(chatCollection, {
-          sido: chatSido,
-          sigungu: chatSigungu,
-          dong: currentUser ? (currentUser.dong || '') : '',
-          authorNickname: currentUser ? currentUser.nickname : '이웃 손님',
-          authorUserId: currentUser ? currentUser.id : '',
-          text,
-          timeLabel: formatNowTime(),
-          createdAt: serverTimestamp()
+          sido: chatSido, sigungu: chatSigungu, dong: currentUser ? (currentUser.dong || '') : '',
+          authorNickname: currentUser ? currentUser.nickname : '이웃 손님', authorUserId: currentUser ? currentUser.id : '',
+          text, timeLabel: formatNowTime(), createdAt: serverTimestamp()
         });
-      } catch (err) {
-        errorEl.textContent = '전송 중 오류가 발생했습니다.';
-      }
+      } catch (err) { errorEl.textContent = '전송 중 오류가 발생했습니다.'; }
     };
 
-    window.deleteChatMessage = async function (msgId) {
-      try {
-        await deleteDoc(doc(db, 'chat_messages', msgId));
-      } catch (err) {
-        console.error(err);
-      }
-    };
+    window.deleteChatMessage = async function (msgId) { try { await deleteDoc(doc(db, 'chat_messages', msgId)); } catch (err) { console.error(err); } };
 
     function formatWon(num) { return Number(num || 0).toLocaleString('ko-KR') + '원'; }
     function formatNowTime() {
       const d = new Date();
       return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
-    function toInputDateString(dateObj) {
-      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
-    }
+    function toInputDateString(dateObj) { return formatLocalDate(dateObj); }
     function calculateDays(startStr, endStr) {
       if (!startStr || !endStr) return null;
       const diff = Math.round((new Date(endStr + 'T00:00:00') - new Date(startStr + 'T00:00:00')) / 86400000);
@@ -3613,9 +194,7 @@
         selectedPhotoBase64 = await compressImageToBase64(file);
         document.getElementById('photo-preview-img').src = selectedPhotoBase64;
         document.getElementById('photo-preview-wrap').style.display = 'block';
-      } catch (err) {
-        console.error(err);
-      }
+      } catch (err) { console.error(err); }
     };
 
     window.clearSelectedPhoto = function () {
@@ -3722,44 +301,30 @@
         if (editingDocId) {
           await updateDoc(doc(db, 'rental_items', editingDocId), {
             category, categoryLabel: getCategoryLabel(category), owner, sido, sigungu, dong,
-            title, dailyPrice, deposit, components, description, photoData: selectedPhotoBase64 || '',
-            updatedAt: serverTimestamp()
+            title, dailyPrice, deposit, components, description, photoData: selectedPhotoBase64 || '', updatedAt: serverTimestamp()
           });
         } else {
           await addDoc(itemsCollection, {
             category, categoryLabel: getCategoryLabel(category), owner,
             ownerUserId: currentUser ? currentUser.id : '',
             sido, sigungu, dong, title, dailyPrice, deposit, components, description,
-            photoData: selectedPhotoBase64 || '',
-            handover: null,
-            createdAt: serverTimestamp()
+            photoData: selectedPhotoBase64 || '', handover: null, createdAt: serverTimestamp()
           });
           if (offerTargetPost) {
             const nextComments = [...(offerTargetPost.comments || []), {
-              id: 'cmt-' + Date.now(),
-              authorNickname: owner,
-              authorUserId: currentUser ? currentUser.id : '',
-              dong,
-              text: `[대여 제안] '${title}' (1일 ${formatWon(dailyPrice)}, 보증금 ${formatWon(deposit)}) 등록했습니다!`,
-              timeLabel: formatNowTime()
+              id: 'cmt-' + Date.now(), authorNickname: owner, authorUserId: currentUser ? currentUser.id : '',
+              dong, text: `[대여 제안] '${title}' (1일 ${formatWon(dailyPrice)}, 보증금 ${formatWon(deposit)}) 등록했습니다!`, timeLabel: formatNowTime()
             }];
             await updateDoc(doc(db, 'community_posts', offerTargetPost.id), { comments: nextComments });
           }
         }
         window.closeRegisterForm();
-      } catch (err) {
-        errEl.textContent = '저장 중 오류가 발생했습니다.';
-      }
+      } catch (err) { errEl.textContent = '저장 중 오류가 발생했습니다.'; }
     };
 
     window.deleteItem = async function (docId) {
       if (!confirm('이 물품을 삭제할까요?')) return;
-      try {
-        await deleteDoc(doc(db, 'rental_items', docId));
-        window.closeDetailModal();
-      } catch (err) {
-        alert('삭제 중 오류가 발생했습니다.');
-      }
+      try { await deleteDoc(doc(db, 'rental_items', docId)); window.closeDetailModal(); } catch (err) { alert('삭제 중 오류가 발생했습니다.'); }
     };
 
     window.setCategoryFilter = function (cat, btnEl) {
@@ -3774,12 +339,11 @@
       const countEl = document.getElementById('feed-count-bar');
       const sido = document.getElementById('filter-sido').value;
       const sigungu = document.getElementById('filter-sigungu').value;
-      const dong = document.getElementById('filter-dong').value.trim().toLowerCase();
+      const dong = (document.getElementById('filter-dong')?.value || '').trim().toLowerCase();
       const keyword = (document.getElementById('filter-keyword')?.value || '').trim().toLowerCase();
       const tradeStateFilter = document.getElementById('filter-trade-state')?.value || 'all';
 
       const filtered = items.filter(item => {
-        const st = getTradeStateInfo(item);
         const matchCat = currentCategory === 'all' || item.category === currentCategory;
         const matchSido = sido === 'all' || item.sido === sido;
         const matchSigungu = sigungu === 'all' || item.sigungu === sigungu;
@@ -3787,159 +351,210 @@
         const matchKeyword = !keyword ||
           (item.title || '').toLowerCase().includes(keyword) ||
           (item.components || '').toLowerCase().includes(keyword) ||
-          (item.description || '').toLowerCase().includes(keyword) ||
-          (item.owner || '').toLowerCase().includes(keyword);
-        const matchState = tradeStateFilter === 'all' || st.key === tradeStateFilter;
+          (item.description || '').toLowerCase().includes(keyword);
+        const stKey = getTradeStateInfo(item).key;
+        const matchState = tradeStateFilter === 'all' || stKey === tradeStateFilter;
         return matchCat && matchSido && matchSigungu && matchDong && matchKeyword && matchState;
       });
 
       if (countEl) {
-        countEl.innerHTML = `<span>총 <strong>${filtered.length}</strong>개의 대여 물품</span><span>♥ 찜 <strong>${wishlistIds.length}</strong>개</span>`;
+        countEl.innerHTML = `<span>총 <strong>${filtered.length}</strong>개 물품</span><span>사진 아래 거래상태 표시</span>`;
       }
-      if (!feedEl) return;
 
       if (filtered.length === 0) {
-        feedEl.innerHTML = `<div style="text-align:center; padding:24px; color:#6b7280;">선택한 조건에 맞는 물품이 없습니다.</div>`;
+        feedEl.innerHTML = `<div class="page-card" style="text-align:center; color:#6b7280; padding:24px;">조건에 맞는 대여 물품이 없습니다. 필터를 초기화해 보세요.</div>`;
         return;
       }
 
-      feedEl.innerHTML = filtered.map(item => {
+      feedEl.innerHTML = '';
+      filtered.forEach(item => {
+        const st = getTradeStateInfo(item);
         const loc = [item.sido, item.sigungu, item.dong].filter(Boolean).join(' ');
+        const isWished = wishlistIds.includes(item.id);
         const thumbHtml = item.photoData
           ? `<img src="${item.photoData}" alt="${item.title}" />`
-          : `<span>${getCategoryEmoji(item.category)}</span>`;
-        const st = getTradeStateInfo(item);
-        const underPhotoBadgeHtml = `<span class="under-photo-badge ${st.badgeClass}">${st.label}</span>`;
-        const isWished = wishlistIds.includes(item.id);
-        const completedCnt = getCompletedTradeCountForOwner(item.owner);
-        const tradeBadge = completedCnt > 0 ? ` · 🏅거래 ${completedCnt}회` : '';
+          : getCategoryEmoji(item.category);
 
-        return `
-          <div class="feed-card" onclick="openDetailModal('${item.id}')">
-            <div class="feed-left-col">
-              <div class="feed-thumb">${thumbHtml}</div>
-              <div class="feed-under-photo-status">${underPhotoBadgeHtml}</div>
-            </div>
-            <div class="feed-body">
-              <div class="feed-meta-top">
-                <div class="feed-meta-left">
-                  <span class="badge ${item.isCustom ? 'custom' : ''}">${item.categoryLabel || getCategoryLabel(item.category)}</span>
-                  <span class="feed-region">📍 ${loc}</span>
-                </div>
-                <button type="button" class="wish-btn ${isWished ? 'active' : ''}" onclick="toggleWishlistItem(event, '${item.id}')">${isWished ? '♥ 찜함' : '♡ 찜'}</button>
-              </div>
-              <h3 class="feed-title">${item.title}</h3>
-              <div class="feed-price-row">1일 ${formatWon(item.dailyPrice)} <span class="deposit">· 보증금 ${formatWon(item.deposit)}</span></div>
-              <div class="feed-sub-info">구성품: ${item.components || '-'} · 등록: ${item.owner || '이웃'}${tradeBadge}</div>
+        const card = document.createElement('article');
+        card.className = 'feed-card';
+        card.onclick = () => window.openDetailModal(item.id);
+        card.innerHTML = `
+          <div class="feed-left-col">
+            <div class="feed-thumb">${thumbHtml}</div>
+            <div class="feed-under-photo-status">
+              <span class="under-photo-badge ${st.badgeClass}">${st.label}</span>
             </div>
           </div>
+          <div class="feed-body">
+            <div class="feed-meta-top">
+              <div class="feed-meta-left">
+                <span class="badge ${item.isCustom ? 'custom' : ''}">${item.categoryLabel || getCategoryLabel(item.category)}</span>
+                <span class="feed-region">📍 ${loc}</span>
+              </div>
+              <button type="button" class="wish-btn ${isWished ? 'active' : ''}" onclick="toggleWishlistItem(event, '${item.id}')">${isWished ? '♥ 찜함' : '♡ 찜'}</button>
+            </div>
+            <h3 class="feed-title">${item.title}</h3>
+            <div class="feed-price-row">1일 ${formatWon(item.dailyPrice)} <span class="deposit">· 보증금 ${formatWon(item.deposit)}</span></div>
+            <div class="feed-sub-info">구성품: ${item.components || '-'} · 등록자: ${item.owner || '이웃'}</div>
+          </div>
         `;
-      }).join('');
+        feedEl.appendChild(card);
+      });
     };
 
     window.openDetailModal = function (itemId) {
       const item = items.find(i => i.id === itemId);
       if (!item) return;
       activeDetailItemId = itemId;
+
       const panel = document.getElementById('detail-modal-panel');
-      const todayStr = toInputDateString(new Date());
-      const tomorrow = new Date();
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      const tomorrowStr = toInputDateString(tomorrow);
-      const h = getHandoverForItem(item);
-      const st = getTradeStateInfo(item);
       const loc = [item.sido, item.sigungu, item.dong].filter(Boolean).join(' ');
+      const st = getTradeStateInfo(item);
+      const h = getHandoverForItem(item);
+      const isOwner = Boolean(currentUser && item.ownerUserId && currentUser.id === item.ownerUserId);
       const isWished = wishlistIds.includes(item.id);
-      const completedCnt = getCompletedTradeCountForOwner(item.owner);
-      const dmCount = directChatMessages.filter(m => m.itemId === item.id).length;
+      const existingReview = findExistingReviewByDealId(item.id);
 
-      const ownerActionsHtml = item.isCustom
-        ? `<div class="owner-actions">
-             <button type="button" class="edit-btn" onclick="openEditForm('${item.id}')">수정</button>
-             <button type="button" class="delete-btn" onclick="deleteItem('${item.id}')">삭제</button>
-           </div>`
+      const todayStr = toInputDateString(new Date());
+      const defaultStart = h?.startStr || todayStr;
+      const defaultEnd = h?.endStr || todayStr;
+
+      const photoHtml = item.photoData
+        ? `<div class="detail-photo-box"><img src="${item.photoData}" alt="${item.title}" /></div>`
         : '';
 
-      const bookedNoticeHtml = (h && !h.returnConfirmed)
-        ? `<div class="booked-notice-box">📅 현재 예약/대여 중인 기간: <strong>${h.startStr} ~ ${h.endStr}</strong> (${h.days}일) — 해당 기간과 겹치는 날짜는 대여 신청 시 안내됩니다.</div>`
+      const ownerBtnsHtml = (item.isCustom && isOwner)
+        ? `<div class="owner-actions"><button type="button" class="edit-btn" onclick="openEditForm('${item.id}')">수정</button><button type="button" class="delete-btn" onclick="deleteItem('${item.id}')">삭제</button></div>`
         : '';
 
-      const reviewShortcutHtml = h && h.returnConfirmed
-        ? `<button type="button" class="write-review-after-return-btn" onclick="openWriteReviewForItem('${item.id}')">✍️ 반납 완료! 대여 후기 바로 쓰기</button>`
+      const meetupInfoHtml = h?.confirmedMeetup
+        ? `<div class="booked-notice-box">📅 <strong>확정 직거래 약속:</strong> ${h.confirmedMeetup.date} ${h.confirmedMeetup.time} · ${h.confirmedMeetup.place}</div>`
         : '';
 
-      const handoverHtml = h
-        ? `<div class="handover-box">
-             <div class="handover-header">
-               <span class="handover-title">🤝 대여 신청 및 인계·인수·반납 확인</span>
-               <span class="handover-status-pill ${(h.returnConfirmed || (h.giverConfirmed && h.receiverConfirmed)) ? 'complete' : ''}">${
-                 h.returnConfirmed
-                   ? '거래완료 · 반납 확인됨'
-                   : ((h.giverConfirmed && h.receiverConfirmed) ? '거래중 · 양측 인수 완료' : '거래대기 · 상대방 확인 대기')
-               }</span>
-             </div>
-             <div style="font-size:12px; color:#1f2937; margin-bottom:6px;">
-               기간: <strong>${h.startStr} ~ ${h.endStr} (${h.days}일)</strong> · 총 ${formatWon(h.total)}<br />
-               인계자: <strong>${h.giverName || item.owner || '등록자'}</strong> (${h.giverConfirmed ? '✅ 확인 완료' : '⏳ 대기'}) /
-               인수자: <strong>${h.receiverName || '신청자'}</strong> (${h.receiverConfirmed ? '✅ 확인 완료' : '⏳ 대기'}) /
-               반납 확인: <strong>${h.returnConfirmed ? '✅ 반납 완료' : '⏳ 반납 전'}</strong>
-             </div>
-             <div class="handover-btn-grid">
-               <button type="button" class="handover-role-btn ${h.giverConfirmed ? 'confirmed' : ''}" onclick="confirmHandoverRole('${item.id}', 'giver')">${h.giverConfirmed ? '✅ 인계자 확인됨' : '인계자 물품 인계 확인'}</button>
-               <button type="button" class="handover-role-btn ${h.receiverConfirmed ? 'confirmed' : ''}" onclick="confirmHandoverRole('${item.id}', 'receiver')">${h.receiverConfirmed ? '✅ 인수자 확인됨' : '인수자 물품 인수 확인'}</button>
-             </div>
-             <button type="button" class="return-confirm-btn ${h.returnConfirmed ? 'confirmed' : ''}" onclick="confirmReturnItem('${item.id}')">${h.returnConfirmed ? '✅ 반납 완료 확인됨 (보증금 정산 완료)' : '📦 반납 완료 확인하기'}</button>
-             ${reviewShortcutHtml}
-             <button type="button" class="reset-handover-btn" onclick="resetHandover('${item.id}')">거래/인수 확인 초기화</button>
-           </div>`
-        : '';
+      let handoverSectionHtml = '';
+      if (h) {
+        const giverDone = Boolean(h.giverConfirmed);
+        const receiverDone = Boolean(h.receiverConfirmed);
+        const returnedDone = Boolean(h.returnConfirmed || st.key === 'done');
+
+        let guideText = '양측의 인계 확인과 인수 확인이 모두 완료되면 [거래중]으로 전환됩니다.';
+        if (returnedDone) {
+          guideText = `반납 및 거래가 완료되었습니다. (거래완료 ${h.completedCount || 1}회 반영)`;
+        } else if (giverDone && receiverDone) {
+          guideText = '인계·인수 확인이 모두 완료되어 [거래중]입니다. 반납이 끝나면 [반납 완료]를 눌러 주세요.';
+        } else if (giverDone && !receiverDone) {
+          guideText = '인계 확인 완료 · 상대방(인수자) 인수 확인을 기다리는 중입니다.';
+        } else if (!giverDone && receiverDone) {
+          guideText = '인수 확인 완료 · 상대방(인계자) 인계 확인을 기다리는 중입니다.';
+        }
+
+        const reviewBtnHtml = returnedDone
+          ? (existingReview
+              ? `<button type="button" class="view-existing-review-btn" onclick="openWriteReviewForItem('${item.id}')">📄 작성한 후기 보기</button>`
+              : `<button type="button" class="write-review-after-return-btn" onclick="openWriteReviewForItem('${item.id}')">✍️ 대여 후기 쓰기 (자동 입력)</button>`)
+          : '';
+
+        handoverSectionHtml = `
+          <div class="handover-box">
+            <div class="handover-header">
+              <span class="handover-title">🤝 거래 진행 및 인계·인수·반납 확인</span>
+              <span class="handover-status-pill ${st.key === 'done' || st.key === 'trading' ? 'complete' : ''}">${st.label}</span>
+            </div>
+            <div style="font-size:12px; color:#1f2937; margin-bottom:4px;">
+              기간: <strong>${h.startStr} ~ ${h.endStr}</strong> (${h.days}일 · 총 ${formatWon(h.total)})
+            </div>
+            <div style="font-size:12px; color:#374151;">${guideText}</div>
+
+            <div class="handover-btn-grid">
+              <button
+                type="button"
+                class="handover-role-btn ${giverDone ? 'confirmed' : ''}"
+                ${giverDone || returnedDone ? 'disabled' : ''}
+                onclick="confirmHandoverRole('${item.id}', 'giver')"
+              >
+                ${giverDone ? '✓ 인계 확인 완료' : '인계 확인 (제공자)'}
+              </button>
+              <button
+                type="button"
+                class="handover-role-btn ${receiverDone ? 'confirmed' : ''}"
+                ${receiverDone || returnedDone ? 'disabled' : ''}
+                onclick="confirmHandoverRole('${item.id}', 'receiver')"
+              >
+                ${receiverDone ? '✓ 인수 확인 완료' : '인수 확인 (수령자)'}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              class="return-confirm-btn ${returnedDone ? 'confirmed' : ''}"
+              ${!(giverDone && receiverDone) || returnedDone ? 'disabled' : ''}
+              onclick="confirmItemReturn('${item.id}')"
+            >
+              ${returnedDone ? '✓ 반납 완료 (거래완료)' : '반납 완료 처리하기'}
+            </button>
+
+            ${reviewBtnHtml}
+
+            <div>
+              <button type="button" class="reset-handover-btn" onclick="resetHandoverState('${item.id}')">거래 상태 초기화</button>
+            </div>
+          </div>
+        `;
+      }
 
       panel.innerHTML = `
         <div class="modal-header">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
-            <span class="badge">${item.categoryLabel || getCategoryLabel(item.category)} · 📍 ${loc}</span>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="badge ${item.isCustom ? 'custom' : ''}">${item.categoryLabel || getCategoryLabel(item.category)}</span>
             <span class="badge ${st.badgeClass}">${st.label}</span>
+            <span style="font-size:12px; color:#6b7280;">📍 ${loc}</span>
           </div>
           <div class="modal-header-actions">
-            <button type="button" class="direct-chat-btn" onclick="openDirectChatModal('${item.id}')">💬 1:1 거래 문의${dmCount > 0 ? ` (${dmCount})` : ''}</button>
             <button type="button" class="wish-btn ${isWished ? 'active' : ''}" onclick="toggleWishlistItem(event, '${item.id}'); openDetailModal('${item.id}');">${isWished ? '♥ 찜함' : '♡ 찜'}</button>
+            <button type="button" class="direct-chat-btn" onclick="openDirectChatModal('${item.id}')">💬 1:1 거래 문의</button>
             <button type="button" class="report-btn" onclick="openReportModal('${item.id}')">🚨 신고</button>
             <button type="button" class="modal-close-btn" onclick="closeDetailModal()">✕ 닫기</button>
           </div>
         </div>
-        ${item.photoData ? `<div class="detail-photo-box"><img src="${item.photoData}" alt="${item.title}" /></div>` : ''}
+
+        ${photoHtml}
+
         <div class="detail-title-row">
           <h2 class="detail-title">${item.title}</h2>
-          ${ownerActionsHtml}
+          ${ownerBtnsHtml}
         </div>
         <div class="price">1일 ${formatWon(item.dailyPrice)} <span class="deposit">· 보증금 ${formatWon(item.deposit)}</span></div>
-        <div style="font-size:11px; color:#6b7280;">인계자(등록자): <strong>${item.owner || '기본 등록 물품'}</strong> ${completedCnt > 0 ? `<span class="badge done">🏅 거래완료 ${completedCnt}회</span>` : ''}</div>
-        ${bookedNoticeHtml}
-        <p class="components-text"><strong>구성품:</strong> ${item.components || '-'}</p>
+        <div style="font-size:12px; color:#4b5563; margin-bottom:4px;">등록자(인계자): <strong>${item.owner || '이웃'}</strong></div>
+        <div class="components-text"><strong>구성품:</strong> ${item.components || '-'}</div>
         <div class="desc-box">${item.description || ''}</div>
 
+        ${meetupInfoHtml}
+
         <div class="safety-box">
-          <div style="font-size:12px; font-weight:bold; color:#92400e;">✅ 거래 전 필수 확인 체크리스트</div>
+          <div style="font-size:13px; font-weight:700; color:#92400e;">🛡️ 직거래 전 안전 체크리스트</div>
           <ul class="checklist">
-            <li><label><input type="checkbox" class="chk-item" onchange="updateRentalSummary('${item.id}')" /><span>대여 금지 품목(면허·인허가·위생·안전 제한 품목)이 아님을 확인했습니다.</span></label></li>
-            <li><label><input type="checkbox" class="chk-item" onchange="updateRentalSummary('${item.id}')" /><span>직거래 시 구성품·외관 작동 상태를 함께 확인하고 파손/분실 시 보증금 정산 기준에 동의합니다.</span></label></li>
+            <li><label><input type="checkbox" class="chk-item" onchange="updateRentalSummary('${item.id}')" /><span>대여 전 물품 작동·외관·구성품 수량을 현장에서 함께 확인합니다.</span></label></li>
+            <li><label><input type="checkbox" class="chk-item" onchange="updateRentalSummary('${item.id}')" /><span>반납 기한과 파손·분실 시 보증금 정산 기준에 동의합니다.</span></label></li>
+            <li><label><input type="checkbox" class="chk-item" onchange="updateRentalSummary('${item.id}')" /><span>대여 금지 품목(면허·인허가·위생/안전 제한 물품)이 아님을 확인했습니다.</span></label></li>
           </ul>
-          <div class="deposit-note">보증금 ${formatWon(item.deposit)}은 반납 시 구성품 이상 없음 확인 후 반환됩니다.</div>
+          <div class="deposit-note">💡 보증금 ${formatWon(item.deposit)}은 이상 없이 반납 완료 시 반환됩니다.</div>
         </div>
 
         <div class="rental-box">
+          <div style="font-size:13px; font-weight:700; margin-bottom:6px;">📅 대여 신청 (접수 시 '거래대기' 전환)</div>
           <div class="date-row">
-            <label style="font-size:12px;">시작일 <input type="date" id="start-date-${item.id}" value="${todayStr}" onchange="updateRentalSummary('${item.id}')" /></label>
-            <label style="font-size:12px;">종료일 <input type="date" id="end-date-${item.id}" value="${tomorrowStr}" onchange="updateRentalSummary('${item.id}')" /></label>
-            <span class="days-badge" id="days-badge-${item.id}">2일</span>
+            <input type="date" id="rental-start-date" value="${defaultStart}" min="${todayStr}" onchange="updateRentalSummary('${item.id}')" />
+            <span>~</span>
+            <input type="date" id="rental-end-date" value="${defaultEnd}" min="${todayStr}" onchange="updateRentalSummary('${item.id}')" />
+            <span class="days-badge" id="rental-days-badge">1일</span>
           </div>
-          <div id="rental-summary-${item.id}" style="font-size:12px; margin-bottom:8px;"></div>
-          <div class="error-msg" id="rental-error-${item.id}" style="margin-bottom:6px;"></div>
+          <div id="rental-price-summary" style="font-size:12px; color:#1e3a8a; font-weight:700; margin-bottom:8px;"></div>
+          <div class="error-msg" id="rental-error" style="margin-bottom:6px;"></div>
           <button type="button" class="apply-btn" onclick="submitRentalApplication('${item.id}')">대여 신청하기</button>
-          <div class="status-msg" id="rental-status-${item.id}"></div>
+          <div class="status-msg" id="rental-status"></div>
         </div>
 
-        ${handoverHtml}
+        ${handoverSectionHtml}
       `;
 
       document.getElementById('detail-modal').classList.add('open');
@@ -3954,202 +569,238 @@
     window.updateRentalSummary = function (itemId) {
       const item = items.find(i => i.id === itemId);
       if (!item) return;
-      const startStr = document.getElementById(`start-date-${itemId}`)?.value;
-      const endStr = document.getElementById(`end-date-${itemId}`)?.value;
-      const badgeEl = document.getElementById(`days-badge-${itemId}`);
-      const sumEl = document.getElementById(`rental-summary-${itemId}`);
-      const errEl = document.getElementById(`rental-error-${itemId}`);
-      const days = calculateDays(startStr, endStr);
-      const h = getHandoverForItem(item);
+      const startStr = document.getElementById('rental-start-date')?.value || '';
+      const endStr = document.getElementById('rental-end-date')?.value || '';
+      const badge = document.getElementById('rental-days-badge');
+      const summaryEl = document.getElementById('rental-price-summary');
+      const errEl = document.getElementById('rental-error');
 
+      const days = calculateDays(startStr, endStr);
       if (days === null) {
-        if (badgeEl) badgeEl.textContent = '날짜 선택';
+        if (badge) badge.textContent = '날짜 선택';
+        if (summaryEl) summaryEl.textContent = '';
         return;
       }
       if (days < 1) {
-        if (badgeEl) badgeEl.textContent = '기간 오류';
-        if (errEl) errEl.textContent = '종료일은 시작일 이후여야 합니다.';
+        if (badge) badge.textContent = '기간 오류';
+        if (summaryEl) summaryEl.textContent = '';
+        if (errEl) errEl.textContent = '종료일은 시작일 이후로 선택해 주세요.';
         return;
       }
-      if (h && !h.returnConfirmed && hasDateOverlap(startStr, endStr, h.startStr, h.endStr)) {
-        if (errEl) errEl.textContent = `선택한 기간이 기존 예약(${h.startStr} ~ ${h.endStr})과 겹칩니다.`;
-      } else {
-        if (errEl) errEl.textContent = '';
+
+      const h = getHandoverForItem(item);
+      const st = getTradeStateInfo(item);
+      if (h && st.key !== 'done' && hasDateOverlap(startStr, endStr, h.startStr, h.endStr)) {
+        if (errEl) errEl.textContent = `⚠️ 이미 진행 중인 거래 기간(${h.startStr} ~ ${h.endStr})과 날짜가 겹칩니다.`;
+      } else if (errEl && errEl.textContent.includes('겹칩니다')) {
+        errEl.textContent = '';
       }
-      if (badgeEl) badgeEl.textContent = `${days}일`;
-      const rentalFee = days * Number(item.dailyPrice || 0);
-      const total = rentalFee + Number(item.deposit || 0);
-      if (sumEl) {
-        sumEl.innerHTML = `대여료 ${formatWon(rentalFee)} (${days}일) + 보증금 ${formatWon(item.deposit)} = <strong>총 ${formatWon(total)}</strong>`;
-      }
+
+      const rentalFee = Number(item.dailyPrice || 0) * days;
+      const depositFee = Number(item.deposit || 0);
+      const total = rentalFee + depositFee;
+      if (badge) badge.textContent = `${days}일`;
+      if (summaryEl) summaryEl.textContent = `대여료 ${formatWon(rentalFee)} + 보증금 ${formatWon(depositFee)} = 총 ${formatWon(total)}`;
     };
+
+    async function persistHandover(item, nextHandover) {
+      if (item.isCustom) {
+        await updateDoc(doc(db, 'rental_items', item.id), { handover: nextHandover });
+      } else {
+        localHandoverState[item.id] = nextHandover;
+        window.renderFeed();
+      }
+      if (activeDetailItemId === item.id) {
+        window.openDetailModal(item.id);
+      }
+      if (window.__pendingViewName === 'mypage') {
+        window.renderMypageView();
+      }
+    }
 
     window.submitRentalApplication = async function (itemId) {
       const item = items.find(i => i.id === itemId);
       if (!item) return;
-      const startStr = document.getElementById(`start-date-${itemId}`).value;
-      const endStr = document.getElementById(`end-date-${itemId}`).value;
-      const errEl = document.getElementById(`rental-error-${itemId}`);
-      const statusEl = document.getElementById(`rental-status-${itemId}`);
+      const startStr = document.getElementById('rental-start-date')?.value || '';
+      const endStr = document.getElementById('rental-end-date')?.value || '';
+      const errEl = document.getElementById('rental-error');
+      const statusEl = document.getElementById('rental-status');
       const checks = Array.from(document.querySelectorAll('#detail-modal .chk-item'));
+      const allChecked = checks.length > 0 && checks.every(c => c.checked);
+
       const days = calculateDays(startStr, endStr);
-      const h = getHandoverForItem(item);
-
-      if (!days || days < 1) {
-        errEl.textContent = '올바른 대여 기간을 선택해 주세요.';
+      if (!startStr || !endStr || days === null || days < 1) {
+        if (errEl) errEl.textContent = '올바른 대여 시작일과 종료일을 선택해 주세요.';
         return;
       }
-      if (h && !h.returnConfirmed && hasDateOverlap(startStr, endStr, h.startStr, h.endStr)) {
-        errEl.textContent = `기존 예약 기간(${h.startStr} ~ ${h.endStr})과 겹쳐 신청할 수 없습니다. 다른 날짜를 선택해 주세요.`;
-        return;
-      }
-      if (!checks.every(c => c.checked)) {
-        errEl.textContent = '거래 전 필수 확인 체크리스트를 모두 체크해 주세요.';
+      if (!allChecked) {
+        if (errEl) errEl.textContent = '직거래 전 안전 체크리스트 3가지에 모두 체크해 주세요.';
         return;
       }
 
-      errEl.textContent = '';
-      const total = days * Number(item.dailyPrice || 0) + Number(item.deposit || 0);
-      const handoverData = {
-        startStr, endStr, days, total,
-        giverName: item.owner || '기본 등록 물품',
-        receiverName: currentUser ? currentUser.nickname : '이웃 신청자',
+      const prevH = getHandoverForItem(item);
+      const prevState = getTradeStateInfo(item).key;
+      if (prevH && prevState !== 'done' && hasDateOverlap(startStr, endStr, prevH.startStr, prevH.endStr)) {
+        if (errEl) errEl.textContent = `선택한 기간(${startStr} ~ ${endStr})이 기존 거래(${prevH.startStr} ~ ${prevH.endStr})와 겹칩니다.`;
+        return;
+      }
+
+      if (errEl) errEl.textContent = '';
+      const total = Number(item.dailyPrice || 0) * days + Number(item.deposit || 0);
+      const nextHandover = {
+        ...(prevH?.confirmedMeetup ? { confirmedMeetup: prevH.confirmedMeetup } : {}),
+        status: 'pending',
+        startStr,
+        endStr,
+        days,
+        total,
+        giverName: item.owner || '등록자',
+        receiverName: currentUser ? currentUser.nickname : '이웃 대여자',
         receiverUserId: currentUser ? currentUser.id : '',
-        giverConfirmed: false, receiverConfirmed: false, returnConfirmed: false,
-        updatedAt: formatNowTime()
+        giverConfirmed: false,
+        receiverConfirmed: false,
+        returnConfirmed: false,
+        completedCount: prevH?.completedCount || 0,
+        appliedAt: formatNowTime()
       };
 
-      if (item.isCustom) {
-        await updateDoc(doc(db, 'rental_items', item.id), { handover: handoverData });
-      } else {
-        localHandoverState[item.id] = handoverData;
-        window.openDetailModal(item.id);
-        window.renderFeed();
+      try {
+        await persistHandover(item, nextHandover);
+        if (statusEl) statusEl.textContent = '대여 신청이 접수되어 [거래대기] 상태가 되었습니다. 인계·인수 확인을 진행해 주세요.';
+      } catch (err) {
+        if (errEl) errEl.textContent = '대여 신청 저장 중 오류가 발생했습니다.';
       }
-      if (statusEl) statusEl.textContent = '대여 신청이 접수되었습니다! 아래에서 인계·인수 확인을 진행해 주세요.';
     };
 
     window.confirmHandoverRole = async function (itemId, role) {
       const item = items.find(i => i.id === itemId);
       if (!item) return;
-      const currentH = getHandoverForItem(item);
-      if (!currentH) return;
-      const nextH = {
-        ...currentH,
-        giverConfirmed: role === 'giver' ? !currentH.giverConfirmed : currentH.giverConfirmed,
-        receiverConfirmed: role === 'receiver' ? !currentH.receiverConfirmed : currentH.receiverConfirmed,
+      const h = getHandoverForItem(item);
+      if (!h || h.returnConfirmed) return;
+
+      const giverConfirmed = role === 'giver' ? true : Boolean(h.giverConfirmed);
+      const receiverConfirmed = role === 'receiver' ? true : Boolean(h.receiverConfirmed);
+      const bothReady = giverConfirmed && receiverConfirmed;
+      const nextStatus = bothReady ? 'trading' : 'pending';
+
+      const nextHandover = {
+        ...h,
+        giverConfirmed,
+        receiverConfirmed,
+        status: nextStatus,
+        ...(bothReady && !h.startedAt ? { startedAt: formatNowTime() } : {}),
         updatedAt: formatNowTime()
       };
-      if (item.isCustom) {
-        await updateDoc(doc(db, 'rental_items', item.id), { handover: nextH });
-      } else {
-        localHandoverState[item.id] = nextH;
-        window.openDetailModal(item.id);
-        window.renderFeed();
+
+      try {
+        await persistHandover(item, nextHandover);
+      } catch (err) {
+        console.error(err);
       }
     };
 
-    window.confirmReturnItem = async function (itemId) {
+    window.confirmItemReturn = async function (itemId) {
       const item = items.find(i => i.id === itemId);
       if (!item) return;
-      const currentH = getHandoverForItem(item);
-      if (!currentH) return;
-      const nextH = {
-        ...currentH,
-        returnConfirmed: !currentH.returnConfirmed,
-        updatedAt: formatNowTime()
+      const h = getHandoverForItem(item);
+      if (!h || !(h.giverConfirmed && h.receiverConfirmed) || h.returnConfirmed) return;
+
+      const nextHandover = {
+        ...h,
+        returnConfirmed: true,
+        status: 'done',
+        completedCount: Number(h.completedCount || 0) + 1,
+        returnedAt: formatNowTime()
       };
-      if (item.isCustom) {
-        await updateDoc(doc(db, 'rental_items', item.id), { handover: nextH });
-      } else {
-        localHandoverState[item.id] = nextH;
-        window.openDetailModal(item.id);
-        window.renderFeed();
+
+      try {
+        await persistHandover(item, nextHandover);
+      } catch (err) {
+        console.error(err);
       }
     };
 
-    window.resetHandover = async function (itemId) {
+    window.resetHandoverState = async function (itemId) {
       const item = items.find(i => i.id === itemId);
       if (!item) return;
-      if (item.isCustom) {
-        await updateDoc(doc(db, 'rental_items', item.id), { handover: null });
-      } else {
-        delete localHandoverState[item.id];
-        window.openDetailModal(item.id);
-        window.renderFeed();
+      if (!confirm('이 물품의 거래 진행 상태를 초기화할까요?')) return;
+      try {
+        if (item.isCustom) {
+          await updateDoc(doc(db, 'rental_items', item.id), { handover: null });
+        } else {
+          delete localHandoverState[item.id];
+          window.renderFeed();
+        }
+        if (activeDetailItemId === item.id) window.openDetailModal(item.id);
+      } catch (err) {
+        console.error(err);
       }
     };
 
-    onSnapshot(query(itemsCollection, orderBy('createdAt', 'desc')), snapshot => {
-      const customItems = snapshot.docs.map(d => ({ id: d.id, ...d.data(), isCustom: true }));
-      items = [...customItems, ...defaultItems];
-      renderAuthBar();
-      if (window.__pendingViewName === 'home') window.renderFeed();
-      if (window.__pendingViewName === 'explore') window.renderExploreHub();
-      if (window.__pendingViewName === 'mypage') window.renderMypageView();
-      if (window.__pendingViewName === 'chat' && currentChatMode === 'direct') window.renderChatView();
-      if (activeDetailItemId) {
-        const stillExists = items.some(i => i.id === activeDetailItemId);
-        if (stillExists) window.openDetailModal(activeDetailItemId);
-        else window.closeDetailModal();
-      }
-    });
+    function subscribeRealtimeData() {
+      let initialChatLoaded = false;
 
-    onSnapshot(usersCollection, snapshot => {
-      registeredUsers = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      const savedUserId = localStorage.getItem(SESSION_STORAGE_KEY);
-      if (savedUserId) {
-        const found = registeredUsers.find(u => u.id === savedUserId);
-        if (found) currentUser = found;
-      }
-      renderAuthBar();
-      if (window.__pendingViewName === 'mypage') window.renderMypageView();
-    });
-
-    onSnapshot(query(postsCollection, orderBy('createdAt', 'desc')), snapshot => {
-      communityPosts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (window.__pendingViewName === 'community') window.renderCommunityBoard();
-      if (window.__pendingViewName === 'explore') window.renderExploreHub();
-    });
-
-    onSnapshot(query(reportsCollection, orderBy('createdAt', 'desc')), snapshot => {
-      const cloudReports = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      const mergedMap = new Map();
-      [...cloudReports, ...itemReports].forEach(r => {
-        const key = r.id || `${r.itemId}_${r.timeLabel}_${r.reason}`;
-        if (!mergedMap.has(key)) mergedMap.set(key, r);
+      onSnapshot(query(itemsCollection, orderBy('createdAt', 'desc')), snap => {
+        const customItems = snap.docs.map(d => ({ id: d.id, ...d.data(), isCustom: true }));
+        items = [...customItems, ...defaultItems];
+        if (window.__pendingViewName === 'home') window.renderFeed();
+        if (window.__pendingViewName === 'explore') window.renderExploreHub();
+        if (window.__pendingViewName === 'mypage') window.renderMypageView();
+        if (activeDetailItemId && items.some(i => i.id === activeDetailItemId)) {
+          window.openDetailModal(activeDetailItemId);
+        }
+        renderAuthBar();
       });
-      itemReports = Array.from(mergedMap.values());
-      saveLocalReports();
-      if (window.__pendingViewName === 'mypage') window.renderMypageView();
-    });
 
-    let isFirstChatSnapshot = true;
-    onSnapshot(query(chatCollection, orderBy('createdAt', 'asc')), snapshot => {
-      const prevLen = chatMessages.length;
-      chatMessages = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (window.__pendingViewName === 'chat' && currentChatMode === 'public') window.renderChatMessages();
+      onSnapshot(usersCollection, snap => {
+        registeredUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const savedUserId = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (savedUserId) {
+          const found = registeredUsers.find(u => u.id === savedUserId);
+          if (found) currentUser = found;
+        }
+        renderAuthBar();
+        if (window.__pendingViewName === 'mypage') window.renderMypageView();
+      });
 
-      if (!isFirstChatSnapshot && chatMessages.length > prevLen && window.__pendingViewName !== 'chat') {
-        unreadChatCount += (chatMessages.length - prevLen);
-        updateChatBadge(unreadChatCount);
-      }
-      isFirstChatSnapshot = false;
-    });
+      onSnapshot(query(postsCollection, orderBy('createdAt', 'desc')), snap => {
+        communityPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (window.__pendingViewName === 'community') window.renderCommunityBoard();
+        if (window.__pendingViewName === 'explore') window.renderExploreHub();
+        if (activeDetailItemId && items.some(i => i.id === activeDetailItemId)) {
+          window.openDetailModal(activeDetailItemId);
+        }
+      });
 
-    onSnapshot(query(directChatsCollection, orderBy('createdAt', 'asc')), snapshot => {
-      directChatMessages = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      if (activeDirectItemId) renderDirectChatModalMessages();
-      if (window.__pendingViewName === 'chat' && currentChatMode === 'direct') window.renderChatView();
-      if (activeDetailItemId) window.openDetailModal(activeDetailItemId);
-    });
+      onSnapshot(query(chatCollection, orderBy('createdAt', 'asc')), snap => {
+        const prevLen = chatMessages.length;
+        chatMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (!initialChatLoaded) {
+          initialChatLoaded = true;
+        } else if (chatMessages.length > prevLen && window.__pendingViewName !== 'chat') {
+          unreadChatCount += (chatMessages.length - prevLen);
+          updateChatBadge(unreadChatCount);
+        }
+        if (window.__pendingViewName === 'chat' && currentChatMode === 'public') {
+          window.renderChatMessages();
+        }
+      });
+
+      onSnapshot(query(directChatsCollection, orderBy('createdAt', 'asc')), snap => {
+        directChatMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (activeDirectItemId) renderDirectChatModalMessages();
+        if (window.__pendingViewName === 'chat' && currentChatMode === 'direct') {
+          window.renderChatView();
+        }
+      });
+    }
 
     initRegionDropdowns();
-    renderAuthBar();
+    subscribeRealtimeData();
     window.renderFeed();
-    if (window.__pendingViewName && window.__pendingViewName !== 'home') {
-      window.switchPageView(window.__pendingViewName);
-    }
+    window.renderCommunityBoard();
+    window.renderChatMessages();
+    renderAuthBar();
   </script>
 </body>
 </html>

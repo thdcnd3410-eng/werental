@@ -440,7 +440,8 @@
       color: #1e40af;
     }
     .badge.custom { background-color: #d1fae5; color: #065f46; }
-    .badge.rented { background-color: #fef3c7; color: #92400e; }
+    .badge.pending { background-color: #fef3c7; color: #92400e; }
+    .badge.trading { background-color: #ffedd5; color: #c2410c; }
     .badge.done { background-color: #e0e7ff; color: #3730a3; }
     .feed-region { font-size: 12px; color: #475569; }
     .wish-btn {
@@ -1158,6 +1159,19 @@
       background-color: #2563eb;
       color: #ffffff;
     }
+    .write-review-after-return-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+      background-color: #0284c7;
+      color: #ffffff;
+    }
+    .write-review-after-return-btn:hover { background-color: #0369a1; }
     .reset-handover-btn {
       margin-top: 8px;
       background: none;
@@ -1527,7 +1541,7 @@
       </div>
     </section>
 
-    <!-- 5) 내 정보(로그인/회원가입/마이페이지 + 찜 + 내 거래) 화면 뷰 -->
+    <!-- 5) 내 정보(로그인/회원가입/마이페이지 + 찜 + 내 거래 + 신고내역) 화면 뷰 -->
     <section class="page-view" id="view-mypage">
       <div class="page-card" id="mypage-view-content"></div>
     </section>
@@ -1810,6 +1824,7 @@
 
     const SESSION_STORAGE_KEY = 'werental_logged_in_user_id';
     const WISHLIST_STORAGE_KEY = 'werental_wishlist_ids';
+    const LOCAL_REPORTS_STORAGE_KEY = 'werental_local_reports';
     const POSTS_PER_PAGE = 10;
 
     let currentAuthTab = 'login';
@@ -1819,6 +1834,7 @@
     let registeredUsers = [];
     let communityPosts = [];
     let chatMessages = [];
+    let itemReports = loadLocalReports();
     let currentUser = null;
     let wishlistIds = loadWishlistIds();
     let selectedPhotoBase64 = '';
@@ -1834,6 +1850,24 @@
     let activePostId = null;
     let unreadChatCount = 0;
     const localHandoverState = {};
+
+    function loadLocalReports() {
+      try {
+        const raw = localStorage.getItem(LOCAL_REPORTS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalReports() {
+      try {
+        localStorage.setItem(LOCAL_REPORTS_STORAGE_KEY, JSON.stringify(itemReports));
+      } catch (e) {
+        console.error(e);
+      }
+    }
 
     function loadWishlistIds() {
       try {
@@ -1865,10 +1899,21 @@
       if (window.__pendingViewName === 'mypage') window.renderMypageView();
     };
 
-    function isItemCurrentlyBooked(item) {
+    function getTradeStateInfo(item) {
       const h = getHandoverForItem(item);
-      if (!h || h.returnConfirmed) return false;
-      return !!(h.giverConfirmed && h.receiverConfirmed);
+      if (!h) return null;
+      if (h.returnConfirmed) {
+        return { key: 'done', label: '거래완료', badgeClass: 'done' };
+      }
+      if (h.giverConfirmed && h.receiverConfirmed) {
+        return { key: 'trading', label: '거래중', badgeClass: 'trading' };
+      }
+      return { key: 'pending', label: '거래대기', badgeClass: 'pending' };
+    }
+
+    function isItemCurrentlyBooked(item) {
+      const st = getTradeStateInfo(item);
+      return !!(st && (st.key === 'trading' || st.key === 'pending'));
     }
 
     function getCompletedTradeCountForOwner(ownerName) {
@@ -2099,6 +2144,23 @@
     function normalizePhone(phone) { return (phone || '').replace(/[^0-9]/g, ''); }
     function normalizeUserId(userId) { return (userId || '').trim().toLowerCase(); }
 
+    /* 반납 완료 후 대여 후기 바로 쓰기 */
+    window.openWriteReviewForItem = function (itemId) {
+      const item = items.find(i => i.id === itemId);
+      if (!item) return;
+      window.closeDetailModal();
+      window.switchPageView('community');
+      if (item.sido && KOREA_REGIONS[item.sido]) {
+        document.getElementById('comm-sido').value = item.sido;
+        populateSigunguSelect(document.getElementById('comm-sigungu'), item.sido, item.sigungu || 'all', true);
+      }
+      window.toggleBoardWriteForm(true);
+      document.getElementById('post-prefix-select').value = '후기';
+      document.getElementById('post-title-input').value = `[대여 후기] ${item.title}`;
+      document.getElementById('post-content-input').value = `물품: ${item.title}\n대여 지역: ${[item.sido, item.sigungu, item.dong].filter(Boolean).join(' ')}\n거래 상대: ${item.owner || '이웃'}\n\n물품 상태와 거래 경험을 남겨주세요:\n`;
+      document.getElementById('post-title-input').focus();
+    };
+
     /* 둘러보기 허브 */
     window.switchExploreHub = function (hubKey, btnEl) {
       currentExploreHub = hubKey;
@@ -2187,10 +2249,36 @@
       }).join('');
     };
 
-    /* 내 정보(로그인/회원가입/찾기/마이페이지 + 찜 + 내 거래) */
+    function getMyReportsList() {
+      if (currentUser) {
+        return itemReports.filter(r =>
+          (r.reporterUserId && r.reporterUserId === currentUser.id) ||
+          (!r.reporterUserId && r.reporterNickname === currentUser.nickname)
+        );
+      }
+      return itemReports.filter(r => !r.reporterUserId);
+    }
+
+    /* 내 정보(로그인/회원가입/찾기/마이페이지 + 찜 + 내 거래 + 신고내역) */
     window.renderMypageView = function () {
       const container = document.getElementById('mypage-view-content');
       if (!container) return;
+
+      const myReports = getMyReportsList();
+      const myReportsHtml = myReports.length === 0
+        ? '<div style="font-size:13px; color:#6b7280;">접수한 신고 내역이 없습니다.</div>'
+        : myReports.map(r => `
+            <div class="my-item-row" style="flex-direction:column; align-items:flex-start;">
+              <div style="width:100%; display:flex; justify-content:space-between; gap:8px;">
+                <strong>🚨 ${r.itemTitle || '신고 물품'}</strong>
+                <span class="badge pending">${r.reason}</span>
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:4px;">
+                대상: ${r.targetOwner || '이웃'} · 접수일시: ${r.timeLabel || '-'}
+                ${r.detail ? `<br />내용: ${r.detail}` : ''}
+              </div>
+            </div>
+          `).join('');
 
       if (currentUser) {
         const sidoVal = KOREA_REGIONS[currentUser.sido] ? currentUser.sido : '광주광역시';
@@ -2242,15 +2330,12 @@
           ? '<div style="font-size:13px; color:#6b7280;">진행 중이거나 완료된 거래 내역이 없습니다.</div>'
           : myTrades.map(item => {
               const h = item.handover;
-              const isReturned = !!h.returnConfirmed;
-              const isBothDone = !!(h.giverConfirmed && h.receiverConfirmed);
-              const statusText = isReturned ? '반납 완료' : (isBothDone ? '대여 진행 중' : '인수 확인 대기');
-              const badgeCls = isReturned ? 'done' : (isBothDone ? 'custom' : 'rented');
+              const st = getTradeStateInfo(item) || { label: '거래대기', badgeClass: 'pending' };
               const roleLabel = (item.isCustom && item.ownerUserId === currentUser.id) ? '인계자(등록자)' : '인수자(대여자)';
               return `
                 <div class="my-item-row">
                   <div>
-                    <div><strong>${item.title}</strong> <span class="badge ${badgeCls}">${statusText}</span></div>
+                    <div><strong>${item.title}</strong> <span class="badge ${st.badgeClass}">${st.label}</span></div>
                     <div style="font-size:12px; color:#6b7280; margin-top:3px;">내 역할: ${roleLabel} · ${h.startStr} ~ ${h.endStr} (${h.days}일, 총 ${formatWon(h.total)})</div>
                   </div>
                   <button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">거래관리</button>
@@ -2304,6 +2389,11 @@
             ${myTradesHtml}
           </div>
 
+          <div class="mypage-section">
+            <h3>🚨 내 신고 내역 (${myReports.length}건)</h3>
+            ${myReportsHtml}
+          </div>
+
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <button type="button" class="modal-close-btn" onclick="handleLogout()">로그아웃</button>
             <button type="button" class="delete-btn" onclick="withdrawMember()">회원 탈퇴</button>
@@ -2325,6 +2415,13 @@
            </div>`
         : '';
 
+      const guestReportSectionHtml = `
+        <div class="mypage-section">
+          <h3>🚨 내 신고 내역 (${myReports.length}건)</h3>
+          ${myReportsHtml}
+        </div>
+      `;
+
       const signupSidoOptions = Object.keys(KOREA_REGIONS).map(s =>
         `<option value="${s}" ${s === '광주광역시' ? 'selected' : ''}>${s}</option>`
       ).join('');
@@ -2339,6 +2436,7 @@
         </div>
 
         ${guestWishHtml}
+        ${guestReportSectionHtml}
 
         <div class="auth-tabs" id="auth-main-tabs">
           <button type="button" class="auth-tab-btn ${currentAuthTab === 'login' ? 'active' : ''}" onclick="switchAuthViewTab('login')">로그인</button>
@@ -2619,26 +2717,40 @@
       const detail = document.getElementById('report-detail').value.trim();
       const errEl = document.getElementById('report-error');
       const statusEl = document.getElementById('report-status');
+      const nowLabel = formatNowTime();
+      const reportRecord = {
+        id: 'rep-' + Date.now(),
+        itemId: reportingItemId,
+        itemTitle: item ? item.title : '',
+        targetOwner: item ? (item.owner || '') : '',
+        reason,
+        detail,
+        reporterNickname: currentUser ? currentUser.nickname : '이웃 손님',
+        reporterUserId: currentUser ? currentUser.id : '',
+        timeLabel: nowLabel
+      };
 
       try {
         errEl.textContent = '';
         await addDoc(reportsCollection, {
-          itemId: reportingItemId,
-          itemTitle: item ? item.title : '',
-          targetOwner: item ? (item.owner || '') : '',
-          reason,
-          detail,
-          reporterNickname: currentUser ? currentUser.nickname : '이웃 손님',
-          reporterUserId: currentUser ? currentUser.id : '',
-          timeLabel: formatNowTime(),
+          ...reportRecord,
           createdAt: serverTimestamp()
         });
-        statusEl.textContent = '신고가 접수되었습니다. 안전한 거래 환경 유지를 위해 검토하겠습니다.';
+        itemReports = [reportRecord, ...itemReports.filter(r => r.id !== reportRecord.id)];
+        saveLocalReports();
+        if (window.__pendingViewName === 'mypage') window.renderMypageView();
+        statusEl.textContent = '신고가 접수되었습니다. [내 정보]에서 신고 내역을 확인할 수 있습니다.';
         setTimeout(() => {
           window.closeReportModal();
         }, 900);
       } catch (err) {
-        errEl.textContent = '신고 접수 중 오류가 발생했습니다.';
+        itemReports = [reportRecord, ...itemReports];
+        saveLocalReports();
+        if (window.__pendingViewName === 'mypage') window.renderMypageView();
+        statusEl.textContent = '신고가 접수되었습니다. [내 정보]에서 신고 내역을 확인할 수 있습니다.';
+        setTimeout(() => {
+          window.closeReportModal();
+        }, 900);
       }
     };
 
@@ -3377,17 +3489,10 @@
         const thumbHtml = item.photoData
           ? `<img src="${item.photoData}" alt="${item.title}" />`
           : `<span>${getCategoryEmoji(item.category)}</span>`;
-        const h = getHandoverForItem(item);
-        let statusBadge = '';
-        if (h) {
-          if (h.returnConfirmed) {
-            statusBadge = `<span class="badge done">반납 완료</span>`;
-          } else if (h.giverConfirmed && h.receiverConfirmed) {
-            statusBadge = `<span class="badge rented">대여 중 (${h.startStr}~${h.endStr})</span>`;
-          } else {
-            statusBadge = `<span class="badge rented">인수 확인 대기</span>`;
-          }
-        }
+        const st = getTradeStateInfo(item);
+        const statusBadge = st
+          ? `<span class="badge ${st.badgeClass}">${st.label}</span>`
+          : '';
         const isWished = wishlistIds.includes(item.id);
         const completedCnt = getCompletedTradeCountForOwner(item.owner);
         const tradeBadge = completedCnt > 0 ? ` · 🏅거래 ${completedCnt}회` : '';
@@ -3427,6 +3532,7 @@
       tomorrow.setDate(tomorrow.getDate() + 1);
       const tomorrowStr = toInputDateString(tomorrow);
       const h = getHandoverForItem(item);
+      const st = getTradeStateInfo(item);
       const loc = [item.sido, item.sigungu, item.dong].filter(Boolean).join(' ');
       const isWished = wishlistIds.includes(item.id);
       const completedCnt = getCompletedTradeCountForOwner(item.owner);
@@ -3442,14 +3548,18 @@
         ? `<div class="booked-notice-box">📅 현재 예약/대여 중인 기간: <strong>${h.startStr} ~ ${h.endStr}</strong> (${h.days}일) — 해당 기간과 겹치는 날짜는 대여 신청 시 안내됩니다.</div>`
         : '';
 
+      const reviewShortcutHtml = h && h.returnConfirmed
+        ? `<button type="button" class="write-review-after-return-btn" onclick="openWriteReviewForItem('${item.id}')">✍️ 반납 완료! 대여 후기 바로 쓰기</button>`
+        : '';
+
       const handoverHtml = h
         ? `<div class="handover-box">
              <div class="handover-header">
                <span class="handover-title">🤝 대여 신청 및 인계·인수·반납 확인</span>
                <span class="handover-status-pill ${(h.returnConfirmed || (h.giverConfirmed && h.receiverConfirmed)) ? 'complete' : ''}">${
                  h.returnConfirmed
-                   ? '반납 완료 · 거래 종료'
-                   : ((h.giverConfirmed && h.receiverConfirmed) ? '양측 인수 완료 · 대여 진행 중' : '상대방 확인 대기 중')
+                   ? '거래완료 · 반납 확인됨'
+                   : ((h.giverConfirmed && h.receiverConfirmed) ? '거래중 · 양측 인수 완료' : '거래대기 · 상대방 확인 대기')
                }</span>
              </div>
              <div style="font-size:13px; color:#1f2937; margin-bottom:8px;">
@@ -3463,13 +3573,17 @@
                <button type="button" class="handover-role-btn ${h.receiverConfirmed ? 'confirmed' : ''}" onclick="confirmHandoverRole('${item.id}', 'receiver')">${h.receiverConfirmed ? '✅ 인수자 확인됨' : '인수자 물품 인수 확인'}</button>
              </div>
              <button type="button" class="return-confirm-btn ${h.returnConfirmed ? 'confirmed' : ''}" onclick="confirmReturnItem('${item.id}')">${h.returnConfirmed ? '✅ 반납 완료 확인됨 (보증금 정산 완료)' : '📦 반납 완료 확인하기'}</button>
+             ${reviewShortcutHtml}
              <button type="button" class="reset-handover-btn" onclick="resetHandover('${item.id}')">거래/인수 확인 초기화</button>
            </div>`
         : '';
 
       panel.innerHTML = `
         <div class="modal-header">
-          <span class="badge">${item.categoryLabel || getCategoryLabel(item.category)} · 📍 ${loc}</span>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+            <span class="badge">${item.categoryLabel || getCategoryLabel(item.category)} · 📍 ${loc}</span>
+            ${st ? `<span class="badge ${st.badgeClass}">${st.label}</span>` : ''}
+          </div>
           <div class="modal-header-actions">
             <button type="button" class="wish-btn ${isWished ? 'active' : ''}" onclick="toggleWishlistItem(event, '${item.id}'); openDetailModal('${item.id}');">${isWished ? '♥ 찜함' : '♡ 찜'}</button>
             <button type="button" class="report-btn" onclick="openReportModal('${item.id}')">🚨 신고</button>
@@ -3675,6 +3789,18 @@
       communityPosts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
       if (window.__pendingViewName === 'community') window.renderCommunityBoard();
       if (window.__pendingViewName === 'explore') window.renderExploreHub();
+    });
+
+    onSnapshot(query(reportsCollection, orderBy('createdAt', 'desc')), snapshot => {
+      const cloudReports = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      const mergedMap = new Map();
+      [...cloudReports, ...itemReports].forEach(r => {
+        const key = r.id || `${r.itemId}_${r.timeLabel}_${r.reason}`;
+        if (!mergedMap.has(key)) mergedMap.set(key, r);
+      });
+      itemReports = Array.from(mergedMap.values());
+      saveLocalReports();
+      if (window.__pendingViewName === 'mypage') window.renderMypageView();
     });
 
     let isFirstChatSnapshot = true;

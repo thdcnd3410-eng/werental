@@ -1200,7 +1200,11 @@
 
         const ownerButtonsHtml = item.isCustom
           ? `<button type="button" class="edit-btn" onclick="openEditForm('${item.id}')">수정</button>
-             <button type="button" class="delete-btn" onclick="deleteCustomItem('${item.id}')">삭제</button>` : '';  const regionParts = [item.sido, item.sigungu, item.dong].filter(Boolean); const regionText = regionParts.length > 0 ? `📍 ${regionParts.join(' ')}` : '📍 지역 미지정';
+             <button type="button" class="delete-btn" onclick="deleteCustomItem('${item.id}')">삭제</button>`
+          : '';
+
+        const regionParts = [item.sido, item.sigungu, item.dong].filter(Boolean);
+        const regionText = regionParts.length > 0 ? `📍 ${regionParts.join(' ')}` : '📍 지역 미지정';
 
         const photoHtml = item.photoData
           ? `<div class="item-photo-box"><img src="${item.photoData}" alt="${item.title}"></div>`
@@ -1217,7 +1221,11 @@
 
           const giverBtnText = h.giverConfirmed
             ? `✔ 인계자(${item.owner}) 인계 완료 (${h.giverAt})`
-            : `📤 인계자(${item.owner}) 물품 인계 확인`;  const receiverBtnText = h.receiverConfirmed ? `✔ 인수자(${h.receiverName}) 인수 완료 (${h.receiverAt})` : `📥 인수자(${h.receiverName}) 물품 인수 확인`;
+            : `📤 인계자(${item.owner}) 물품 인계 확인`;
+
+          const receiverBtnText = h.receiverConfirmed
+            ? `✔ 인수자(${h.receiverName}) 인수 완료 (${h.receiverAt})`
+            : `📥 인수자(${h.receiverName}) 물품 인수 확인`;
 
           handoverHtml = `
             <div class="handover-box">
@@ -1226,7 +1234,7 @@
                 <span class="handover-status-pill ${bothConfirmed ? 'complete' : ''}">${statusLabel}</span>
               </div>
               <div class="handover-info">
-                대여 기간: <strong>${h.startStr} ~${h.endStr} (${h.days}일)</strong> · 결제 예정: <strong>${formatWon(h.total)}</strong><br>
+                대여 기간: <strong>${h.startStr} ~ ${h.endStr} (${h.days}일)</strong> · 결제 예정: <strong>${formatWon(h.total)}</strong><br>
                 실제 물품을 건네주고 받을 때 인계자와 인수자가 각각 아래 버튼을 눌러 확정해 주세요.
               </div>
               <div class="handover-btn-grid">
@@ -1249,7 +1257,8 @@
               <span class="region-badge">${regionText}</span>
             </div>
             <div class="owner-actions">
-              <span class="owner-tag">👤 ${item.owner}</span>${ownerButtonsHtml}
+              <span class="owner-tag">👤 ${item.owner}</span>
+              ${ownerButtonsHtml}
             </div>
           </div>
           ${photoHtml}
@@ -1265,4 +1274,196 @@
               <li><label><input type="checkbox" class="check-${item.id}" onchange="clearStatus('${item.id}')"> [반납 후] 동일 구성품 회수 및 반납 시점 상태 사진 기록 확인</label></li>
             </ul>
             <div class="deposit-note">
-              <strong>보증금(${
+              <strong>보증금(${formatWon(item.deposit)}) 반환 조건:</strong> 반납 기한 준수 및 구성품 누락·심각한 파손이 없을 경우 반납 확인 후 전액 반환됩니다. (연체·파손·분실 발생 시 기준에 따라 차감 후 정산)
+            </div>
+          </div>
+
+          <div class="rental-box">
+            <div class="date-row">
+              <div class="date-field">
+                <label for="start-${item.id}"><strong>대여 시작일</strong></label>
+                <input type="date" id="start-${item.id}" value="${todayStr}" oninput="updateRental('${item.id}')" onchange="updateRental('${item.id}')">
+              </div>
+              <div class="date-field">
+                <label for="end-${item.id}"><strong>반납일</strong></label>
+                <input type="date" id="end-${item.id}" value="${tomorrowStr}" oninput="updateRental('${item.id}')" onchange="updateRental('${item.id}')">
+              </div>
+              <span class="days-badge" id="days-badge-${item.id}">2일 대여</span>
+            </div>
+            <div class="date-row">
+              <div class="date-field" style="width: 100%;">
+                <label for="receiver-${item.id}"><strong>인수자(대여자) 닉네임</strong></label>
+                <input type="text" id="receiver-${item.id}" placeholder="예: 수완동 캠퍼" style="flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 14px;">
+              </div>
+            </div>
+            <div class="error-msg" id="error-${item.id}"></div>
+            <div class="summary" id="summary-${item.id}"></div>
+            <button type="button" class="apply-btn" onclick="applyRental('${item.id}')">대여 신청 및 인수확인 생성</button>
+            <div class="status-msg" id="status-${item.id}"></div>
+          </div>
+
+          ${handoverHtml}
+        `;
+
+        listEl.appendChild(card);
+        window.updateRental(item.id);
+      });
+    };
+
+    window.setCategoryFilter = function (category, clickedBtn) {
+      currentCategory = category;
+      const buttons = document.querySelectorAll('.filter-btn');
+      buttons.forEach(function (btn) {
+        btn.classList.remove('active');
+      });
+      if (clickedBtn) {
+        clickedBtn.classList.add('active');
+      }
+      window.renderItems();
+    };
+
+    window.clearStatus = function (itemId) {
+      document.getElementById('status-' + itemId).textContent = '';
+    };
+
+    window.updateRental = function (itemId) {
+      const item = items.find(i => i.id === itemId);
+      if (!item) return null;
+
+      const startEl = document.getElementById('start-' + itemId);
+      const endEl = document.getElementById('end-' + itemId);
+      const badgeEl = document.getElementById('days-badge-' + itemId);
+      const errorEl = document.getElementById('error-' + itemId);
+      const summaryEl = document.getElementById('summary-' + itemId);
+      const statusEl = document.getElementById('status-' + itemId);
+
+      statusEl.textContent = '';
+
+      const startStr = startEl.value;
+      const endStr = endEl.value;
+      const days = calculateDays(startStr, endStr);
+
+      if (days === null) {
+        badgeEl.textContent = '날짜 선택 필요';
+        errorEl.textContent = '대여 시작일과 반납일을 모두 선택해 주세요.';
+        summaryEl.innerHTML = '';
+        return null;
+      }
+
+      if (days < 0) {
+        badgeEl.textContent = '날짜 확인 필요';
+        errorEl.textContent = '반납일은 대여 시작일보다 빠를 수 없습니다.';
+        summaryEl.innerHTML = '';
+        return null;
+      }
+
+      errorEl.textContent = '';
+      badgeEl.textContent = days + '일 대여';
+
+      const rentalFee = item.dailyPrice * days;
+      const total = rentalFee + item.deposit;
+
+      summaryEl.innerHTML =
+        '대여료(' + days + '일): <strong>' + formatWon(rentalFee) + '</strong>' +
+        ' + 보증금: <strong>' + formatWon(item.deposit) + '</strong>' +
+        ' = <strong>총 ' + formatWon(total) + '</strong>';
+
+      return { item, startStr, endStr, days, total };
+    };
+
+    // 대여 신청 시 Firestore(또는 기본 예시 상태)에 인계·인수 확인 데이터 생성
+    window.applyRental = async function (itemId) {
+      const info = window.updateRental(itemId);
+      const errorEl = document.getElementById('error-' + itemId);
+      const statusEl = document.getElementById('status-' + itemId);
+
+      if (!info) {
+        statusEl.textContent = '';
+        return;
+      }
+
+      const checkboxes = Array.from(document.querySelectorAll('.check-' + itemId));
+      const checkedCount = checkboxes.filter(function (cb) {
+        return cb.checked;
+      }).length;
+
+      if (checkedCount < checkboxes.length) {
+        statusEl.textContent = '';
+        errorEl.textContent =
+          '체크리스트 항목을 모두 체크해야 대여 신청이 가능합니다. (' +
+          checkedCount + '/' + checkboxes.length + '개 확인됨)';
+        return;
+      }
+
+      const receiverInput = document.getElementById('receiver-' + itemId);
+      const receiverName = (receiverInput ? receiverInput.value.trim() : '') || '이웃 인수자';
+
+      const handoverPayload = {
+        receiverName: receiverName,
+        startStr: info.startStr,
+        endStr: info.endStr,
+        days: info.days,
+        total: info.total,
+        giverConfirmed: false,
+        giverAt: '',
+        receiverConfirmed: false,
+        receiverAt: ''
+      };
+
+      errorEl.textContent = '';
+
+      if (info.item.isCustom) {
+        try {
+          await updateDoc(doc(db, 'rental_items', itemId), {
+            handover: handoverPayload
+          });
+        } catch (err) {
+          errorEl.textContent = '대여 신청 저장 중 오류가 발생했습니다.';
+          console.error(err);
+        }
+      } else {
+        localHandoverState[itemId] = handoverPayload;
+        info.item.handover = handoverPayload;
+        window.renderItems();
+      }
+    };
+
+    initRegionDropdowns();
+
+    const q = query(itemsCollection, orderBy('createdAt', 'desc'));
+    onSnapshot(q, function (snapshot) {
+      const cloudItems = snapshot.docs.map(function (docSnap) {
+        const data = docSnap.data();
+        return {
+          id: docSnap.id,
+          category: data.category,
+          categoryLabel: data.categoryLabel || getCategoryLabel(data.category),
+          sido: data.sido || '광주광역시',
+          sigungu: data.sigungu || '광산구',
+          dong: data.dong || data.detailPlace || '',
+          owner: data.owner || '이웃 대여자',
+          title: data.title,
+          dailyPrice: data.dailyPrice,
+          deposit: data.deposit,
+          components: data.components,
+          photoData: data.photoData || '',
+          handover: data.handover || null,
+          isCustom: true
+        };
+      });
+
+      const mergedDefaults = defaultItems.map(d => ({
+        ...d,
+        handover: localHandoverState[d.id] || null
+      }));
+
+      items = [...cloudItems, ...mergedDefaults];
+      window.renderItems();
+    }, function (error) {
+      console.error('Firestore 구독 오류:', error);
+      items = [...defaultItems];
+      window.renderItems();
+    });
+  </script>
+</body>
+</html>

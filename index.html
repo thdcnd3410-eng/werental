@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>위렌트 (WeRent) - 우리 동네 이웃 간 물품 대여</title>
 
   <!-- PWA 홈 화면 설치 및 모바일 앱 메타태그 -->
@@ -12,7 +12,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="위렌트" />
-  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
 
   <style>
     * { box-sizing: border-box; }
@@ -343,6 +344,9 @@
     .tp-upload-btn { display:inline-block; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:8px; padding:6px 10px; font-size:12px; cursor:pointer; }
     .rating-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; margin-top:8px; font-size:12px; color:#334155; }
     #notif-count { background:#ef4444; color:#fff; border-radius:999px; font-size:10px; padding:1px 6px; margin-left:2px; display:none; }
+    .ios-install-tip { display:none; background:#eff6ff; color:#1e3a8a; font-size:12px; padding:8px 14px; border-bottom:1px solid #bfdbfe; text-align:center; line-height:1.5; }
+    .ios-install-tip button { margin-left:8px; border:1px solid #93c5fd; background:#fff; color:#1d4ed8; border-radius:6px; font-size:11px; padding:2px 8px; cursor:pointer; }
+    body { padding-bottom: env(safe-area-inset-bottom, 0px); }
     .badge.sample { background-color: #fef3c7; color: #92400e; }
     .sample-notice { background:#fffbeb; color:#92400e; font-size:12px; padding:8px 14px; text-align:center; border-bottom:1px solid #fde68a; }
     .badge.pending { background-color: #fef3c7; color: #92400e; }
@@ -1241,7 +1245,7 @@
       position: fixed;
       left: 0;
       right: 0;
-      bottom: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
       display: flex;
       justify-content: center;
       padding: 0 12px;
@@ -1329,6 +1333,7 @@
       </div>
     </div>
   </header>
+  <div class="ios-install-tip" id="ios-install-tip">📲 아이폰에서는 사파리 하단의 <strong>공유 버튼(□↑)</strong> → <strong>홈 화면에 추가</strong>를 누르면 앱처럼 쓸 수 있어요.<button type="button" onclick="dismissIosTip()">닫기</button></div>
   <div class="sample-notice">📢 시범 운영 중입니다. <strong>'샘플'</strong> 표시 물품은 화면 확인용 예시이며 실제로 대여할 수 없어요.</div>
 
   <div class="container">
@@ -1730,6 +1735,25 @@
     window.handleBottomNav = function (tabName) {
       window.switchPageView(tabName);
     };
+
+    // 아이폰 사파리에서만 홈 화면 추가 안내 표시 (이미 설치해 연 경우와 닫은 경우는 숨김)
+    window.dismissIosTip = function () {
+      const el = document.getElementById('ios-install-tip');
+      if (el) el.style.display = 'none';
+      try { localStorage.setItem('werent_ios_tip_dismissed', '1'); } catch (e) {}
+    };
+    (function showIosTip() {
+      try {
+        const ua = navigator.userAgent || '';
+        const isIos = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//.test(ua);
+        const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+        let dismissed = false;
+        try { dismissed = localStorage.getItem('werent_ios_tip_dismissed') === '1'; } catch (e) {}
+        const el = document.getElementById('ios-install-tip');
+        if (el && isIos && isSafari && !standalone && !dismissed) el.style.display = 'block';
+      } catch (e) {}
+    })();
 
     // PWA 서비스 워커 등록
     if ('serviceWorker' in navigator) {

@@ -1,0 +1,136 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 물품 문서 조회 (평점·사진 규칙에서 거래 당사자 확인용)
+    function itemData(itemId) {
+      return get(/databases/$(database)/documents/rental_items/$(itemId)).data;
+    }
+
+    // 받는 사람(targetUid)이 보낸 사람(senderUid)을 차단했는지 확인
+    function blockedBy(targetUid, senderUid) {
+      return exists(/databases/$(database)/documents/rental_users/$(targetUid))
+             && (senderUid in get(/databases/$(database)/documents/rental_users/$(targetUid)).data.get('blockedUsers', {}).keys());
+    }
+    function otherParty(parts, me) {
+      return parts[0] == me ? parts[1] : parts[0];
+    }
+
+    // 회원 정보: 본인만 읽기·쓰기
+    match /rental_users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // 물품: 누구나 보기 / 등록은 로그인 + 본인 uid로만
+    //       수정은 등록자만. 단, 거래 상태(handover)만 바꾸는 수정은 로그인한 사람 허용
+    //       삭제는 등록자만
+    match /rental_items/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.resource.data.ownerUserId == request.auth.uid;
+      allow update: if request.auth != null && (
+                      resource.data.ownerUserId == request.auth.uid
+                      || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['handover'])
+                    )
+                    && request.resource.data.ownerUserId == resource.data.ownerUserId;
+      allow delete: if request.auth != null && resource.data.ownerUserId == request.auth.uid;
+    }
+
+    // 커뮤니티 글: 누구나 보기 / 조회수만 바꾸는 수정은 누구나
+    //   작성은 로그인 + 본인 uid / 댓글 수정은 로그인 / 글 수정·삭제는 작성자만
+    match /community_posts/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.resource.data.authorUserId == request.auth.uid;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+                    || (request.auth != null && (
+                         resource.data.authorUserId == request.auth.uid
+                         || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comments'])
+                       ));
+      allow delete: if request.auth != null && resource.data.authorUserId == request.auth.uid;
+    }
+
+    // 동네 대화방: 누구나 보기 / 로그인한 사람만 작성
+    match /chat_messages/{id} {
+      allow read: if true;
+      allow create: if request.auth != null;
+    }
+
+    // 1:1 거래 대화: 대화 참여자(등록자·대여 희망자) 두 명만 읽기
+    //   작성: 본인이 보낸 것 + 본인이 참여자일 때만
+    //   약속 수락: 참여자가 status/acceptedBy/acceptedAt만 변경
+    //   삭제: 보낸 사람만
+    match /direct_chats/{id} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.participants;
+      allow create: if request.auth != null
+                    && request.resource.data.senderId == request.auth.uid
+                    && request.auth.uid in request.resource.data.participants
+                    && request.resource.data.participants.size() == 2
+                    && !blockedBy(otherParty(request.resource.data.participants, request.auth.uid), request.auth.uid);
+      allow update: if request.auth != null
+                    && request.auth.uid in resource.data.participants
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'acceptedBy', 'acceptedAt']);
+      allow delete: if request.auth != null && resource.data.senderId == request.auth.uid;
+    }
+
+    // 신고: 로그인한 사람만 작성, 읽기는 막음(관리자는 콘솔에서 확인)
+    match /item_reports/{id} {
+      allow create: if request.auth != null;
+      allow read: if false;
+    }
+
+    // 거래 평점: 누구나 보기 / 거래 완료 후 두 당사자만 서로에게 1회 작성 / 수정·삭제 불가
+    match /trade_reviews/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.resource.data.reviewerId == request.auth.uid
+                    && request.resource.data.rating is number
+                    && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+                    && request.resource.data.comment.size() <= 100
+                    && id == request.resource.data.itemId + '__' + request.auth.uid + '__' + string(request.resource.data.round)
+                    && itemData(request.resource.data.itemId).handover != null
+                    && itemData(request.resource.data.itemId).handover.returnConfirmed == true
+                    && request.resource.data.round == itemData(request.resource.data.itemId).handover.completedCount
+                    && (
+                         (request.auth.uid == itemData(request.resource.data.itemId).ownerUserId
+                           && request.resource.data.targetUserId == itemData(request.resource.data.itemId).handover.receiverUserId)
+                         ||
+                         (request.auth.uid == itemData(request.resource.data.itemId).handover.receiverUserId
+                           && request.resource.data.targetUserId == itemData(request.resource.data.itemId).ownerUserId)
+                       );
+      allow update, delete: if false;
+    }
+
+    // 상태 사진: 두 당사자(등록자·대여자)만 읽기 / 당사자만 작성 / 올린 사람만 삭제
+    match /trade_photos/{id} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.participants;
+      allow create: if request.auth != null
+                    && request.resource.data.uploaderId == request.auth.uid
+                    && request.auth.uid in request.resource.data.participants
+                    && request.resource.data.participants.size() == 2
+                    && request.resource.data.phase in ['handover', 'return']
+                    && request.resource.data.photoData.size() < 600000
+                    && request.resource.data.participants[0] == itemData(request.resource.data.itemId).ownerUserId
+                    && request.resource.data.participants[1] == itemData(request.resource.data.itemId).handover.receiverUserId;
+      allow update: if false;
+      allow delete: if request.auth != null && resource.data.uploaderId == request.auth.uid;
+    }
+
+    // 알림: 받는 사람만 읽기·읽음 처리·삭제 / 로그인한 사람이 본인 이름으로만 작성
+    match /notifications/{id} {
+      allow read, delete: if request.auth != null && resource.data.toUserId == request.auth.uid;
+      allow create: if request.auth != null
+                    && request.resource.data.fromUserId == request.auth.uid
+                    && request.resource.data.text.size() <= 120
+                    && request.resource.data.read == false
+                    && !blockedBy(request.resource.data.toUserId, request.auth.uid);
+      allow update: if request.auth != null
+                    && resource.data.toUserId == request.auth.uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

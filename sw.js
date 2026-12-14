@@ -1,7 +1,7 @@
 // 위렌트 서비스 워커: 같은 주소의 앱 화면 파일만 캐시하고, Firebase 등 외부 요청은 건드리지 않습니다.
 // 앱을 수정해 올릴 때는 아래 버전 번호를 올려 주세요.
-const CACHE = 'werent-shell-v1';
-const SHELL = ['./', './index.html', './manifest.json', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'werent-shell-v2';
+const SHELL = ['./', './index.html', './privacy.html', './manifest.json', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));

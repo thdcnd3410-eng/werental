@@ -1582,7 +1582,7 @@
     <div class="modal-panel" style="max-width:540px;">
       <div class="modal-header">
         <h2 id="direct-chat-modal-title" style="margin:0; font-size:16px; color:#9a3412;">🤝 1:1 거래 대화</h2>
-        <button type="button" class="modal-close-btn" onclick="closeDirectChatModal()">✕ 닫기</button>
+        <div style="display:flex; gap:6px;"><button type="button" class="modal-close-btn" onclick="blockDirectPeer()">🚫 차단</button><button type="button" class="modal-close-btn" onclick="closeDirectChatModal()">✕ 닫기</button></div>
       </div>
       <div class="direct-item-summary" id="direct-chat-item-summary"></div>
       <div class="confirmed-meetup-banner" id="confirmed-meetup-banner" style="display:none;"></div>
@@ -1671,7 +1671,8 @@
       <div style="font-size:12px; color:#374151; line-height:1.55;">
         <p><strong>1. 개인정보 최소 수집 원칙:</strong> 이메일, 비밀번호(암호화 관리), 닉네임, 기본 활동 지역만 수집합니다.</p>
         <p><strong>2. 이용 목적:</strong> 회원 식별, 비밀번호 재설정, 이웃 간 대여 중개 및 거래 연락·인수·반납 확인 지원, 커뮤니티 소통에 이용합니다.</p>
-        <p><strong>3. 보유 및 파기:</strong> 회원 탈퇴 또는 삭제 요청 시 지체 없이 삭제합니다.</p>
+        <p><strong>3. 보유 및 파기:</strong> 회원 탈퇴 시 계정 정보는 삭제합니다. 작성한 글·채팅·평점 등은 별도 안내에 따라 처리됩니다.</p>
+        <p><a href="./privacy.html" target="_blank" rel="noopener" style="color:#1d4ed8; font-weight:700;">전체 개인정보처리방침 보기 ↗</a></p>
       </div>
       <button type="button" class="apply-btn" style="margin-top:10px;" onclick="closePrivacyModal()">확인</button>
     </div>
@@ -1781,6 +1782,7 @@
       doc,
       setDoc,
       getDoc,
+      deleteField,
       increment,
       onSnapshot,
       where,
@@ -1810,6 +1812,8 @@
     function esc(v) {
       return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
+    // 인라인 onclick 안에 넣는 id 값은 영문·숫자·밑줄·하이픈만 남깁니다 (코드 삽입 방지)
+    function sid(v) { return String(v ?? '').replace(/[^A-Za-z0-9_\-]/g, ''); }
     function authErrorMessage(err) {
       const m = {
         'auth/email-already-in-use': '이미 가입된 이메일입니다.',
@@ -2038,7 +2042,7 @@
       box.innerHTML = notifications.map(n => {
         const ts = notifTimeMs(n);
         const when = ts === Number.MAX_SAFE_INTEGER ? '' : new Date(ts).toLocaleString('ko-KR');
-        return `<div class="dm-thread-card" onclick="openNotification('${esc(n.id)}')"><div><div style="font-size:13px; font-weight:${n.read ? 400 : 700}; color:#111827;">${esc(n.text)}</div><div style="font-size:11px; color:#6b7280; margin-top:2px;">${esc(n.fromNickname || '')} ${when ? '· ' + when : ''}</div></div>${n.read ? '' : '<span class="badge pending">NEW</span>'}</div>`;
+        return `<div class="dm-thread-card" onclick="openNotification('${sid(n.id)}')"><div><div style="font-size:13px; font-weight:${n.read ? 400 : 700}; color:#111827;">${esc(n.text)}</div><div style="font-size:11px; color:#6b7280; margin-top:2px;">${esc(n.fromNickname || '')} ${when ? '· ' + when : ''}</div></div>${n.read ? '' : '<span class="badge pending">NEW</span>'}</div>`;
       }).join('');
     }
     window.openNotifModal = function () {
@@ -2123,6 +2127,70 @@
     window.deleteTradePhoto = async function (photoId) {
       if (!confirm('이 사진을 삭제할까요?')) return;
       try { await deleteDoc(doc(db, 'trade_photos', photoId)); } catch (err) { console.error(err); }
+    };
+
+
+    function isBlocked(uid) {
+      return Boolean(currentUser && uid && currentUser.blockedUsers && Object.prototype.hasOwnProperty.call(currentUser.blockedUsers, uid));
+    }
+    function refreshAfterBlockChange() {
+      window.renderFeed();
+      window.renderCommunityBoard();
+      window.renderChatMessages();
+      if (activeDirectItemId) renderDirectChatModalMessages();
+      if (window.__pendingViewName === 'chat' && currentChatMode === 'direct') window.renderChatView();
+      if (window.__pendingViewName === 'mypage') window.renderMypageView();
+    }
+    function nicknameFor(uid) {
+      const it = items.find(i => i.ownerUserId === uid && i.owner);
+      if (it) return it.owner;
+      const po = communityPosts.find(x => x.authorUserId === uid && x.authorNickname);
+      if (po) return po.authorNickname;
+      const cm = chatMessages.find(x => x.authorUserId === uid && x.authorNickname);
+      if (cm) return cm.authorNickname;
+      const dm = directChatMessages.find(x => x.senderId === uid && x.senderNickname);
+      return dm ? dm.senderNickname : '이웃';
+    }
+    window.blockUser = async function (uid, nickname) {
+      uid = sid(uid);
+      nickname = nickname || nicknameFor(uid);
+      if (!currentUser) { alert('차단은 로그인 후 사용할 수 있어요.'); return; }
+      if (!uid || uid === currentUser.id) return;
+      if (!confirm(`${nickname || '이 사용자'}님을 차단할까요?\n차단하면 이 사용자의 물품·글·댓글·채팅이 보이지 않고, 이 사용자는 나에게 1:1 메시지를 보낼 수 없어요. [내 정보]에서 해제할 수 있어요.`)) return;
+      try {
+        await updateDoc(doc(db, 'rental_users', currentUser.id), { ['blockedUsers.' + uid]: String(nickname || '이웃').slice(0, 30) });
+        currentUser = { ...currentUser, blockedUsers: { ...(currentUser.blockedUsers || {}), [uid]: String(nickname || '이웃').slice(0, 30) } };
+        window.closeDetailModal();
+        window.closeDirectChatModal();
+        refreshAfterBlockChange();
+        alert('차단했어요.');
+      } catch (err) { console.error(err); alert('차단 처리 중 오류가 발생했어요.'); }
+    };
+    window.unblockUser = async function (uid) {
+      if (!currentUser) return;
+      try {
+        await updateDoc(doc(db, 'rental_users', currentUser.id), { ['blockedUsers.' + uid]: deleteField() });
+        const next = { ...(currentUser.blockedUsers || {}) };
+        delete next[uid];
+        currentUser = { ...currentUser, blockedUsers: next };
+        refreshAfterBlockChange();
+      } catch (err) { console.error(err); alert('차단 해제 중 오류가 발생했어요.'); }
+    };
+    function blockedListHtml() {
+      const entries = Object.entries((currentUser && currentUser.blockedUsers) || {});
+      const body = entries.length === 0
+        ? '<div style="font-size:12px; color:#6b7280;">차단한 사용자가 없어요.</div>'
+        : entries.map(([uid, nm]) => `<div class="my-item-row"><div><strong>${esc(nm || '이웃')}</strong></div><button type="button" class="link-open-btn" onclick="unblockUser('${sid(uid)}')">차단 해제</button></div>`).join('');
+      return `<div class="mypage-section"><h3>🚫 차단한 사용자 (${entries.length}명)</h3>${body}</div>`;
+    }
+    window.blockDirectPeer = function () {
+      const item = items.find(i => i.id === activeDirectItemId);
+      if (!item || !currentUser) return;
+      const peerId = item.ownerUserId === currentUser.id ? activeDirectPeerId : item.ownerUserId;
+      if (!peerId) return;
+      let nm = item.ownerUserId === currentUser.id ? '' : (item.owner || '');
+      if (!nm) { const m = directChatMessages.find(x => x.senderId === peerId && x.senderNickname); nm = m ? m.senderNickname : '이웃'; }
+      window.blockUser(peerId, nm);
     };
 
     window.setDirectPeer = function (id) { activeDirectPeerId = id || null; renderDirectChatModalMessages(); };
@@ -2613,7 +2681,7 @@
 
       let peerSelectHtml = '';
       const isOwnerView = !!(item && currentUser && item.ownerUserId === currentUser.id);
-      const allForItem = directChatMessages.filter(m => m.itemId === activeDirectItemId);
+      const allForItem = directChatMessages.filter(m => m.itemId === activeDirectItemId && !isBlocked(m.senderId));
       if (isOwnerView) {
         const peers = new Map();
         allForItem.forEach(m => {
@@ -2645,7 +2713,7 @@
               <strong>${esc(m.senderNickname || '이웃')}</strong>
               <div>
                 <span style="font-size:10px; color:#64748b;">${m.timeLabel || ''}</span>
-                ${isMine ? `<button type="button" class="chat-del-btn" onclick="deleteDirectChatMessage('${m.id}')">삭제</button>` : ''}
+                ${isMine ? `<button type="button" class="chat-del-btn" onclick="deleteDirectChatMessage('${sid(m.id)}')">삭제</button>` : ''}
               </div>
             </div>
             <div class="meetup-card ${accepted ? 'accepted' : ''}">
@@ -2655,7 +2723,7 @@
               </div>
               <div class="meetup-card-dt">${esc(m.meetupDate)} · ${esc(m.meetupTime)}</div>
               <div class="meetup-card-pl">장소: ${esc(m.meetupPlace || '직거래 장소')}</div>
-              ${!accepted && !isMine ? `<button type="button" class="meetup-accept-btn" onclick="acceptMeetupProposal('${m.id}')">약속 수락하기</button>` : ''}
+              ${!accepted && !isMine ? `<button type="button" class="meetup-accept-btn" onclick="acceptMeetupProposal('${sid(m.id)}')">약속 수락하기</button>` : ''}
             </div>
           `;
         } else {
@@ -2664,7 +2732,7 @@
               <strong>${esc(m.senderNickname || '이웃')}</strong>
               <div>
                 <span style="font-size:10px; color:#64748b;">${m.timeLabel || ''}</span>
-                ${isMine ? `<button type="button" class="chat-del-btn" onclick="deleteDirectChatMessage('${m.id}')">삭제</button>` : ''}
+                ${isMine ? `<button type="button" class="chat-del-btn" onclick="deleteDirectChatMessage('${sid(m.id)}')">삭제</button>` : ''}
               </div>
             </div>
             <div>${esc(m.text)}</div>
@@ -2733,6 +2801,7 @@
       const grouped = new Map();
       directChatMessages.forEach(msg => {
         if (!msg.itemId) return;
+        if (isBlocked(msg.senderId)) return;
         const gkey = msg.itemId + '__' + (msg.renterId || '');
         const prev = grouped.get(gkey);
         if (!prev) grouped.set(gkey, { itemId: msg.itemId, renterId: msg.renterId || '', lastMsg: msg, count: 1 });
@@ -2755,7 +2824,7 @@
         const title = foundItem ? foundItem.title : (entry.lastMsg.itemTitle || '거래 물품');
         const owner = foundItem ? (foundItem.owner || '이웃') : (entry.lastMsg.itemOwner || '이웃');
         return `
-          <div class="dm-thread-card" onclick="openDirectChatModal('${entry.itemId}','${esc(entry.renterId || '')}')">
+          <div class="dm-thread-card" onclick="openDirectChatModal('${sid(entry.itemId)}','${sid(entry.renterId || '')}')">
             <div>
               <div style="font-size:13px; font-weight:700; color:#111827;">📦 ${esc(title)}</div>
               <div style="font-size:11px; color:#6b7280; margin-top:2px;">
@@ -2850,7 +2919,7 @@
             <div style="font-size:12px; color:#374151; margin-bottom:8px;">${esc(p.content)}</div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <span style="font-size:12px; color:#4b5563;">작성자: <strong>${esc(p.authorNickname)}</strong></span>
-              <button type="button" class="offer-proposal-btn" onclick="proposeRentalFromWantPost('${p.id}')">🎁 대여 제안하기</button>
+              <button type="button" class="offer-proposal-btn" onclick="proposeRentalFromWantPost('${sid(p.id)}')">🎁 대여 제안하기</button>
             </div>
           </div>
         `).join('');
@@ -2864,7 +2933,7 @@
           return;
         }
         box.innerHTML = reviewPosts.map(p => `
-          <div class="hub-list-card" style="cursor:pointer;" onclick="switchPageView('community'); openBoardPostDetail('${p.id}')">
+          <div class="hub-list-card" style="cursor:pointer;" onclick="switchPageView('community'); openBoardPostDetail('${sid(p.id)}')">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
               <span class="prefix-pill review">후기</span>
               <span style="font-size:11px; color:#6b7280;">📍 ${[p.sido, p.sigungu, p.dong].filter(Boolean).join(' ')} · ${p.timeLabel || ''}</span>
@@ -2889,7 +2958,7 @@
         const st = getTradeStateInfo(item);
         const statusTag = st.key !== 'available' ? `<span class="badge ${st.badgeClass}">${st.label}</span>` : '';
         return `
-          <div class="my-item-row" style="cursor:pointer;" onclick="openDetailModal('${item.id}')">
+          <div class="my-item-row" style="cursor:pointer;" onclick="openDetailModal('${sid(item.id)}')">
             <div>
               <div>
                 <span class="badge">${item.categoryLabel || getCategoryLabel(item.category)}</span>
@@ -2948,15 +3017,15 @@
 
         const wishedHtml = wishedItems.length === 0
           ? '<div style="font-size:12px; color:#6b7280;">찜한 물품이 없습니다. 홈 피드에서 ♥ 찜을 눌러 저장해 보세요.</div>'
-          : wishedItems.map(item => `<div class="my-item-row"><div><strong>${esc(item.title)}</strong> · 1일 ${formatWon(item.dailyPrice)}</div><button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">보기</button></div>`).join('');
+          : wishedItems.map(item => `<div class="my-item-row"><div><strong>${esc(item.title)}</strong> · 1일 ${formatWon(item.dailyPrice)}</div><button type="button" class="link-open-btn" onclick="openDetailModal('${sid(item.id)}')">보기</button></div>`).join('');
 
         const myListedHtml = myListedItems.length === 0
           ? '<div style="font-size:12px; color:#6b7280;">아직 등록한 물품이 없습니다.</div>'
-          : myListedItems.map(item => `<div class="my-item-row"><div><strong>${esc(item.title)}</strong> · 1일 ${formatWon(item.dailyPrice)}</div><button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">보기</button></div>`).join('');
+          : myListedItems.map(item => `<div class="my-item-row"><div><strong>${esc(item.title)}</strong> · 1일 ${formatWon(item.dailyPrice)}</div><button type="button" class="link-open-btn" onclick="openDetailModal('${sid(item.id)}')">보기</button></div>`).join('');
 
         const myRentalsHtml = myRentals.length === 0
           ? '<div style="font-size:12px; color:#6b7280;">진행 중인 대여 내역이 없습니다.</div>'
-          : myRentals.map(item => { const h = getHandoverForItem(item); return `<div class="my-item-row"><div><strong>${esc(item.title)}</strong> (${h.startStr} ~ ${h.endStr})</div><button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">상세</button></div>`; }).join('');
+          : myRentals.map(item => { const h = getHandoverForItem(item); return `<div class="my-item-row"><div><strong>${esc(item.title)}</strong> (${h.startStr} ~ ${h.endStr})</div><button type="button" class="link-open-btn" onclick="openDetailModal('${sid(item.id)}')">상세</button></div>`; }).join('');
 
         const myTradesHtml = myTrades.length === 0
           ? '<div style="font-size:12px; color:#6b7280;">진행 중이거나 완료된 거래 내역이 없습니다.</div>'
@@ -2964,7 +3033,7 @@
               const h = getHandoverForItem(item);
               const st = getTradeStateInfo(item);
               const roleLabel = (item.isCustom && item.ownerUserId === currentUser.id) ? '인계자(등록자)' : '인수자(대여자)';
-              return `<div class="my-item-row"><div><div><strong>${esc(item.title)}</strong> <span class="badge ${st.badgeClass}">${st.label}</span></div><div style="font-size:11px; color:#6b7280; margin-top:2px;">내 역할: ${roleLabel} · ${h.startStr} ~ ${h.endStr} (${h.days}일, 총 ${formatWon(h.total)})</div></div><button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">거래관리</button></div>`;
+              return `<div class="my-item-row"><div><div><strong>${esc(item.title)}</strong> <span class="badge ${st.badgeClass}">${st.label}</span></div><div style="font-size:11px; color:#6b7280; margin-top:2px;">내 역할: ${roleLabel} · ${h.startStr} ~ ${h.endStr} (${h.days}일, 총 ${formatWon(h.total)})</div></div><button type="button" class="link-open-btn" onclick="openDetailModal('${sid(item.id)}')">거래관리</button></div>`;
             }).join('');
 
         container.innerHTML = `
@@ -2994,6 +3063,7 @@
           <div class="mypage-section"><h3>3. 내가 신청한 대여 내역 (${myRentals.length}건)</h3>${myRentalsHtml}</div>
           <div class="mypage-section"><h3>4. 내 거래 (${myTrades.length}건)</h3>${myTradesHtml}</div>
           <div class="mypage-section"><h3>🚨 내 신고 내역 (${myReports.length}건)</h3>${myReportsHtml}</div>
+          ${blockedListHtml()}
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <button type="button" class="modal-close-btn" onclick="handleLogout()">로그아웃</button>
             <button type="button" class="delete-btn" onclick="withdrawMember()">회원 탈퇴</button>
@@ -3004,7 +3074,7 @@
 
       const wishedItems = items.filter(i => wishlistIds.includes(i.id));
       const guestWishHtml = wishedItems.length > 0
-        ? `<div class="mypage-section"><h3>♥ 찜한 물품 (${wishedItems.length}개)</h3>${wishedItems.map(item => `<div class="my-item-row"><div><strong>${esc(item.title)}</strong> · 1일 ${formatWon(item.dailyPrice)}</div><button type="button" class="link-open-btn" onclick="openDetailModal('${item.id}')">보기</button></div>`).join('')}</div>`
+        ? `<div class="mypage-section"><h3>♥ 찜한 물품 (${wishedItems.length}개)</h3>${wishedItems.map(item => `<div class="my-item-row"><div><strong>${esc(item.title)}</strong> · 1일 ${formatWon(item.dailyPrice)}</div><button type="button" class="link-open-btn" onclick="openDetailModal('${sid(item.id)}')">보기</button></div>`).join('')}</div>`
         : '';
       const guestReportSectionHtml = `<div class="mypage-section"><h3>🚨 내 신고 내역 (${myReports.length}건)</h3>${myReportsHtml}</div>`;
       const signupSidoOptions = Object.keys(KOREA_REGIONS).map(s => `<option value="${s}" ${s === '광주광역시' ? 'selected' : ''}>${s}</option>`).join('');
@@ -3051,6 +3121,7 @@
             • 수집 항목: 이메일, 비밀번호(암호화되어 로그인 서비스에서 관리), 닉네임, 기본 활동 지역<br />
             • 이용 목적: 회원 식별, 계정 찾기, 이웃 간 대여 중개 및 거래 연락·인수·반납 확인 지원
           </div>
+          <label class="privacy-agree-row"><input type="checkbox" id="signup-age-agree" /><span>만 14세 이상입니다. (필수)</span></label>
           <label class="privacy-agree-row"><input type="checkbox" id="signup-privacy-agree" /><span>개인정보 수집 및 이용 목적을 확인하였으며 이에 동의합니다. (필수)</span></label>
           <div class="error-msg" id="signup-error" style="margin-top:6px;"></div>
           <button type="button" class="apply-btn" style="margin-top:8px; background-color:#10b981;" onclick="handleSignup()">간편 회원가입 완료</button>
@@ -3080,16 +3151,18 @@
       const sigungu = document.getElementById('signup-sigungu').value;
       const dong = document.getElementById('signup-dong').value.trim();
       const agreed = document.getElementById('signup-privacy-agree').checked;
+      const ageOk = document.getElementById('signup-age-agree').checked;
       const errorEl = document.getElementById('signup-error');
       if (!email || !nickname || !dong) { errorEl.textContent = '이메일, 닉네임, 동 단위 지역을 모두 입력해 주세요.'; return; }
       if (!password || password.length < 6) { errorEl.textContent = '비밀번호는 6자 이상 입력해 주세요.'; return; }
+      if (!ageOk) { errorEl.textContent = '만 14세 이상만 가입할 수 있어요.'; return; }
       if (!agreed) { errorEl.textContent = '개인정보 수집 및 이용 동의에 체크해 주세요.'; return; }
       try {
         errorEl.textContent = '';
         signupInProgress = true;
         const cred = await createUserWithEmailAndPassword(auth, email, password);
         await setDoc(doc(db, 'rental_users', cred.user.uid), { nickname, sido, sigungu, dong, privacyAgreed: true, createdAt: serverTimestamp() });
-        currentUser = { id: cred.user.uid, email, nickname, sido, sigungu, dong };
+        currentUser = { id: cred.user.uid, email, nickname, sido, sigungu, dong, blockedUsers: {} };
         signupInProgress = false;
         renderAuthBar();
         window.renderMypageView();
@@ -3451,6 +3524,7 @@
       const regionLabel = getRegionLabel(sido, sigungu);
 
       const regionPosts = communityPosts.filter(p => {
+        if (p.authorUserId && isBlocked(p.authorUserId)) return false;
         const matchSido = sido === 'all' || p.sido === sido;
         const matchSigungu = sigungu === 'all' || p.sigungu === sigungu;
         return matchSido && matchSigungu;
@@ -3462,19 +3536,19 @@
           if (subBar) subBar.style.display = 'none';
           const isPostOwner = currentUser && post.authorUserId === currentUser.id;
           const postActionsHtml = isPostOwner
-            ? `<div style="display:flex; gap:6px;"><button type="button" class="edit-btn" onclick="openEditBoardPost('${post.id}')">수정</button><button type="button" class="delete-btn" onclick="deleteBoardPost('${post.id}')">삭제</button></div>`
-            : '';
+            ? `<div style="display:flex; gap:6px;"><button type="button" class="edit-btn" onclick="openEditBoardPost('${sid(post.id)}')">수정</button><button type="button" class="delete-btn" onclick="deleteBoardPost('${sid(post.id)}')">삭제</button></div>`
+            : ((post.authorUserId && !isPostOwner) ? `<button type="button" class="report-btn" onclick="blockUser('${sid(post.authorUserId)}')">🚫 작성자 차단</button>` : '');
           const postPhotoHtml = post.photoData ? `<div class="board-detail-photo"><img src="${post.photoData}" alt="첨부 이미지" /></div>` : '';
           const prefixLabel = post.prefix || '자유수다';
           const wantOfferBoxHtml = prefixLabel === '구해요'
-            ? `<div class="offer-proposal-box"><div style="font-size:12px; color:#1e3a8a;"><strong>${esc(post.authorNickname)}</strong>님이 찾는 물품을 가지고 계신가요?</div><button type="button" class="offer-proposal-btn" onclick="proposeRentalFromWantPost('${post.id}')">🎁 대여 제안하기</button></div>`
+            ? `<div class="offer-proposal-box"><div style="font-size:12px; color:#1e3a8a;"><strong>${esc(post.authorNickname)}</strong>님이 찾는 물품을 가지고 계신가요?</div><button type="button" class="offer-proposal-btn" onclick="proposeRentalFromWantPost('${sid(post.id)}')">🎁 대여 제안하기</button></div>`
             : '';
-          const comments = post.comments || [];
+          const comments = (post.comments || []).filter(c => !(c.authorUserId && isBlocked(c.authorUserId)));
           const commentsHtml = comments.length === 0
             ? '<div style="font-size:12px; color:#6b7280;">첫 댓글을 남겨보세요.</div>'
             : comments.map(c => {
                 const isCmtOwner = currentUser && c.authorUserId === currentUser.id;
-                return `<div class="comment-item"><div class="comment-item-top"><span><strong>${esc(c.authorNickname)}</strong>${c.dong ? ' · ' + c.dong : ''}</span><span>${c.timeLabel || ''} ${isCmtOwner ? `<button type="button" class="chat-del-btn" onclick="deleteBoardComment('${post.id}', '${c.id}')">삭제</button>` : ''}</span></div><div>${esc(c.text)}</div></div>`;
+                return `<div class="comment-item"><div class="comment-item-top"><span><strong>${esc(c.authorNickname)}</strong>${c.dong ? ' · ' + c.dong : ''}</span><span>${c.timeLabel || ''} ${isCmtOwner ? `<button type="button" class="chat-del-btn" onclick="deleteBoardComment('${sid(post.id)}', '${sid(c.id)}')">삭제</button>` : ''}</span></div><div>${esc(c.text)}</div></div>`;
               }).join('');
 
           area.innerHTML = `
@@ -3503,7 +3577,7 @@
                 <div class="error-msg" id="comment-error" style="margin-bottom:6px;"></div>
                 <div class="chat-input-row">
                   <input type="text" id="comment-input" placeholder="댓글을 남겨보세요" onkeydown="if(event.key==='Enter') addBoardComment('${post.id}')" />
-                  <button type="button" class="board-write-btn" onclick="addBoardComment('${post.id}')">등록</button>
+                  <button type="button" class="board-write-btn" onclick="addBoardComment('${sid(post.id)}')">등록</button>
                 </div>
               </div>
             </div>
@@ -3533,7 +3607,7 @@
             const cmtCount = (post.comments || []).length;
             const locTag = sido === 'all' ? `<span style="font-size:10px; color:#64748b; margin-right:3px;">[${post.sido || ''} ${post.sigungu || ''}]</span>` : '';
             return `
-              <tr onclick="openBoardPostDetail('${post.id}')">
+              <tr onclick="openBoardPostDetail('${sid(post.id)}')">
                 <td class="col-prefix"><span class="${getPrefixPillClass(pPrefix)}">${pPrefix}</span></td>
                 <td>${locTag}${esc(post.title)}${cmtCount > 0 ? `<span class="cafe-cmt-count">[${cmtCount}]</span>` : ''}${post.photoData ? `<span class="cafe-photo-icon">📷</span>` : ''}</td>
                 <td class="col-author">${esc(post.authorNickname)}</td>
@@ -3589,6 +3663,7 @@
       if (subEl) subEl.innerHTML = `📍 <strong>${regionLabel}</strong> 대화방 · 현재 <strong>${senderLabel}</strong>으로 참여 중`;
 
       const regionMsgs = chatMessages.filter(m => {
+        if (m.authorUserId && isBlocked(m.authorUserId)) return false;
         const matchSido = sido === 'all' || m.sido === sido;
         const matchSigungu = sigungu === 'all' || m.sigungu === sigungu;
         return matchSido && matchSigungu;
@@ -3609,7 +3684,7 @@
             <strong>${esc(msg.authorNickname)}${msg.dong ? ' · ' + msg.dong : ''}${locTxt}</strong>
             <div>
               <span style="font-size:10px; color:#64748b;">${msg.timeLabel || ''}</span>
-              ${isMine ? `<button type="button" class="chat-del-btn" onclick="deleteChatMessage('${msg.id}')">삭제</button>` : ''}
+              ${isMine ? `<button type="button" class="chat-del-btn" onclick="deleteChatMessage('${sid(msg.id)}')">삭제</button>` : (msg.authorUserId ? `<button type="button" class="chat-del-btn" onclick="blockUser('${sid(msg.authorUserId)}')">차단</button>` : '')}
             </div>
           </div>
           <div>${esc(msg.text)}</div>
@@ -3851,6 +3926,7 @@
       const tradeStateFilter = document.getElementById('filter-trade-state')?.value || 'all';
 
       const filtered = items.filter(item => {
+        if (item.ownerUserId && isBlocked(item.ownerUserId)) return false;
         const matchCat = currentCategory === 'all' || item.category === currentCategory;
         const matchSido = sido === 'all' || item.sido === sido;
         const matchSigungu = sigungu === 'all' || item.sigungu === sigungu;
@@ -3898,7 +3974,7 @@
                 <span class="badge ${item.isCustom ? 'custom' : ''}">${item.categoryLabel || getCategoryLabel(item.category)}</span>${isSampleItem(item) ? '<span class="badge sample">샘플</span>' : ''}
                 <span class="feed-region">📍 ${loc}</span>
               </div>
-              <button type="button" class="wish-btn ${isWished ? 'active' : ''}" onclick="toggleWishlistItem(event, '${item.id}')">${isWished ? '♥ 찜함' : '♡ 찜'}</button>
+              <button type="button" class="wish-btn ${isWished ? 'active' : ''}" onclick="toggleWishlistItem(event, '${sid(item.id)}')">${isWished ? '♥ 찜함' : '♡ 찜'}</button>
             </div>
             <h3 class="feed-title">${esc(item.title)}</h3>
             <div class="feed-price-row">1일 ${formatWon(item.dailyPrice)} <span class="deposit">· 보증금 ${formatWon(item.deposit)}</span></div>
@@ -3931,7 +4007,7 @@
         : '';
 
       const ownerBtnsHtml = (item.isCustom && isOwner)
-        ? `<div class="owner-actions"><button type="button" class="edit-btn" onclick="openEditForm('${item.id}')">수정</button><button type="button" class="delete-btn" onclick="deleteItem('${item.id}')">삭제</button></div>`
+        ? `<div class="owner-actions"><button type="button" class="edit-btn" onclick="openEditForm('${sid(item.id)}')">수정</button><button type="button" class="delete-btn" onclick="deleteItem('${sid(item.id)}')">삭제</button></div>`
         : '';
 
       const meetupInfoHtml = h?.confirmedMeetup
@@ -3968,11 +4044,11 @@
           const round = Number(h.completedCount || 1);
           const photos = tradePhotos.filter(p => p.itemId === item.id);
           const thumbs = photos.length
-            ? photos.map(p => `<div style="text-align:center; font-size:10px; color:#475569;"><img class="tp-thumb" src="${p.photoData}" alt="" onclick="this.classList.toggle('enlarged')" /><div>${p.phase === 'return' ? '반납' : '인계'} · ${esc(p.uploaderNickname || '')}</div>${p.uploaderId === currentUser.id ? `<button type="button" class="chat-del-btn" onclick="deleteTradePhoto('${esc(p.id)}')">삭제</button>` : ''}</div>`).join('')
+            ? photos.map(p => `<div style="text-align:center; font-size:10px; color:#475569;"><img class="tp-thumb" src="${p.photoData}" alt="" onclick="this.classList.toggle('enlarged')" /><div>${p.phase === 'return' ? '반납' : '인계'} · ${esc(p.uploaderNickname || '')}</div>${p.uploaderId === currentUser.id ? `<button type="button" class="chat-del-btn" onclick="deleteTradePhoto('${sid(p.id)}')">삭제</button>` : ''}</div>`).join('')
             : '<div style="font-size:11px; color:#6b7280;">아직 올린 사진이 없어요.</div>';
           const canPhoto = Boolean(h.receiverUserId);
           const photoBtns = canPhoto
-            ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"><label class="tp-upload-btn">📷 인계 상태 사진<input type="file" accept="image/*" hidden onchange="uploadTradePhoto('${item.id}','handover',this)" /></label><label class="tp-upload-btn">📷 반납 상태 사진<input type="file" accept="image/*" hidden onchange="uploadTradePhoto('${item.id}','return',this)" /></label></div>`
+            ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"><label class="tp-upload-btn">📷 인계 상태 사진<input type="file" accept="image/*" hidden onchange="uploadTradePhoto('${sid(item.id)}','handover',this)" /></label><label class="tp-upload-btn">📷 반납 상태 사진<input type="file" accept="image/*" hidden onchange="uploadTradePhoto('${sid(item.id)}','return',this)" /></label></div>`
             : '<div style="font-size:11px; color:#6b7280; margin-top:6px;">거래 상대가 정해지면 사진을 남길 수 있어요.</div>';
           let reviewFormHtml = '';
           if (returnedDone) {
@@ -3981,7 +4057,7 @@
             if (myReview) {
               reviewFormHtml = `<div class="rating-box">내가 남긴 평점: ${'⭐'.repeat(Math.max(1, Math.min(5, Number(myReview.rating) || 1)))}${myReview.comment ? ' · ' + esc(myReview.comment) : ''}</div>`;
             } else if (targetId) {
-              reviewFormHtml = `<div class="rating-box"><strong style="font-size:12px;">거래 상대 평점 남기기</strong><div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;"><select id="tr-rating"><option value="5">⭐⭐⭐⭐⭐ 5점</option><option value="4">⭐⭐⭐⭐ 4점</option><option value="3">⭐⭐⭐ 3점</option><option value="2">⭐⭐ 2점</option><option value="1">⭐ 1점</option></select><input type="text" id="tr-comment" maxlength="100" placeholder="한 줄 평 (선택, 100자)" style="flex:1; min-width:140px;" /><button type="button" class="apply-btn" style="width:auto; padding:6px 12px;" onclick="submitTradeReview('${item.id}')">평점 등록</button></div><div class="error-msg" id="tr-error" style="margin-top:4px;"></div></div>`;
+              reviewFormHtml = `<div class="rating-box"><strong style="font-size:12px;">거래 상대 평점 남기기</strong><div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;"><select id="tr-rating"><option value="5">⭐⭐⭐⭐⭐ 5점</option><option value="4">⭐⭐⭐⭐ 4점</option><option value="3">⭐⭐⭐ 3점</option><option value="2">⭐⭐ 2점</option><option value="1">⭐ 1점</option></select><input type="text" id="tr-comment" maxlength="100" placeholder="한 줄 평 (선택, 100자)" style="flex:1; min-width:140px;" /><button type="button" class="apply-btn" style="width:auto; padding:6px 12px;" onclick="submitTradeReview('${sid(item.id)}')">평점 등록</button></div><div class="error-msg" id="tr-error" style="margin-top:4px;"></div></div>`;
             }
           }
           tradeExtraHtml = `<div class="rating-box"><strong style="font-size:12px;">📷 대여 상태 사진 기록 (두 당사자만 볼 수 있어요)</strong><div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">${thumbs}</div>${photoBtns}</div>${reviewFormHtml}`;
@@ -3989,8 +4065,8 @@
 
         const reviewBtnHtml = returnedDone
           ? (existingReview
-              ? `<button type="button" class="view-existing-review-btn" onclick="openWriteReviewForItem('${item.id}')">📄 작성한 후기 보기</button>`
-              : `<button type="button" class="write-review-after-return-btn" onclick="openWriteReviewForItem('${item.id}')">✍️ 대여 후기 쓰기 (자동 입력)</button>`)
+              ? `<button type="button" class="view-existing-review-btn" onclick="openWriteReviewForItem('${sid(item.id)}')">📄 작성한 후기 보기</button>`
+              : `<button type="button" class="write-review-after-return-btn" onclick="openWriteReviewForItem('${sid(item.id)}')">✍️ 대여 후기 쓰기 (자동 입력)</button>`)
           : '';
 
         handoverSectionHtml = `
@@ -4009,7 +4085,7 @@
                 type="button"
                 class="handover-role-btn ${giverDone ? 'confirmed' : ''}"
                 ${giverDone || returnedDone ? 'disabled' : ''}
-                onclick="confirmHandoverRole('${item.id}', 'giver')"
+                onclick="confirmHandoverRole('${sid(item.id)}', 'giver')"
               >
                 ${giverDone ? '✓ 인계 확인 완료' : '인계 확인 (제공자)'}
               </button>
@@ -4017,7 +4093,7 @@
                 type="button"
                 class="handover-role-btn ${receiverDone ? 'confirmed' : ''}"
                 ${receiverDone || returnedDone ? 'disabled' : ''}
-                onclick="confirmHandoverRole('${item.id}', 'receiver')"
+                onclick="confirmHandoverRole('${sid(item.id)}', 'receiver')"
               >
                 ${receiverDone ? '✓ 인수 확인 완료' : '인수 확인 (수령자)'}
               </button>
@@ -4027,7 +4103,7 @@
               type="button"
               class="return-confirm-btn ${returnedDone ? 'confirmed' : ''}"
               ${!(giverDone && receiverDone) || returnedDone ? 'disabled' : ''}
-              onclick="confirmItemReturn('${item.id}')"
+              onclick="confirmItemReturn('${sid(item.id)}')"
             >
               ${returnedDone ? '✓ 반납 완료 (거래완료)' : '반납 완료 처리하기'}
             </button>
@@ -4036,7 +4112,7 @@
             ${tradeExtraHtml}
 
             <div>
-              <button type="button" class="reset-handover-btn" onclick="resetHandoverState('${item.id}')">거래 상태 초기화</button>
+              <button type="button" class="reset-handover-btn" onclick="resetHandoverState('${sid(item.id)}')">거래 상태 초기화</button>
             </div>
           </div>
         `;
@@ -4050,9 +4126,10 @@
             <span style="font-size:12px; color:#6b7280;">📍 ${loc}</span>
           </div>
           <div class="modal-header-actions">
-            <button type="button" class="wish-btn ${isWished ? 'active' : ''}" onclick="toggleWishlistItem(event, '${item.id}'); openDetailModal('${item.id}');">${isWished ? '♥ 찜함' : '♡ 찜'}</button>
-            <button type="button" class="direct-chat-btn" onclick="openDirectChatModal('${item.id}')">💬 1:1 거래 문의</button>
-            <button type="button" class="report-btn" onclick="openReportModal('${item.id}')">🚨 신고</button>
+            <button type="button" class="wish-btn ${isWished ? 'active' : ''}" onclick="toggleWishlistItem(event, '${sid(item.id)}'); openDetailModal('${sid(item.id)}');">${isWished ? '♥ 찜함' : '♡ 찜'}</button>
+            <button type="button" class="direct-chat-btn" onclick="openDirectChatModal('${sid(item.id)}')">💬 1:1 거래 문의</button>
+            <button type="button" class="report-btn" onclick="openReportModal('${sid(item.id)}')">🚨 신고</button>
+            ${(item.isCustom && item.ownerUserId && !isOwner) ? `<button type="button" class="report-btn" onclick="blockUser('${sid(item.ownerUserId)}')">🚫 차단</button>` : ''}
             <button type="button" class="modal-close-btn" onclick="closeDetailModal()">✕ 닫기</button>
           </div>
         </div>
@@ -4073,9 +4150,9 @@
         <div class="safety-box">
           <div style="font-size:13px; font-weight:700; color:#92400e;">🛡️ 직거래 전 안전 체크리스트</div>
           <ul class="checklist">
-            <li><label><input type="checkbox" class="chk-item" onchange="updateRentalSummary('${item.id}')" /><span>대여 전 물품 작동·외관·구성품 수량을 현장에서 함께 확인합니다.</span></label></li>
-            <li><label><input type="checkbox" class="chk-item" onchange="updateRentalSummary('${item.id}')" /><span>반납 기한과 파손·분실 시 보증금 정산 기준에 동의합니다.</span></label></li>
-            <li><label><input type="checkbox" class="chk-item" onchange="updateRentalSummary('${item.id}')" /><span>대여 금지 품목(면허·인허가·위생/안전 제한 물품)이 아님을 확인했습니다.</span></label></li>
+            <li><label><input type="checkbox" class="chk-item" onchange="updateRentalSummary('${sid(item.id)}')" /><span>대여 전 물품 작동·외관·구성품 수량을 현장에서 함께 확인합니다.</span></label></li>
+            <li><label><input type="checkbox" class="chk-item" onchange="updateRentalSummary('${sid(item.id)}')" /><span>반납 기한과 파손·분실 시 보증금 정산 기준에 동의합니다.</span></label></li>
+            <li><label><input type="checkbox" class="chk-item" onchange="updateRentalSummary('${sid(item.id)}')" /><span>대여 금지 품목(면허·인허가·위생/안전 제한 물품)이 아님을 확인했습니다.</span></label></li>
           </ul>
           <div class="deposit-note">💡 보증금 ${formatWon(item.deposit)}은 이상 없이 반납 완료 시 반환됩니다.</div>
         </div>
@@ -4083,14 +4160,14 @@
         <div class="rental-box">
           <div style="font-size:13px; font-weight:700; margin-bottom:6px;">📅 대여 신청 (접수 시 '거래대기' 전환)</div>
           <div class="date-row">
-            <input type="date" id="rental-start-date" value="${defaultStart}" min="${todayStr}" onchange="updateRentalSummary('${item.id}')" />
+            <input type="date" id="rental-start-date" value="${defaultStart}" min="${todayStr}" onchange="updateRentalSummary('${sid(item.id)}')" />
             <span>~</span>
-            <input type="date" id="rental-end-date" value="${defaultEnd}" min="${todayStr}" onchange="updateRentalSummary('${item.id}')" />
+            <input type="date" id="rental-end-date" value="${defaultEnd}" min="${todayStr}" onchange="updateRentalSummary('${sid(item.id)}')" />
             <span class="days-badge" id="rental-days-badge">1일</span>
           </div>
           <div id="rental-price-summary" style="font-size:12px; color:#1e3a8a; font-weight:700; margin-bottom:8px;"></div>
           <div class="error-msg" id="rental-error" style="margin-bottom:6px;"></div>
-          <button type="button" class="apply-btn" onclick="submitRentalApplication('${item.id}')">대여 신청하기</button>
+          <button type="button" class="apply-btn" onclick="submitRentalApplication('${sid(item.id)}')">대여 신청하기</button>
           <div class="status-msg" id="rental-status"></div>
         </div>
 
@@ -4314,7 +4391,7 @@
         if (signupInProgress) return;
         let d = {};
         try { const snap = await getDoc(doc(db, 'rental_users', user.uid)); if (snap.exists()) d = snap.data(); } catch (err) { console.error(err); }
-        currentUser = { id: user.uid, email: user.email, nickname: d.nickname || '', sido: d.sido || '', sigungu: d.sigungu || '', dong: d.dong || '' };
+        currentUser = { id: user.uid, email: user.email, nickname: d.nickname || '', sido: d.sido || '', sigungu: d.sigungu || '', dong: d.dong || '', blockedUsers: d.blockedUsers || {} };
         renderAuthBar();
         if (window.__pendingViewName === 'mypage') window.renderMypageView();
       });

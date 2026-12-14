@@ -344,6 +344,8 @@
     .tp-upload-btn { display:inline-block; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:8px; padding:6px 10px; font-size:12px; cursor:pointer; }
     .rating-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; margin-top:8px; font-size:12px; color:#334155; }
     #notif-count { background:#ef4444; color:#fff; border-radius:999px; font-size:10px; padding:1px 6px; margin-left:2px; display:none; }
+    .app-version { text-align:center; color:#9ca3af; font-size:11px; margin:18px 0 6px; }
+    .app-version a { color:#9ca3af; }
     .ios-install-tip { display:none; background:#eff6ff; color:#1e3a8a; font-size:12px; padding:8px 14px; border-bottom:1px solid #bfdbfe; text-align:center; line-height:1.5; }
     .ios-install-tip button { margin-left:8px; border:1px solid #93c5fd; background:#fff; color:#1d4ed8; border-radius:6px; font-size:11px; padding:2px 8px; cursor:pointer; }
     body { padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -1969,6 +1971,11 @@
     let activeDirectItemId = null;
     let activeDirectPeerId = null;
     let unsubDirectChats = null;
+    const APP_VERSION = '1.1.0';
+    const APP_BUILD_DATE = '2026-12-14';
+    function versionHtml() {
+      return `<div class="app-version">위렌트 v${APP_VERSION} · ${APP_BUILD_DATE} · <a href="./privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>`;
+    }
     const SAMPLE_BEFORE_MS = 1797218405109;
 
     function isSampleItem(item) {
@@ -3068,6 +3075,7 @@
             <button type="button" class="modal-close-btn" onclick="handleLogout()">로그아웃</button>
             <button type="button" class="delete-btn" onclick="withdrawMember()">회원 탈퇴</button>
           </div>
+          ${versionHtml()}
         `;
         return;
       }
@@ -3137,6 +3145,7 @@
             <button type="button" class="find-link-btn" onclick="switchAuthViewTab('login')">로그인으로</button>
           </div>
         </div>
+        ${versionHtml()}
       `;
     };
 

@@ -338,6 +338,8 @@
       white-space: nowrap;
     }
     .badge.custom { background-color: #dcfce7; color: #166534; }
+    .badge.sample { background-color: #fef3c7; color: #92400e; }
+    .sample-notice { background:#fffbeb; color:#92400e; font-size:12px; padding:8px 14px; text-align:center; border-bottom:1px solid #fde68a; }
     .badge.pending { background-color: #fef3c7; color: #92400e; }
     .badge.trading { background-color: #e0e7ff; color: #3730a3; }
     .badge.done { background-color: #d1fae5; color: #065f46; }
@@ -1321,6 +1323,7 @@
       </div>
     </div>
   </header>
+  <div class="sample-notice">📢 시범 운영 중입니다. <strong>'샘플'</strong> 표시 물품은 화면 확인용 예시이며 실제로 대여할 수 없어요.</div>
 
   <div class="container">
     <!-- 1) 홈 화면 뷰 -->
@@ -1739,6 +1742,7 @@
       getDoc,
       increment,
       onSnapshot,
+      where,
       query,
       orderBy,
       serverTimestamp
@@ -1915,6 +1919,42 @@
     let chatMessages = [];
     let directChatMessages = [];
     let activeDirectItemId = null;
+    let activeDirectPeerId = null;
+    let unsubDirectChats = null;
+    const SAMPLE_BEFORE_MS = 1797218405109;
+
+    function isSampleItem(item) {
+      if (!item) return false;
+      if (!item.isCustom) return true;
+      const ms = item.createdAt && typeof item.createdAt.toMillis === 'function' ? item.createdAt.toMillis() : null;
+      return ms !== null && ms < SAMPLE_BEFORE_MS;
+    }
+    function directThreadRenterId(item) {
+      if (!item || !currentUser) return null;
+      return item.ownerUserId === currentUser.id ? activeDirectPeerId : currentUser.id;
+    }
+    function directThreadFields(item) {
+      if (!item || !currentUser || !item.ownerUserId) return null;
+      const renterId = directThreadRenterId(item);
+      if (!renterId) return null;
+      return { ownerId: item.ownerUserId, renterId, participants: [item.ownerUserId, renterId] };
+    }
+    function subscribeDirectChats(uid) {
+      if (unsubDirectChats) { unsubDirectChats(); unsubDirectChats = null; }
+      directChatMessages = [];
+      const refresh = () => {
+        if (activeDirectItemId) renderDirectChatModalMessages();
+        if (window.__pendingViewName === 'chat' && currentChatMode === 'direct') window.renderChatView();
+      };
+      if (!uid) { refresh(); return; }
+      unsubDirectChats = onSnapshot(query(directChatsCollection, where('participants', 'array-contains', uid)), snap => {
+        const big = Number.MAX_SAFE_INTEGER;
+        const ms = d => (d.createdAt && typeof d.createdAt.toMillis === 'function') ? d.createdAt.toMillis() : big;
+        directChatMessages = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ms(a) - ms(b));
+        refresh();
+      }, err => console.error(err));
+    }
+    window.setDirectPeer = function (id) { activeDirectPeerId = id || null; renderDirectChatModalMessages(); };
     let activeDealContext = null;
     let itemReports = loadLocalReports();
     let currentUser = null;
@@ -2264,6 +2304,8 @@
         if (errEl) errEl.textContent = '직거래 약속 날짜와 시간을 선택해 주세요.';
         return;
       }
+      const tf = directThreadFields(item);
+      if (!tf) { if (errEl) errEl.textContent = '대화 상대가 없습니다. 상대방이 먼저 메시지를 보내야 답장할 수 있어요.'; return; }
       if (errEl) errEl.textContent = '';
 
       const placeLabel = placeVal || [item?.sido, item?.sigungu, item?.dong].filter(Boolean).join(' ') || '직거래 장소 협의';
@@ -2272,6 +2314,7 @@
           itemId: activeDirectItemId,
           itemTitle: item ? item.title : '',
           itemOwner: item ? (item.owner || '') : '',
+          ...tf,
           senderNickname: getSenderLabel(),
           senderId: getSenderId(),
           type: 'meetup_proposal',
@@ -2322,7 +2365,7 @@
               total: Number(item.dailyPrice || 0) + Number(item.deposit || 0),
               giverName: item.owner || '등록자',
               receiverName: msg.senderNickname || getSenderLabel(),
-              receiverUserId: msg.senderId || getSenderId(),
+              receiverUserId: (item.ownerUserId && msg.senderId === item.ownerUserId) ? getSenderId() : (msg.senderId || getSenderId()),
               giverConfirmed: false,
               receiverConfirmed: false,
               returnConfirmed: false
@@ -2360,10 +2403,13 @@
       banner.innerHTML = `✅ [${st.label}] 확정 직거래 약속: <strong>${cm.date} ${cm.time}</strong> · ${esc(cm.place)}`;
     }
 
-    window.openDirectChatModal = function (itemId) {
+    window.openDirectChatModal = function (itemId, peerId) {
       const item = items.find(i => i.id === itemId);
       if (!item) return;
+      if (!currentUser) { alert('1:1 거래 대화는 로그인 후 이용할 수 있어요. [내 정보]에서 로그인해 주세요.'); return; }
+      if (isSampleItem(item) || !item.ownerUserId) { alert('샘플 물품은 화면 확인용이라 대화를 보낼 수 없어요.'); return; }
       activeDirectItemId = itemId;
+      activeDirectPeerId = item.ownerUserId === currentUser.id ? (peerId || null) : currentUser.id;
       activeDealContext = { itemId, dealId: itemId };
       window.closeDetailModal();
 
@@ -2382,6 +2428,7 @@
 
     window.closeDirectChatModal = function () {
       activeDirectItemId = null;
+      activeDirectPeerId = null;
       document.getElementById('direct-chat-modal').classList.remove('open');
     };
 
@@ -2391,12 +2438,28 @@
       const item = items.find(i => i.id === activeDirectItemId);
       renderConfirmedMeetupBanner(item);
 
-      const msgs = directChatMessages.filter(m => m.itemId === activeDirectItemId);
+      let peerSelectHtml = '';
+      const isOwnerView = !!(item && currentUser && item.ownerUserId === currentUser.id);
+      const allForItem = directChatMessages.filter(m => m.itemId === activeDirectItemId);
+      if (isOwnerView) {
+        const peers = new Map();
+        allForItem.forEach(m => {
+          if (!m.renterId) return;
+          if (!peers.has(m.renterId)) peers.set(m.renterId, '이웃');
+          if (m.senderId === m.renterId && m.senderNickname) peers.set(m.renterId, m.senderNickname);
+        });
+        if (!activeDirectPeerId || !peers.has(activeDirectPeerId)) activeDirectPeerId = peers.size ? Array.from(peers.keys())[0] : null;
+        if (peers.size) {
+          peerSelectHtml = `<div style="margin-bottom:8px;"><label style="font-size:12px;color:#475569;">대화 상대&nbsp;</label><select onchange="setDirectPeer(this.value)">${Array.from(peers.entries()).map(([id, nm]) => `<option value="${esc(id)}" ${id === activeDirectPeerId ? 'selected' : ''}>${esc(nm)}</option>`).join('')}</select></div>`;
+        }
+      }
+      const threadPeerId = directThreadRenterId(item);
+      const msgs = allForItem.filter(m => m.renterId === threadPeerId);
       if (msgs.length === 0) {
-        box.innerHTML = `<div style="text-align:center; color:#6b7280; font-size:12px; margin:auto 0;">아직 1:1 메시지가 없습니다. 직거래 희망 시간이나 위치를 먼저 물어보거나 <strong>[📅 직거래 약속 잡기]</strong>로 약속 카드를 보내 보세요!</div>`;
+        box.innerHTML = peerSelectHtml + `<div style="text-align:center; color:#6b7280; font-size:12px; margin:auto 0;">아직 1:1 메시지가 없습니다. 직거래 희망 시간이나 위치를 먼저 물어보거나 <strong>[📅 직거래 약속 잡기]</strong>로 약속 카드를 보내 보세요!</div>`;
         return;
       }
-      box.innerHTML = '';
+      box.innerHTML = peerSelectHtml;
       msgs.forEach(m => {
         const isMine = (getSenderId() && m.senderId === getSenderId()) || (!getSenderId() && m.senderNickname === getSenderLabel());
         const bubble = document.createElement('div');
@@ -2406,7 +2469,7 @@
           const accepted = m.status === 'accepted';
           bubble.innerHTML = `
             <div class="chat-bubble-top">
-              <strong>${m.senderNickname || '이웃'}</strong>
+              <strong>${esc(m.senderNickname || '이웃')}</strong>
               <div>
                 <span style="font-size:10px; color:#64748b;">${m.timeLabel || ''}</span>
                 ${isMine ? `<button type="button" class="chat-del-btn" onclick="deleteDirectChatMessage('${m.id}')">삭제</button>` : ''}
@@ -2417,15 +2480,15 @@
                 <span>📅 직거래 약속 제안</span>
                 <span>${accepted ? '✅ 약속 확정' : '⏳ 수락 대기'}</span>
               </div>
-              <div class="meetup-card-dt">${m.meetupDate} · ${m.meetupTime}</div>
-              <div class="meetup-card-pl">장소: ${m.meetupPlace || '직거래 장소'}</div>
+              <div class="meetup-card-dt">${esc(m.meetupDate)} · ${esc(m.meetupTime)}</div>
+              <div class="meetup-card-pl">장소: ${esc(m.meetupPlace || '직거래 장소')}</div>
               ${!accepted && !isMine ? `<button type="button" class="meetup-accept-btn" onclick="acceptMeetupProposal('${m.id}')">약속 수락하기</button>` : ''}
             </div>
           `;
         } else {
           bubble.innerHTML = `
             <div class="chat-bubble-top">
-              <strong>${m.senderNickname || '이웃'}</strong>
+              <strong>${esc(m.senderNickname || '이웃')}</strong>
               <div>
                 <span style="font-size:10px; color:#64748b;">${m.timeLabel || ''}</span>
                 ${isMine ? `<button type="button" class="chat-del-btn" onclick="deleteDirectChatMessage('${m.id}')">삭제</button>` : ''}
@@ -2449,6 +2512,8 @@
         if (errEl) errEl.textContent = '메시지를 입력해 주세요.';
         return;
       }
+      const tf = directThreadFields(item);
+      if (!tf) { if (errEl) errEl.textContent = '대화 상대가 없습니다. 상대방이 먼저 메시지를 보내야 답장할 수 있어요.'; return; }
       if (errEl) errEl.textContent = '';
       inputEl.value = '';
 
@@ -2457,6 +2522,7 @@
           itemId: activeDirectItemId,
           itemTitle: item ? item.title : '',
           itemOwner: item ? (item.owner || '') : '',
+          ...tf,
           senderNickname: getSenderLabel(),
           senderId: getSenderId(),
           type: 'text',
@@ -2493,8 +2559,9 @@
       const grouped = new Map();
       directChatMessages.forEach(msg => {
         if (!msg.itemId) return;
-        const prev = grouped.get(msg.itemId);
-        if (!prev) grouped.set(msg.itemId, { itemId: msg.itemId, lastMsg: msg, count: 1 });
+        const gkey = msg.itemId + '__' + (msg.renterId || '');
+        const prev = grouped.get(gkey);
+        if (!prev) grouped.set(gkey, { itemId: msg.itemId, renterId: msg.renterId || '', lastMsg: msg, count: 1 });
         else { prev.lastMsg = msg; prev.count += 1; }
       });
 
@@ -2514,11 +2581,11 @@
         const title = foundItem ? foundItem.title : (entry.lastMsg.itemTitle || '거래 물품');
         const owner = foundItem ? (foundItem.owner || '이웃') : (entry.lastMsg.itemOwner || '이웃');
         return `
-          <div class="dm-thread-card" onclick="openDirectChatModal('${entry.itemId}')">
+          <div class="dm-thread-card" onclick="openDirectChatModal('${entry.itemId}','${esc(entry.renterId || '')}')">
             <div>
-              <div style="font-size:13px; font-weight:700; color:#111827;">📦 ${title}</div>
+              <div style="font-size:13px; font-weight:700; color:#111827;">📦 ${esc(title)}</div>
               <div style="font-size:11px; color:#6b7280; margin-top:2px;">
-                등록자: ${owner} · 최근: <strong>${entry.lastMsg.senderNickname || '이웃'}</strong>: ${entry.lastMsg.text}
+                등록자: ${esc(owner)} · 최근: <strong>${esc(entry.lastMsg.senderNickname || '이웃')}</strong>: ${esc(entry.lastMsg.text)}
               </div>
             </div>
             <span class="badge pending">대화 ${entry.count}개</span>
@@ -3652,7 +3719,7 @@
           <div class="feed-body">
             <div class="feed-meta-top">
               <div class="feed-meta-left">
-                <span class="badge ${item.isCustom ? 'custom' : ''}">${item.categoryLabel || getCategoryLabel(item.category)}</span>
+                <span class="badge ${item.isCustom ? 'custom' : ''}">${item.categoryLabel || getCategoryLabel(item.category)}</span>${isSampleItem(item) ? '<span class="badge sample">샘플</span>' : ''}
                 <span class="feed-region">📍 ${loc}</span>
               </div>
               <button type="button" class="wish-btn ${isWished ? 'active' : ''}" onclick="toggleWishlistItem(event, '${item.id}')">${isWished ? '♥ 찜함' : '♡ 찜'}</button>
@@ -3769,7 +3836,7 @@
       panel.innerHTML = `
         <div class="modal-header">
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span class="badge ${item.isCustom ? 'custom' : ''}">${item.categoryLabel || getCategoryLabel(item.category)}</span>
+            <span class="badge ${item.isCustom ? 'custom' : ''}">${item.categoryLabel || getCategoryLabel(item.category)}</span>${isSampleItem(item) ? '<span class="badge sample">샘플</span>' : ''}
             <span class="badge ${st.badgeClass}">${st.label}</span>
             <span style="font-size:12px; color:#6b7280;">📍 ${loc}</span>
           </div>
@@ -4019,10 +4086,12 @@
       onAuthStateChanged(auth, async user => {
         if (!user) {
           currentUser = null;
+          subscribeDirectChats(null);
           renderAuthBar();
           if (window.__pendingViewName === 'mypage') window.renderMypageView();
           return;
         }
+        subscribeDirectChats(user.uid);
         if (signupInProgress) return;
         let d = {};
         try { const snap = await getDoc(doc(db, 'rental_users', user.uid)); if (snap.exists()) d = snap.data(); } catch (err) { console.error(err); }
@@ -4054,13 +4123,6 @@
         }
       });
 
-      onSnapshot(query(directChatsCollection, orderBy('createdAt', 'asc')), snap => {
-        directChatMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        if (activeDirectItemId) renderDirectChatModalMessages();
-        if (window.__pendingViewName === 'chat' && currentChatMode === 'direct') {
-          window.renderChatView();
-        }
-      });
     }
 
     initRegionDropdowns();

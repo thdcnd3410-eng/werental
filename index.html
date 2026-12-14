@@ -338,6 +338,11 @@
       white-space: nowrap;
     }
     .badge.custom { background-color: #dcfce7; color: #166534; }
+    .tp-thumb { width:84px; height:84px; object-fit:cover; border-radius:8px; border:1px solid #e5e7eb; cursor:pointer; }
+    .tp-thumb.enlarged { width:100%; height:auto; max-width:320px; }
+    .tp-upload-btn { display:inline-block; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:8px; padding:6px 10px; font-size:12px; cursor:pointer; }
+    .rating-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; margin-top:8px; font-size:12px; color:#334155; }
+    #notif-count { background:#ef4444; color:#fff; border-radius:999px; font-size:10px; padding:1px 6px; margin-left:2px; display:none; }
     .badge.sample { background-color: #fef3c7; color: #92400e; }
     .sample-notice { background:#fffbeb; color:#92400e; font-size:12px; padding:8px 14px; text-align:center; border-bottom:1px solid #fde68a; }
     .badge.pending { background-color: #fef3c7; color: #92400e; }
@@ -1319,6 +1324,7 @@
       </div>
       <div class="auth-strip">
         <span id="auth-status-text">비회원 둘러보기 중 · 하단 <strong>[내 정보]</strong>에서 로그인/회원가입 가능</span>
+        <button type="button" class="auth-strip-btn" onclick="openNotifModal()">🔔<span id="notif-count"></span></button>
         <button type="button" class="auth-strip-btn" onclick="switchPageView('mypage')">내 정보/로그인</button>
       </div>
     </div>
@@ -1640,6 +1646,17 @@
   </div>
 
   <!-- 개인정보처리방침 모달 -->
+  <div class="modal-backdrop" id="notif-modal" onclick="handleBackdropClick(event, 'notif-modal', closeNotifModal)">
+    <div class="modal-panel" style="max-width:480px;">
+      <div class="modal-header">
+        <h2 style="margin:0; font-size:16px;">🔔 알림</h2>
+        <button type="button" class="modal-close-btn" onclick="closeNotifModal()">✕ 닫기</button>
+      </div>
+      <div id="notif-list" style="max-height:60vh; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+      <button type="button" class="apply-btn" style="margin-top:8px;" onclick="markAllNotifRead()">모두 읽음 처리</button>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="privacy-modal" onclick="handleBackdropClick(event, 'privacy-modal', closePrivacyModal)">
     <div class="modal-panel" style="max-width:480px;">
       <div class="modal-header">
@@ -1788,6 +1805,9 @@
     const chatCollection = collection(db, 'chat_messages');
     const directChatsCollection = collection(db, 'direct_chats');
     const reportsCollection = collection(db, 'item_reports');
+    const reviewsCollection = collection(db, 'trade_reviews');
+    const photosCollection = collection(db, 'trade_photos');
+    const notifCollection = collection(db, 'notifications');
 
     const KOREA_REGIONS = {
       '서울특별시': {
@@ -1954,6 +1974,133 @@
         refresh();
       }, err => console.error(err));
     }
+
+    let tradeReviews = [];
+    let tradePhotos = [];
+    let notifications = [];
+    let unsubPhotos = null;
+    let unsubNotifs = null;
+
+    function userRating(uid) {
+      const list = tradeReviews.filter(r => r.targetUserId === uid);
+      if (!list.length) return { avg: 0, count: 0 };
+      return { avg: list.reduce((a, r) => a + Number(r.rating || 0), 0) / list.length, count: list.length };
+    }
+    function counterpartId(item, h) {
+      if (!currentUser || !item) return null;
+      return currentUser.id === item.ownerUserId ? ((h && h.receiverUserId) || null) : (item.ownerUserId || null);
+    }
+    async function notifyUser(toUid, text, itemId, type) {
+      if (!currentUser || !toUid || toUid === currentUser.id) return;
+      try {
+        await addDoc(notifCollection, {
+          toUserId: toUid, fromUserId: currentUser.id, fromNickname: currentUser.nickname || '',
+          type: type || 'info', text: String(text).slice(0, 120), itemId: itemId || '', read: false, createdAt: serverTimestamp()
+        });
+      } catch (err) { console.error(err); }
+    }
+    function notifTimeMs(n) { return (n.createdAt && typeof n.createdAt.toMillis === 'function') ? n.createdAt.toMillis() : Number.MAX_SAFE_INTEGER; }
+    function renderNotifBadge() {
+      const el = document.getElementById('notif-count');
+      if (!el) return;
+      const n = notifications.filter(x => !x.read).length;
+      el.textContent = n > 0 ? (n > 99 ? '99+' : String(n)) : '';
+      el.style.display = n > 0 ? 'inline-block' : 'none';
+    }
+    function renderNotifList() {
+      const box = document.getElementById('notif-list');
+      if (!box) return;
+      if (!notifications.length) { box.innerHTML = '<div style="text-align:center; padding:24px; color:#6b7280; font-size:12px;">아직 알림이 없어요.</div>'; return; }
+      box.innerHTML = notifications.map(n => {
+        const ts = notifTimeMs(n);
+        const when = ts === Number.MAX_SAFE_INTEGER ? '' : new Date(ts).toLocaleString('ko-KR');
+        return `<div class="dm-thread-card" onclick="openNotification('${esc(n.id)}')"><div><div style="font-size:13px; font-weight:${n.read ? 400 : 700}; color:#111827;">${esc(n.text)}</div><div style="font-size:11px; color:#6b7280; margin-top:2px;">${esc(n.fromNickname || '')} ${when ? '· ' + when : ''}</div></div>${n.read ? '' : '<span class="badge pending">NEW</span>'}</div>`;
+      }).join('');
+    }
+    window.openNotifModal = function () {
+      if (!currentUser) { alert('알림은 로그인 후 확인할 수 있어요. [내 정보]에서 로그인해 주세요.'); return; }
+      renderNotifList();
+      document.getElementById('notif-modal').classList.add('open');
+    };
+    window.closeNotifModal = function () { document.getElementById('notif-modal').classList.remove('open'); };
+    window.openNotification = async function (id) {
+      const n = notifications.find(x => x.id === id);
+      if (!n) return;
+      if (!n.read) { try { await updateDoc(doc(db, 'notifications', id), { read: true }); } catch (err) { console.error(err); } }
+      window.closeNotifModal();
+      if (!n.itemId || !items.some(i => i.id === n.itemId)) return;
+      if (n.type === 'chat') window.openDirectChatModal(n.itemId, n.fromUserId);
+      else window.openDetailModal(n.itemId);
+    };
+    window.markAllNotifRead = async function () {
+      const unread = notifications.filter(x => !x.read);
+      try { await Promise.all(unread.map(n => updateDoc(doc(db, 'notifications', n.id), { read: true }))); } catch (err) { console.error(err); }
+    };
+
+    function subscribeUserData(uid) {
+      if (unsubPhotos) { unsubPhotos(); unsubPhotos = null; }
+      if (unsubNotifs) { unsubNotifs(); unsubNotifs = null; }
+      tradePhotos = [];
+      notifications = [];
+      renderNotifBadge();
+      if (!uid) return;
+      unsubPhotos = onSnapshot(query(photosCollection, where('participants', 'array-contains', uid)), snap => {
+        tradePhotos = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => notifTimeMs(a) - notifTimeMs(b));
+        if (activeDetailItemId && items.some(i => i.id === activeDetailItemId)) window.openDetailModal(activeDetailItemId);
+      }, err => console.error(err));
+      unsubNotifs = onSnapshot(query(notifCollection, where('toUserId', '==', uid)), snap => {
+        notifications = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => notifTimeMs(b) - notifTimeMs(a));
+        renderNotifBadge();
+        if (document.getElementById('notif-modal')?.classList.contains('open')) renderNotifList();
+      }, err => console.error(err));
+    }
+
+    window.submitTradeReview = async function (itemId) {
+      const item = items.find(i => i.id === itemId);
+      const errEl = document.getElementById('tr-error');
+      if (!item || !currentUser || !item.isCustom) return;
+      const h = getHandoverForItem(item);
+      if (!h || !h.returnConfirmed) { if (errEl) errEl.textContent = '거래가 완료된 뒤에 평점을 남길 수 있어요.'; return; }
+      const round = Number(h.completedCount || 1);
+      const isOwner = currentUser.id === item.ownerUserId;
+      const targetUserId = isOwner ? h.receiverUserId : item.ownerUserId;
+      if (!targetUserId) { if (errEl) errEl.textContent = '평점을 남길 상대를 찾을 수 없어요.'; return; }
+      const rating = Math.round(Number(document.getElementById('tr-rating')?.value || 0));
+      const comment = (document.getElementById('tr-comment')?.value || '').trim().slice(0, 100);
+      if (!(rating >= 1 && rating <= 5)) { if (errEl) errEl.textContent = '별점을 선택해 주세요.'; return; }
+      try {
+        await setDoc(doc(db, 'trade_reviews', `${itemId}__${currentUser.id}__${round}`), {
+          itemId, itemTitle: item.title || '', reviewerId: currentUser.id, reviewerNickname: currentUser.nickname || '',
+          targetUserId, round, rating, comment, createdAt: serverTimestamp()
+        });
+        notifyUser(targetUserId, `⭐ ${currentUser.nickname || '이웃'}님이 평점 ${rating}점을 남겼어요`, itemId, 'review');
+      } catch (err) { console.error(err); if (errEl) errEl.textContent = '평점 등록에 실패했어요. 이미 남겼거나 권한이 없을 수 있어요.'; }
+    };
+
+    window.uploadTradePhoto = async function (itemId, phase, input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      input.value = '';
+      const item = items.find(i => i.id === itemId);
+      if (!item || !currentUser || !item.isCustom) return;
+      const h = getHandoverForItem(item);
+      if (!h || !h.receiverUserId || !item.ownerUserId) { alert('거래 상대가 정해진 뒤에 사진을 남길 수 있어요.'); return; }
+      try {
+        const photoData = await compressImageToBase64(file);
+        if (photoData.length > 550000) { alert('사진 용량이 너무 커요. 더 작은 사진으로 다시 시도해 주세요.'); return; }
+        await addDoc(photosCollection, {
+          itemId, itemTitle: item.title || '', phase, uploaderId: currentUser.id, uploaderNickname: currentUser.nickname || '',
+          ownerId: item.ownerUserId, renterId: h.receiverUserId, participants: [item.ownerUserId, h.receiverUserId],
+          photoData, createdAt: serverTimestamp()
+        });
+        notifyUser(counterpartId(item, h), `📷 ${currentUser.nickname || '이웃'}님이 ${phase === 'return' ? '반납' : '인계'} 상태 사진을 올렸어요`, itemId, 'photo');
+      } catch (err) { console.error(err); alert('사진 저장에 실패했어요. 잠시 후 다시 시도해 주세요.'); }
+    };
+    window.deleteTradePhoto = async function (photoId) {
+      if (!confirm('이 사진을 삭제할까요?')) return;
+      try { await deleteDoc(doc(db, 'trade_photos', photoId)); } catch (err) { console.error(err); }
+    };
+
     window.setDirectPeer = function (id) { activeDirectPeerId = id || null; renderDirectChatModalMessages(); };
     let activeDealContext = null;
     let itemReports = loadLocalReports();
@@ -2326,6 +2473,7 @@
           timeLabel: formatNowTime(),
           createdAt: serverTimestamp()
         });
+        notifyUser(tf.participants.find(x => x !== currentUser.id), '📅 직거래 약속이 제안됐어요: ' + dateVal + ' ' + timeVal, item ? item.id : '', 'chat');
         document.getElementById('meetup-place-input').value = '';
         document.getElementById('meetup-picker-panel').style.display = 'none';
       } catch (err) {
@@ -2352,6 +2500,7 @@
           acceptedBy: getSenderLabel(),
           acceptedAt: formatNowTime()
         });
+        notifyUser(msg.senderId, '✅ 직거래 약속이 확정됐어요', msg.itemId, 'chat');
 
         if (item) {
           const existingH = getHandoverForItem(item);
@@ -2530,6 +2679,7 @@
           timeLabel: formatNowTime(),
           createdAt: serverTimestamp()
         });
+        notifyUser(tf.participants.find(x => x !== currentUser.id), '💬 새 메시지: ' + text.slice(0, 40), item ? item.id : '', 'chat');
       } catch (err) {
         if (errEl) errEl.textContent = '전송 중 오류가 발생했습니다.';
       }
@@ -2600,8 +2750,10 @@
       if (currentUser) {
         const regionStr = [currentUser.sido, currentUser.sigungu, currentUser.dong].filter(Boolean).join(' ');
         const completedCnt = getCompletedTradeCountForOwner(currentUser.nickname);
+        const myR = userRating(currentUser.id);
+        const ratingTxt = myR.count ? ` · ⭐ ${myR.avg.toFixed(1)} (${myR.count})` : '';
         const badgeTxt = completedCnt > 0 ? ` · 🏅 거래완료 ${completedCnt}회` : '';
-        statusEl.innerHTML = `<strong>${esc(currentUser.nickname)}</strong> (${esc(currentUser.email)})님 로그인 중${badgeTxt} · 📍 ${regionStr}`;
+        statusEl.innerHTML = `<strong>${esc(currentUser.nickname)}</strong> (${esc(currentUser.email)})님 로그인 중${badgeTxt}${ratingTxt} · 📍 ${regionStr}`;
       } else {
         statusEl.innerHTML = `비회원 둘러보기 중 · 하단 <strong>[내 정보]</strong>에서 로그인/회원가입 가능`;
       }
@@ -3762,6 +3914,13 @@
         ? `<div class="booked-notice-box">📅 <strong>확정 직거래 약속:</strong> ${h.confirmedMeetup.date} ${h.confirmedMeetup.time} · ${h.confirmedMeetup.place}</div>`
         : '';
 
+      let ownerRatingHtml = '';
+      if (item.isCustom && item.ownerUserId) {
+        const r = userRating(item.ownerUserId);
+        const recent = tradeReviews.filter(x => x.targetUserId === item.ownerUserId && x.comment).slice(-3).reverse();
+        ownerRatingHtml = `<div style="font-size:12px; color:#92400e; background:#fffbeb; border-radius:8px; padding:6px 10px; margin:6px 0;">${r.count ? `⭐ 등록자 평점 <strong>${r.avg.toFixed(1)}</strong> (${r.count}건)` : '⭐ 등록자 평점: 아직 거래 후기가 없어요'}${recent.map(x => `<div style="font-size:11px; color:#78350f; margin-top:2px;">“${esc(x.comment)}” - ${esc(x.reviewerNickname || '이웃')}</div>`).join('')}</div>`;
+      }
+
       let handoverSectionHtml = '';
       if (h) {
         const giverDone = Boolean(h.giverConfirmed);
@@ -3777,6 +3936,31 @@
           guideText = '인계 확인 완료 · 상대방(인수자) 인수 확인을 기다리는 중입니다.';
         } else if (!giverDone && receiverDone) {
           guideText = '인수 확인 완료 · 상대방(인계자) 인계 확인을 기다리는 중입니다.';
+        }
+
+        let tradeExtraHtml = '';
+        const isParty = Boolean(currentUser && item.isCustom && (isOwner || h.receiverUserId === currentUser.id));
+        if (isParty) {
+          const round = Number(h.completedCount || 1);
+          const photos = tradePhotos.filter(p => p.itemId === item.id);
+          const thumbs = photos.length
+            ? photos.map(p => `<div style="text-align:center; font-size:10px; color:#475569;"><img class="tp-thumb" src="${p.photoData}" alt="" onclick="this.classList.toggle('enlarged')" /><div>${p.phase === 'return' ? '반납' : '인계'} · ${esc(p.uploaderNickname || '')}</div>${p.uploaderId === currentUser.id ? `<button type="button" class="chat-del-btn" onclick="deleteTradePhoto('${esc(p.id)}')">삭제</button>` : ''}</div>`).join('')
+            : '<div style="font-size:11px; color:#6b7280;">아직 올린 사진이 없어요.</div>';
+          const canPhoto = Boolean(h.receiverUserId);
+          const photoBtns = canPhoto
+            ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"><label class="tp-upload-btn">📷 인계 상태 사진<input type="file" accept="image/*" hidden onchange="uploadTradePhoto('${item.id}','handover',this)" /></label><label class="tp-upload-btn">📷 반납 상태 사진<input type="file" accept="image/*" hidden onchange="uploadTradePhoto('${item.id}','return',this)" /></label></div>`
+            : '<div style="font-size:11px; color:#6b7280; margin-top:6px;">거래 상대가 정해지면 사진을 남길 수 있어요.</div>';
+          let reviewFormHtml = '';
+          if (returnedDone) {
+            const myReview = tradeReviews.find(r => r.itemId === item.id && r.reviewerId === currentUser.id && Number(r.round) === round);
+            const targetId = isOwner ? h.receiverUserId : item.ownerUserId;
+            if (myReview) {
+              reviewFormHtml = `<div class="rating-box">내가 남긴 평점: ${'⭐'.repeat(Math.max(1, Math.min(5, Number(myReview.rating) || 1)))}${myReview.comment ? ' · ' + esc(myReview.comment) : ''}</div>`;
+            } else if (targetId) {
+              reviewFormHtml = `<div class="rating-box"><strong style="font-size:12px;">거래 상대 평점 남기기</strong><div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;"><select id="tr-rating"><option value="5">⭐⭐⭐⭐⭐ 5점</option><option value="4">⭐⭐⭐⭐ 4점</option><option value="3">⭐⭐⭐ 3점</option><option value="2">⭐⭐ 2점</option><option value="1">⭐ 1점</option></select><input type="text" id="tr-comment" maxlength="100" placeholder="한 줄 평 (선택, 100자)" style="flex:1; min-width:140px;" /><button type="button" class="apply-btn" style="width:auto; padding:6px 12px;" onclick="submitTradeReview('${item.id}')">평점 등록</button></div><div class="error-msg" id="tr-error" style="margin-top:4px;"></div></div>`;
+            }
+          }
+          tradeExtraHtml = `<div class="rating-box"><strong style="font-size:12px;">📷 대여 상태 사진 기록 (두 당사자만 볼 수 있어요)</strong><div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">${thumbs}</div>${photoBtns}</div>${reviewFormHtml}`;
         }
 
         const reviewBtnHtml = returnedDone
@@ -3825,6 +4009,7 @@
             </button>
 
             ${reviewBtnHtml}
+            ${tradeExtraHtml}
 
             <div>
               <button type="button" class="reset-handover-btn" onclick="resetHandoverState('${item.id}')">거래 상태 초기화</button>
@@ -3859,7 +4044,7 @@
         <div class="components-text"><strong>구성품:</strong> ${item.components || '-'}</div>
         <div class="desc-box">${item.description || ''}</div>
 
-        ${meetupInfoHtml}
+        ${ownerRatingHtml}${meetupInfoHtml}
 
         <div class="safety-box">
           <div style="font-size:13px; font-weight:700; color:#92400e;">🛡️ 직거래 전 안전 체크리스트</div>
@@ -4025,6 +4210,7 @@
 
       try {
         await persistHandover(item, nextHandover);
+        notifyUser(counterpartId(item, h), role === 'giver' ? '🤝 인계 확인이 완료됐어요. 인수 확인을 눌러 주세요' : '🤝 인수 확인이 완료됐어요', item.id, 'trade');
       } catch (err) {
         console.error(err);
       }
@@ -4046,6 +4232,7 @@
 
       try {
         await persistHandover(item, nextHandover);
+        notifyUser(counterpartId(item, h), '📦 반납이 완료됐어요. 서로 평점을 남겨 보세요', item.id, 'trade');
       } catch (err) {
         console.error(err);
       }
@@ -4083,15 +4270,23 @@
         renderAuthBar();
       });
 
+      onSnapshot(reviewsCollection, snap => {
+        tradeReviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAuthBar();
+        if (activeDetailItemId && items.some(i => i.id === activeDetailItemId)) window.openDetailModal(activeDetailItemId);
+      }, err => console.error(err));
+
       onAuthStateChanged(auth, async user => {
         if (!user) {
           currentUser = null;
           subscribeDirectChats(null);
+          subscribeUserData(null);
           renderAuthBar();
           if (window.__pendingViewName === 'mypage') window.renderMypageView();
           return;
         }
         subscribeDirectChats(user.uid);
+        subscribeUserData(user.uid);
         if (signupInProgress) return;
         let d = {};
         try { const snap = await getDoc(doc(db, 'rental_users', user.uid)); if (snap.exists()) d = snap.data(); } catch (err) { console.error(err); }

@@ -16,49 +16,167 @@ service cloud.firestore {
       return parts[0] == me ? parts[1] : parts[0];
     }
 
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // ===== 거래 상태(handover) 변경 규칙 =====
+    // o: 바꾸기 전, n: 바꾼 뒤, me: 로그인한 사람, owner: 물품 등록자
+    function bothConfirmed(o) {
+      return o.get('giverConfirmed', false) == true && o.get('receiverConfirmed', false) == true;
+    }
+    function isDone(o) {
+      return o.get('returnConfirmed', false) == true;
+    }
+    function isParty(o, me, owner) {
+      return me == owner || me == o.get('receiverUserId', '');
+    }
+    function notStarted(n) {
+      return n.status == 'pending' && n.giverConfirmed == false
+             && n.receiverConfirmed == false && n.returnConfirmed == false;
+    }
+
+    // 1) 대여 신청: 등록자가 아닌 사람이 본인 이름으로만.
+    //    비어 있거나, 지난 거래가 끝났거나, 본인의 시작 전 신청을 고칠 때만
+    function canApply(o, n, me, owner) {
+      return me != owner
+             && n.receiverUserId == me
+             && notStarted(n)
+             && (o == null || isDone(o) || (o.get('receiverUserId', '') == me && !bothConfirmed(o)))
+             && n.completedCount == (o == null ? 0 : o.get('completedCount', 0))
+             && n.get('confirmedMeetup', null) == (o == null ? null : o.get('confirmedMeetup', null));
+    }
+
+    // 2) 직거래 약속 확정: 상대가 보낸 약속 제안을 실제로 수락했을 때만
+    function canConfirmMeetup(itemId, o, n, me, owner) {
+      let msg = get(/databases/$(database)/documents/direct_chats/$(n.confirmedMeetup.messageId)).data;
+      return msg.type == 'meetup_proposal' && msg.status == 'accepted' && msg.itemId == itemId
+             && msg.senderId != me
+             && me in msg.participants && owner in msg.participants
+             && n.confirmedMeetup.date == msg.meetupDate
+             && n.confirmedMeetup.time == msg.meetupTime
+             && n.confirmedMeetup.place == msg.meetupPlace
+             && (o == null
+                  ? (notStarted(n)
+                     && n.receiverUserId == (me == owner ? msg.senderId : me)
+                     && n.get('completedCount', 0) == 0)
+                  : (o.get('receiverUserId', '') in msg.participants
+                     && o.get('receiverUserId', '') != owner
+                     && n.diff(o).affectedKeys().hasOnly(['confirmedMeetup', 'status', 'updatedAt'])
+                     && n.status == (isDone(o) ? 'done' : (bothConfirmed(o) ? 'trading' : 'pending'))));
+    }
+
+    // 3) 인계 확인은 등록자만, 인수 확인은 빌리는 사람만
+    function canConfirmRole(o, n, me, owner) {
+      return o != null && !isDone(o)
+             && n.diff(o).affectedKeys().hasOnly(['giverConfirmed', 'receiverConfirmed', 'status', 'startedAt', 'updatedAt'])
+             && ((me == owner
+                  && n.giverConfirmed == true
+                  && n.receiverConfirmed == o.get('receiverConfirmed', false))
+                 || (me != owner && me == o.get('receiverUserId', '')
+                  && n.receiverConfirmed == true
+                  && n.giverConfirmed == o.get('giverConfirmed', false)))
+             && n.status == (bothConfirmed(n) ? 'trading' : 'pending');
+    }
+
+    // 4) 반납 완료: 양쪽 확인이 끝난 거래를 당사자만, 완료 횟수는 1씩만 증가
+    function canReturn(o, n, me, owner) {
+      return o != null && !isDone(o) && bothConfirmed(o) && isParty(o, me, owner)
+             && n.diff(o).affectedKeys().hasOnly(['returnConfirmed', 'status', 'completedCount', 'returnedAt'])
+             && n.returnConfirmed == true && n.status == 'done'
+             && n.completedCount == o.get('completedCount', 0) + 1;
+    }
+
+    // 5) 초기화: 끝나지 않은 거래를 당사자만 (끝난 거래를 지워 평점을 막지 못하게)
+    function canReset(o, n, me, owner) {
+      return n == null && o != null && !isDone(o) && isParty(o, me, owner);
+    }
+
+    function handoverChangeOk(itemId) {
+      let o = resource.data.get('handover', null);
+      let n = request.resource.data.get('handover', null);
+      let me = request.auth.uid;
+      let owner = resource.data.ownerUserId;
+      return canReset(o, n, me, owner)
+             || (n != null && (
+                  canApply(o, n, me, owner)
+                  || canConfirmRole(o, n, me, owner)
+                  || canReturn(o, n, me, owner)
+                  || canConfirmMeetup(itemId, o, n, me, owner)
+                ));
+    }
+
+    // ===== 댓글 변경 규칙 =====
+    // 추가: 기존 댓글은 그대로 두고 맨 뒤에 본인 댓글 1개만
+    function commentAdded(o, n) {
+      return n.size() == o.size() + 1
+             && (o.size() == 0 || n[0:o.size()] == o)
+             && n[o.size()].authorUserId == request.auth.uid;
+    }
+    // 삭제: 본인 댓글 1개만
+    function commentRemoved(o, n) {
+      return n.size() == o.size() - 1
+             && o.hasAll(n)
+             && o.removeAll(n).size() == 1
+             && o.removeAll(n)[0].authorUserId == request.auth.uid;
+    }
+
     // 회원 정보: 본인만 읽기·쓰기
     match /rental_users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
-    // 물품: 누구나 보기 / 등록은 로그인 + 본인 uid로만
-    //       수정은 등록자만. 단, 거래 상태(handover)만 바꾸는 수정은 로그인한 사람 허용
-    //       삭제는 등록자만
+    // 물품: 누구나 보기 / 등록은 로그인 + 본인 uid로만, 거래 상태는 비운 채로
+    //       내용 수정·삭제는 등록자만 / 거래 상태는 위의 다섯 가지 경우만
     match /rental_items/{id} {
       allow read: if true;
-      allow create: if request.auth != null
-                    && request.resource.data.ownerUserId == request.auth.uid;
-      allow update: if request.auth != null && (
-                      resource.data.ownerUserId == request.auth.uid
-                      || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['handover'])
-                    )
-                    && request.resource.data.ownerUserId == resource.data.ownerUserId;
-      allow delete: if request.auth != null && resource.data.ownerUserId == request.auth.uid;
+      allow create: if signedIn()
+                    && request.resource.data.ownerUserId == request.auth.uid
+                    && request.resource.data.get('handover', null) == null;
+      allow update: if signedIn()
+                    && (
+                      (resource.data.ownerUserId == request.auth.uid
+                        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['handover', 'ownerUserId', 'createdAt']))
+                      || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['handover'])
+                        && handoverChangeOk(id))
+                    );
+      allow delete: if signedIn() && resource.data.ownerUserId == request.auth.uid;
     }
 
-    // 커뮤니티 글: 누구나 보기 / 조회수만 바꾸는 수정은 누구나
-    //   작성은 로그인 + 본인 uid / 댓글 수정은 로그인 / 글 수정·삭제는 작성자만
+    // 커뮤니티 글: 누구나 보기 / 조회수는 누구나 1씩만 증가
+    //   작성은 로그인 + 본인 uid / 글 수정·삭제는 작성자만 / 댓글은 본인 것만 추가·삭제
     match /community_posts/{id} {
       allow read: if true;
-      allow create: if request.auth != null
-                    && request.resource.data.authorUserId == request.auth.uid;
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
-                    || (request.auth != null && (
-                         resource.data.authorUserId == request.auth.uid
-                         || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comments'])
-                       ));
-      allow delete: if request.auth != null && resource.data.authorUserId == request.auth.uid;
+      allow create: if signedIn()
+                    && request.resource.data.authorUserId == request.auth.uid
+                    && request.resource.data.views == 0
+                    && request.resource.data.comments == [];
+      allow update: if (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['views'])
+                        && request.resource.data.views == resource.data.get('views', 0) + 1)
+                    || (signedIn()
+                        && resource.data.authorUserId == request.auth.uid
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['prefix', 'title', 'content', 'photoData', 'updatedAt']))
+                    || (signedIn()
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comments'])
+                        && (commentAdded(resource.data.get('comments', []), request.resource.data.comments)
+                            || commentRemoved(resource.data.get('comments', []), request.resource.data.comments)));
+      allow delete: if signedIn() && resource.data.authorUserId == request.auth.uid;
     }
 
-    // 동네 대화방: 누구나 보기 / 로그인한 사람만 작성
+    // 동네 대화방: 누구나 보기 / 로그인한 사람이 본인 uid로만 작성 / 본인 글만 삭제
     match /chat_messages/{id} {
       allow read: if true;
-      allow create: if request.auth != null;
+      allow create: if signedIn()
+                    && request.resource.data.authorUserId == request.auth.uid
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() > 0
+                    && request.resource.data.text.size() <= 1000;
+      allow delete: if signedIn() && resource.data.authorUserId == request.auth.uid;
     }
 
     // 1:1 거래 대화: 대화 참여자(등록자·대여 희망자) 두 명만 읽기
     //   작성: 본인이 보낸 것 + 본인이 참여자일 때만
-    //   약속 수락: 참여자가 status/acceptedBy/acceptedAt만 변경
+    //   약속 수락: 제안을 받은 사람만, 대기 중인 약속을 수락으로만 변경
     //   삭제: 보낸 사람만
     match /direct_chats/{id} {
       allow read: if request.auth != null && request.auth.uid in resource.data.participants;
@@ -69,13 +187,17 @@ service cloud.firestore {
                     && !blockedBy(otherParty(request.resource.data.participants, request.auth.uid), request.auth.uid);
       allow update: if request.auth != null
                     && request.auth.uid in resource.data.participants
+                    && resource.data.senderId != request.auth.uid
+                    && resource.data.type == 'meetup_proposal'
+                    && resource.data.status == 'pending'
+                    && request.resource.data.status == 'accepted'
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'acceptedBy', 'acceptedAt']);
       allow delete: if request.auth != null && resource.data.senderId == request.auth.uid;
     }
 
     // 신고: 로그인한 사람만 작성, 읽기는 막음(관리자는 콘솔에서 확인)
     match /item_reports/{id} {
-      allow create: if request.auth != null;
+      allow create: if signedIn() && request.resource.data.reporterUserId == request.auth.uid;
       allow read: if false;
     }
 
@@ -84,6 +206,7 @@ service cloud.firestore {
       allow read: if true;
       allow create: if request.auth != null
                     && request.resource.data.reviewerId == request.auth.uid
+                    && request.resource.data.targetUserId != request.auth.uid
                     && request.resource.data.rating is number
                     && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
                     && request.resource.data.comment.size() <= 100

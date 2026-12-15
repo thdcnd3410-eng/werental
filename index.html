@@ -1652,6 +1652,34 @@
     </div>
   </div>
 
+  <!-- 회원 탈퇴 안내 모달 -->
+  <div class="modal-backdrop" id="withdraw-modal" onclick="handleBackdropClick(event, 'withdraw-modal', closeWithdrawModal)">
+    <div class="modal-panel" style="max-width:480px;">
+      <div class="modal-header">
+        <h2 style="margin:0; font-size:16px; color:#991b1b;">회원 탈퇴</h2>
+        <button type="button" class="modal-close-btn" onclick="closeWithdrawModal()">✕ 닫기</button>
+      </div>
+      <div style="font-size:13px; color:#374151; line-height:1.6;">
+        <p style="margin:0 0 4px; font-weight:700; color:#991b1b;">탈퇴하면 아래 내용이 모두 삭제되며 되돌릴 수 없습니다.</p>
+        <ul id="withdraw-list" style="margin:0 0 10px; padding-left:18px;"></ul>
+        <p style="margin:0 0 4px; font-weight:700;">삭제되지 않는 내용</p>
+        <ul style="margin:0 0 10px; padding-left:18px;">
+          <li>거래 상대에게 남긴 평점과 한 줄 후기 (닉네임은 '탈퇴한 회원'으로 바뀝니다)</li>
+          <li>상대방이 보낸 메시지와 상대방이 올린 사진</li>
+          <li>접수한 신고 (신고 처리를 위해 보관합니다)</li>
+        </ul>
+      </div>
+      <label style="display:flex; gap:8px; align-items:flex-start; font-size:13px; margin-bottom:8px;"><input type="checkbox" id="withdraw-agree" /><span>위 내용을 확인했으며, 삭제에 동의합니다.</span></label>
+      <div class="form-group">
+        <label for="withdraw-pw">비밀번호 확인 *</label>
+        <input type="password" id="withdraw-pw" autocomplete="current-password" />
+      </div>
+      <div class="error-msg" id="withdraw-error" role="alert" style="margin-top:6px;"></div>
+      <div class="status-msg" id="withdraw-status" role="status"></div>
+      <button type="button" class="apply-btn" id="withdraw-btn" style="margin-top:8px; background-color:#dc2626;" onclick="submitWithdraw()">모두 삭제하고 탈퇴하기</button>
+    </div>
+  </div>
+
   <!-- 개인정보처리방침 모달 -->
   <div class="modal-backdrop" id="notif-modal" onclick="handleBackdropClick(event, 'notif-modal', closeNotifModal)">
     <div class="modal-panel" style="max-width:480px;">
@@ -1673,7 +1701,7 @@
       <div style="font-size:12px; color:#374151; line-height:1.55;">
         <p><strong>1. 개인정보 최소 수집 원칙:</strong> 이메일, 비밀번호(암호화 관리), 닉네임, 기본 활동 지역만 수집합니다.</p>
         <p><strong>2. 이용 목적:</strong> 회원 식별, 비밀번호 재설정, 이웃 간 대여 중개 및 거래 연락·인수·반납 확인 지원, 커뮤니티 소통에 이용합니다.</p>
-        <p><strong>3. 보유 및 파기:</strong> 회원 탈퇴 시 계정 정보는 삭제합니다. 작성한 글·채팅·평점 등은 별도 안내에 따라 처리됩니다.</p>
+        <p><strong>3. 보유 및 파기:</strong> 회원 탈퇴 시 계정 정보는 삭제합니다. 등록한 물품, 작성한 글·댓글·채팅, 올린 사진도 함께 삭제합니다. 거래 상대에게 남긴 평점은 '탈퇴한 회원'으로 표시되어 남습니다.</p>
         <p><a href="./privacy.html" target="_blank" rel="noopener" style="color:#1d4ed8; font-weight:700;">전체 개인정보처리방침 보기 ↗</a></p>
       </div>
       <button type="button" class="apply-btn" style="margin-top:10px;" onclick="closePrivacyModal()">확인</button>
@@ -1784,6 +1812,8 @@
       doc,
       setDoc,
       getDoc,
+      getDocFromServer,
+      getDocsFromServer,
       deleteField,
       increment,
       onSnapshot,
@@ -3231,19 +3261,125 @@
       } catch (err) { errorEl.textContent = '저장 중 오류가 발생했습니다.'; }
     };
 
-    window.withdrawMember = async function () {
-      if (!currentUser || !auth.currentUser || !confirm('정말 회원 탈퇴할까요?')) return;
-      const pw = window.prompt('본인 확인을 위해 비밀번호를 입력해 주세요.');
-      if (!pw) return;
+    let withdrawBusy = false;
+    window.withdrawMember = function () {
+      if (!currentUser || !auth.currentUser) return;
+      const uid = currentUser.id;
+      const mine = (list, key) => list.filter(x => x[key] === uid).length;
+      const comments = communityPosts.reduce((a, p) => a + (p.comments || []).filter(c => c.authorUserId === uid).length, 0);
+      const rows = [
+        ['계정과 회원 정보 (이메일, 닉네임, 지역)', 0],
+        ['등록한 물품과 물품 사진', items.filter(i => i.isCustom && i.ownerUserId === uid).length],
+        ['커뮤니티에 쓴 글과 사진 (글에 달린 다른 사람의 댓글 포함)', mine(communityPosts, 'authorUserId')],
+        ['내가 쓴 댓글', comments],
+        ['동네 대화방에 쓴 메시지', mine(chatMessages, 'authorUserId')],
+        ['1:1 거래 대화에서 보낸 메시지와 약속', mine(directChatMessages, 'senderId')],
+        ['거래 상태 사진', mine(tradePhotos, 'uploaderId')],
+        ['알림, 아직 시작하지 않은 대여 신청', 0]
+      ];
+      document.getElementById('withdraw-list').innerHTML = rows.map(([t, n]) => `<li>${esc(t)}${n ? ` <strong>${esc(n)}개</strong>` : ''}</li>`).join('');
+      document.getElementById('withdraw-agree').checked = false;
+      document.getElementById('withdraw-pw').value = '';
+      document.getElementById('withdraw-error').textContent = '';
+      document.getElementById('withdraw-status').textContent = '';
+      document.getElementById('withdraw-modal').classList.add('open');
+    };
+    window.closeWithdrawModal = function () {
+      if (withdrawBusy) return;
+      document.getElementById('withdraw-pw').value = '';
+      document.getElementById('withdraw-modal').classList.remove('open');
+    };
+
+    // 탈퇴할 회원이 남긴 내용을 모두 지웁니다. 중간에 끊겨도 다시 시도하면 남은 것부터 이어서 지웁니다.
+    async function eraseMyContent(uid, allItems, say) {
+      const GONE = '탈퇴한 회원';
+      const each = async (list, fn) => { for (let k = 0; k < list.length; k += 10) await Promise.all(list.slice(k, k + 10).map(fn)); };
+      const find = async q => (await getDocsFromServer(q)).docs;
+      const remove = list => each(list, d => deleteDoc(d.ref));
+      await setDoc(doc(db, 'rental_users', uid), { withdrawing: true }, { merge: true });
+
+      say('거래 기록과 물품을 정리하는 중…');
+      await each(allItems.filter(d => d.data().ownerUserId !== uid && d.data().handover?.receiverUserId === uid), d => {
+        const h = d.data().handover;
+        return updateDoc(d.ref, { handover: h.returnConfirmed ? { ...h, receiverName: GONE } : null });
+      });
+      await remove(allItems.filter(d => d.data().ownerUserId === uid));
+
+      say('글과 댓글을 삭제하는 중…');
+      const posts = await find(postsCollection);
+      for (const p of posts.filter(d => d.data().authorUserId !== uid && (d.data().comments || []).some(c => c.authorUserId === uid))) {
+        let fails = 0;
+        for (;;) {
+          const snap = await getDocFromServer(p.ref);
+          const list = snap.exists() ? (snap.data().comments || []) : [];
+          const at = list.findIndex(c => c.authorUserId === uid);
+          if (at < 0) break;
+          try { await updateDoc(p.ref, { comments: list.filter((c, k) => k !== at) }); fails = 0; } catch (err) { if (++fails >= 3) throw err; }
+        }
+      }
+      await remove(posts.filter(d => d.data().authorUserId === uid));
+
+      say('대화와 사진을 삭제하는 중…');
+      await remove(await find(query(chatCollection, where('authorUserId', '==', uid))));
+      await remove((await find(query(directChatsCollection, where('participants', 'array-contains', uid)))).filter(d => d.data().senderId === uid));
+      await remove((await find(query(photosCollection, where('participants', 'array-contains', uid)))).filter(d => d.data().uploaderId === uid));
+      await remove(await find(query(notifCollection, where('toUserId', '==', uid))));
+      await remove(await find(query(notifCollection, where('fromUserId', '==', uid))));
+      await each(await find(query(reviewsCollection, where('reviewerId', '==', uid))), d => updateDoc(d.ref, { reviewerNickname: GONE }));
+    }
+
+    window.submitWithdraw = async function () {
+      if (withdrawBusy || !currentUser || !auth.currentUser) return;
+      const errEl = document.getElementById('withdraw-error');
+      const statusEl = document.getElementById('withdraw-status');
+      const btn = document.getElementById('withdraw-btn');
+      const pw = document.getElementById('withdraw-pw').value;
+      const uid = currentUser.id;
+      errEl.textContent = '';
+      if (!document.getElementById('withdraw-agree').checked) { errEl.textContent = '삭제되는 내용을 확인하고 동의에 체크해 주세요.'; return; }
+      if (!pw) { errEl.textContent = '비밀번호를 입력해 주세요.'; return; }
+      withdrawBusy = true;
+      btn.disabled = true;
+      let started = false;
       try {
+        statusEl.textContent = '확인하는 중…';
         await reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, pw));
-        await deleteDoc(doc(db, 'rental_users', currentUser.id));
+        const allItems = (await getDocsFromServer(itemsCollection)).docs;
+        const active = allItems.map(d => d.data()).filter(x => {
+          const h = x.handover;
+          return h && h.giverConfirmed && h.receiverConfirmed && !h.returnConfirmed && (x.ownerUserId === uid || h.receiverUserId === uid);
+        });
+        if (active.length) {
+          errEl.textContent = `아직 반납이 끝나지 않은 거래가 있어요: ${active.map(x => x.title).join(', ')}. 반납 완료 처리 후 탈퇴해 주세요.`;
+          return;
+        }
+        started = true;
+        await eraseMyContent(uid, allItems, t => { statusEl.textContent = t; });
+        statusEl.textContent = '계정을 삭제하는 중…';
+        await deleteDoc(doc(db, 'rental_users', uid));
         await deleteUser(auth.currentUser);
+        wishlistIds = [];
+        saveWishlistIds();
+        itemReports = [];
+        saveLocalReports();
         currentUser = null;
         currentAuthTab = 'login';
+        withdrawBusy = false;
+        window.closeWithdrawModal();
         renderAuthBar();
         window.renderMypageView();
-      } catch (err) { alert('탈퇴 처리 중 오류가 발생했습니다. 비밀번호를 확인해 주세요.'); }
+        alert('회원 탈퇴가 완료되었습니다. 안내해 드린 내용과 계정을 삭제했습니다.');
+      } catch (err) {
+        console.error(err);
+        const code = (err && err.code) || '';
+        errEl.textContent = ['auth/wrong-password', 'auth/invalid-credential'].includes(code) ? '비밀번호가 맞지 않습니다.'
+          : started ? '삭제하는 중에 문제가 생겨 탈퇴를 끝내지 못했습니다. 일부 내용은 이미 삭제되었을 수 있어요. 잠시 후 다시 시도하면 이어서 삭제합니다.'
+          : authErrorMessage(err);
+      } finally {
+        withdrawBusy = false;
+        btn.disabled = false;
+        statusEl.textContent = '';
+      }
     };
 
     window.openPrivacyModal = function () { document.getElementById('privacy-modal').classList.add('open'); };

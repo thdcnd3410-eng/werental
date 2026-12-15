@@ -90,12 +90,27 @@ service cloud.firestore {
       return n == null && o != null && !isDone(o) && isParty(o, me, owner);
     }
 
+    // 탈퇴를 진행 중인 회원인지 (탈퇴 창에서 비밀번호를 확인한 뒤 표시됩니다)
+    function withdrawing(uid) {
+      return exists(/databases/$(database)/documents/rental_users/$(uid))
+             && get(/databases/$(database)/documents/rental_users/$(uid)).data.get('withdrawing', false) == true;
+    }
+
+    // 6) 탈퇴: 남의 물품에 남은 지난 거래 기록에서 본인 닉네임만 지우기
+    function canEraseName(o, n, me) {
+      return o != null && o.get('receiverUserId', '') == me
+             && n.diff(o).affectedKeys().hasOnly(['receiverName'])
+             && n.receiverName == '탈퇴한 회원'
+             && withdrawing(me);
+    }
+
     function handoverChangeOk(itemId) {
       let o = resource.data.get('handover', null);
       let n = request.resource.data.get('handover', null);
       let me = request.auth.uid;
       let owner = resource.data.ownerUserId;
       return canReset(o, n, me, owner)
+             || (n != null && canEraseName(o, n, me))
              || (n != null && !('confirmedMeetup' in n) && (
                   canApply(o, n, me, owner)
                   || canConfirmRole(o, n, me, owner)
@@ -125,7 +140,7 @@ service cloud.firestore {
     }
 
     // 물품: 누구나 보기 / 등록은 로그인 + 본인 uid로만, 거래 상태는 비운 채로
-    //       내용 수정·삭제는 등록자만 / 거래 상태는 위의 다섯 가지 경우만
+    //       내용 수정·삭제는 등록자만 / 거래 상태는 위의 여섯 가지 경우만
     match /rental_items/{id} {
       allow read: if true;
       allow create: if signedIn()
@@ -175,7 +190,7 @@ service cloud.firestore {
     // 1:1 거래 대화: 대화 참여자(등록자·대여 희망자) 두 명만 읽기
     //   작성: 본인이 보낸 것 + 본인이 참여자일 때만
     //   약속 수락: 제안을 받은 사람만, 대기 중인 약속을 수락으로만 변경
-    //   삭제: 보낸 사람만 (확정된 약속은 상대에게도 필요한 기록이라 삭제 불가)
+    //   삭제: 보낸 사람만 (확정된 약속은 상대에게도 필요한 기록이라 탈퇴할 때만 삭제)
     match /direct_chats/{id} {
       allow read: if request.auth != null && request.auth.uid in resource.data.participants;
       allow create: if request.auth != null
@@ -191,7 +206,8 @@ service cloud.firestore {
                     && request.resource.data.status == 'accepted'
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'acceptedBy', 'acceptedAt']);
       allow delete: if request.auth != null && resource.data.senderId == request.auth.uid
-                    && !(resource.data.get('type', '') == 'meetup_proposal' && resource.data.get('status', '') == 'accepted');
+                    && (!(resource.data.get('type', '') == 'meetup_proposal' && resource.data.get('status', '') == 'accepted')
+                        || withdrawing(request.auth.uid));
     }
 
     // 신고: 로그인한 사람만 작성, 읽기는 막음(관리자는 콘솔에서 확인)
@@ -200,7 +216,7 @@ service cloud.firestore {
       allow read: if false;
     }
 
-    // 거래 평점: 누구나 보기 / 거래 완료 후 두 당사자만 서로에게 1회 작성 / 수정·삭제 불가
+    // 거래 평점: 누구나 보기 / 거래 완료 후 두 당사자만 서로에게 1회 작성 / 수정·삭제 불가 (탈퇴할 때 닉네임만 지움)
     match /trade_reviews/{id} {
       allow read: if true;
       allow create: if request.auth != null
@@ -220,7 +236,12 @@ service cloud.firestore {
                          (request.auth.uid == itemData(request.resource.data.itemId).handover.receiverUserId
                            && request.resource.data.targetUserId == itemData(request.resource.data.itemId).ownerUserId)
                        );
-      allow update, delete: if false;
+      allow update: if signedIn()
+                    && resource.data.reviewerId == request.auth.uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reviewerNickname'])
+                    && request.resource.data.reviewerNickname == '탈퇴한 회원'
+                    && withdrawing(request.auth.uid);
+      allow delete: if false;
     }
 
     // 상태 사진: 두 당사자(등록자·대여자)만 읽기 / 당사자만 작성 / 올린 사람만 삭제
@@ -238,9 +259,10 @@ service cloud.firestore {
       allow delete: if request.auth != null && resource.data.uploaderId == request.auth.uid;
     }
 
-    // 알림: 받는 사람만 읽기·읽음 처리·삭제 / 로그인한 사람이 본인 이름으로만 작성
+    // 알림: 받는 사람만 읽음 처리 / 읽기·삭제는 받는 사람과 보낸 사람 / 로그인한 사람이 본인 이름으로만 작성
     match /notifications/{id} {
-      allow read, delete: if request.auth != null && resource.data.toUserId == request.auth.uid;
+      allow read, delete: if request.auth != null
+                    && (resource.data.toUserId == request.auth.uid || resource.data.fromUserId == request.auth.uid);
       allow create: if request.auth != null
                     && request.resource.data.fromUserId == request.auth.uid
                     && request.resource.data.text.size() <= 120

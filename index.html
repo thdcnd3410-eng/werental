@@ -2001,6 +2001,8 @@
       directChatMessages = [];
       const refresh = () => {
         if (activeDirectItemId) renderDirectChatModalMessages();
+        const openItem = activeDetailItemId ? items.find(i => i.id === activeDetailItemId) : null;
+        if (openItem && (getHandoverForItem(openItem) || {}).meetupMessageId) window.openDetailModal(openItem.id);
         if (window.__pendingViewName === 'chat' && currentChatMode === 'direct') window.renderChatView();
       };
       if (!uid) { refresh(); return; }
@@ -2256,6 +2258,13 @@
 
     function getHandoverForItem(item) {
       return item.handover || localHandoverState[item.id] || null;
+    }
+
+    // 확정된 직거래 약속: 물품에는 약속 번호만 있고, 내용은 당사자만 읽을 수 있는 1:1 대화에서 가져옵니다
+    function getMeetupForItem(item) {
+      const id = (item && getHandoverForItem(item) || {}).meetupMessageId;
+      const m = id ? directChatMessages.find(x => x.id === id && x.itemId === item.id && x.type === 'meetup_proposal' && x.status === 'accepted') : null;
+      return m ? { date: m.meetupDate, time: m.meetupTime, place: m.meetupPlace || '직거래 장소' } : null;
     }
 
     function getTradeStateInfo(item) {
@@ -2586,14 +2595,6 @@
       const msg = directChatMessages.find(m => m.id === msgId);
       if (!msg || !msg.itemId) return;
       const item = items.find(i => i.id === msg.itemId);
-      const confirmedMeetup = {
-        date: msg.meetupDate,
-        time: msg.meetupTime,
-        place: msg.meetupPlace || '직거래 장소',
-        messageId: msg.id,
-        confirmedBy: getSenderLabel(),
-        confirmedAt: formatNowTime()
-      };
 
       try {
         await updateDoc(doc(db, 'direct_chats', msg.id), {
@@ -2621,7 +2622,7 @@
               returnConfirmed: false
             }),
             status: nextStatus,
-            confirmedMeetup,
+            meetupMessageId: msg.id,
             updatedAt: formatNowTime()
           };
 
@@ -2641,8 +2642,7 @@
     function renderConfirmedMeetupBanner(item) {
       const banner = document.getElementById('confirmed-meetup-banner');
       if (!banner) return;
-      const h = item ? getHandoverForItem(item) : null;
-      const cm = h?.confirmedMeetup;
+      const cm = getMeetupForItem(item);
       if (!cm) {
         banner.style.display = 'none';
         banner.innerHTML = '';
@@ -2722,7 +2722,7 @@
               <strong>${esc(m.senderNickname || '이웃')}</strong>
               <div>
                 <span style="font-size:10px; color:#64748b;">${esc(m.timeLabel || '')}</span>
-                ${isMine ? `<button type="button" class="chat-del-btn" onclick="deleteDirectChatMessage('${sid(m.id)}')">삭제</button>` : ''}
+                ${isMine && !accepted ? `<button type="button" class="chat-del-btn" onclick="deleteDirectChatMessage('${sid(m.id)}')">삭제</button>` : ''}
               </div>
             </div>
             <div class="meetup-card ${accepted ? 'accepted' : ''}">
@@ -4021,8 +4021,9 @@
         ? `<div class="owner-actions"><button type="button" class="edit-btn" onclick="openEditForm('${sid(item.id)}')">수정</button><button type="button" class="delete-btn" onclick="deleteItem('${sid(item.id)}')">삭제</button></div>`
         : '';
 
-      const meetupInfoHtml = h?.confirmedMeetup
-        ? `<div class="booked-notice-box">📅 <strong>확정 직거래 약속:</strong> ${esc(h.confirmedMeetup.date)} ${esc(h.confirmedMeetup.time)} · ${esc(h.confirmedMeetup.place)}</div>`
+      const meetup = getMeetupForItem(item);
+      const meetupInfoHtml = meetup
+        ? `<div class="booked-notice-box">📅 <strong>확정 직거래 약속:</strong> ${esc(meetup.date)} ${esc(meetup.time)} · ${esc(meetup.place)} <span style="font-size:11px;">(거래 당사자에게만 보여요)</span></div>`
         : '';
 
       let ownerRatingHtml = '';
@@ -4287,7 +4288,7 @@
       if (errEl) errEl.textContent = '';
       const total = Number(item.dailyPrice || 0) * days + Number(item.deposit || 0);
       const nextHandover = {
-        ...(prevH?.confirmedMeetup ? { confirmedMeetup: prevH.confirmedMeetup } : {}),
+        ...(prevH?.meetupMessageId && prevState !== 'done' ? { meetupMessageId: prevH.meetupMessageId } : {}),
         status: 'pending',
         startStr,
         endStr,

@@ -44,25 +44,23 @@ service cloud.firestore {
              && notStarted(n)
              && (o == null || isDone(o) || (o.get('receiverUserId', '') == me && !bothConfirmed(o)))
              && n.completedCount == (o == null ? 0 : o.get('completedCount', 0))
-             && n.get('confirmedMeetup', null) == (o == null ? null : o.get('confirmedMeetup', null));
+             && n.get('meetupMessageId', null) == (o == null || isDone(o) ? null : o.get('meetupMessageId', null));
     }
 
     // 2) 직거래 약속 확정: 상대가 보낸 약속 제안을 실제로 수락했을 때만
+    //    물품은 누구나 볼 수 있으므로 약속 번호만 저장합니다. 날짜·시간·장소는 1:1 대화에만 있습니다.
     function canConfirmMeetup(itemId, o, n, me, owner) {
-      let msg = get(/databases/$(database)/documents/direct_chats/$(n.confirmedMeetup.messageId)).data;
+      let msg = get(/databases/$(database)/documents/direct_chats/$(n.meetupMessageId)).data;
       return msg.type == 'meetup_proposal' && msg.status == 'accepted' && msg.itemId == itemId
              && msg.senderId != me
              && me in msg.participants && owner in msg.participants
-             && n.confirmedMeetup.date == msg.meetupDate
-             && n.confirmedMeetup.time == msg.meetupTime
-             && n.confirmedMeetup.place == msg.meetupPlace
              && (o == null
                   ? (notStarted(n)
                      && n.receiverUserId == (me == owner ? msg.senderId : me)
                      && n.get('completedCount', 0) == 0)
                   : (o.get('receiverUserId', '') in msg.participants
                      && o.get('receiverUserId', '') != owner
-                     && n.diff(o).affectedKeys().hasOnly(['confirmedMeetup', 'status', 'updatedAt'])
+                     && n.diff(o).affectedKeys().hasOnly(['meetupMessageId', 'status', 'updatedAt'])
                      && n.status == (isDone(o) ? 'done' : (bothConfirmed(o) ? 'trading' : 'pending'))));
     }
 
@@ -98,7 +96,7 @@ service cloud.firestore {
       let me = request.auth.uid;
       let owner = resource.data.ownerUserId;
       return canReset(o, n, me, owner)
-             || (n != null && (
+             || (n != null && !('confirmedMeetup' in n) && (
                   canApply(o, n, me, owner)
                   || canConfirmRole(o, n, me, owner)
                   || canReturn(o, n, me, owner)
@@ -177,7 +175,7 @@ service cloud.firestore {
     // 1:1 거래 대화: 대화 참여자(등록자·대여 희망자) 두 명만 읽기
     //   작성: 본인이 보낸 것 + 본인이 참여자일 때만
     //   약속 수락: 제안을 받은 사람만, 대기 중인 약속을 수락으로만 변경
-    //   삭제: 보낸 사람만
+    //   삭제: 보낸 사람만 (확정된 약속은 상대에게도 필요한 기록이라 삭제 불가)
     match /direct_chats/{id} {
       allow read: if request.auth != null && request.auth.uid in resource.data.participants;
       allow create: if request.auth != null
@@ -192,7 +190,8 @@ service cloud.firestore {
                     && resource.data.status == 'pending'
                     && request.resource.data.status == 'accepted'
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'acceptedBy', 'acceptedAt']);
-      allow delete: if request.auth != null && resource.data.senderId == request.auth.uid;
+      allow delete: if request.auth != null && resource.data.senderId == request.auth.uid
+                    && !(resource.data.get('type', '') == 'meetup_proposal' && resource.data.get('status', '') == 'accepted');
     }
 
     // 신고: 로그인한 사람만 작성, 읽기는 막음(관리자는 콘솔에서 확인)

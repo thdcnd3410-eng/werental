@@ -273,6 +273,12 @@ service cloud.firestore {
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
     }
 
+    // ===== 사주노트 (thdcnd3410-eng.github.io/saju-note) =====
+    // 로그인한 본인만 자기 사주 목록을 읽고 쓸 수 있습니다.
+    match /saju_users/{uid}/profiles/{profileId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
